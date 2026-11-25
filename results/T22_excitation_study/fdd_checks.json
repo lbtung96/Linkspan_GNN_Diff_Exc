@@ -1,0 +1,157 @@
+{
+ "gate_b_reproduces_T5": {
+  "structures": 40,
+  "rows_t5": 800,
+  "rows_mine": 800,
+  "rows_matched": 800,
+  "max_abs_mac_diff": 2.3979653818173574e-09,
+  "max_abs_fhat_diff": 1.7763568394002505e-15,
+  "flag_disagreements": 0,
+  "x_psd_maxdiff": 1.8785837996304622e-08,
+  "freq_maxdiff_hz": 1.7995862577890875e-09,
+  "mean_mac_population_t5": 0.9569809759828626,
+  "mean_mac_population_mine": 0.9569809759838069,
+  "seconds": 27.16734790802002,
+  "pass": true
+ },
+ "settings": {
+  "rank": {
+   "theta": 0.8,
+   "lam": -1.0,
+   "val_correct": 0.7608333333333334,
+   "val_mac": 0.8645411920310782
+  },
+  "pop-shape": {
+   "theta": 0.3,
+   "lam": 0.0,
+   "val_correct": 0.9083333333333333,
+   "val_mac": 0.9572516662560744
+  },
+  "population": {
+   "theta": 0.3,
+   "lam": 3.0,
+   "val_correct": 0.9325,
+   "val_mac": 0.9678943187061888
+  }
+ },
+ "n_structures_per_set": 500,
+ "subset_seed": null,
+ "subset_names_first5": [
+  "sample_1250_Ng2_phase1_gnn.npz",
+  "sample_1251_Ng2_phase1_gnn.npz",
+  "sample_1252_Ng2_phase1_gnn.npz",
+  "sample_1253_Ng2_phase1_gnn.npz",
+  "sample_1254_Ng2_phase1_gnn.npz"
+ ],
+ "gate_a_per_set": {
+  "paper_varexc": {
+   "n": 500,
+   "x_psd_maxdiff": 3.0930598055034515e-08,
+   "freq_maxdiff_hz": 2.17244267020078e-09,
+   "graph_equal_all": true,
+   "support_count_ok_all": true,
+   "edge_maxdiff": 5.960464477539064e-08,
+   "n_edge_checked": 10
+  },
+  "paper_varexc_T120": {
+   "n": 500,
+   "x_psd_maxdiff": 1.8933963774614426e-07,
+   "freq_maxdiff_hz": 5.785717682726954e-09,
+   "graph_equal_all": true,
+   "support_count_ok_all": true,
+   "edge_maxdiff": 5.960464477539064e-08,
+   "n_edge_checked": 10
+  },
+  "test_T30": {
+   "n": 500,
+   "x_psd_maxdiff": 5.997889762632269e-08,
+   "freq_maxdiff_hz": 3.2303573149761174e-09,
+   "graph_equal_all": true,
+   "support_count_ok_all": true,
+   "edge_maxdiff": 6.705522537231445e-08,
+   "n_edge_checked": 10
+  },
+  "test_col1": {
+   "n": 500,
+   "x_psd_maxdiff": 3.7034769029276056e-08,
+   "freq_maxdiff_hz": 4.526841124175007e-09,
+   "graph_equal_all": true,
+   "support_count_ok_all": true,
+   "edge_maxdiff": 1.1920928955078125e-07,
+   "n_edge_checked": 10
+  },
+  "test_col2": {
+   "n": 500,
+   "x_psd_maxdiff": 7.174637295381815e-08,
+   "freq_maxdiff_hz": 2.3994992659481795e-09,
+   "graph_equal_all": true,
+   "support_count_ok_all": true,
+   "edge_maxdiff": 1.1920928955078125e-07,
+   "n_edge_checked": 10
+  },
+  "test_nb": {
+   "n": 500,
+   "x_psd_maxdiff": 4.728679370291644e-08,
+   "freq_maxdiff_hz": 2.86950907479877e-09,
+   "graph_equal_all": true,
+   "support_count_ok_all": true,
+   "edge_maxdiff": 1.1920928955078125e-07,
+   "n_edge_checked": 10
+  },
+  "test_noise_a020": {
+   "n": 500,
+   "x_psd_maxdiff": 3.0899201419742894e-08,
+   "freq_maxdiff_hz": 4.133963393826434e-09,
+   "graph_equal_all": true,
+   "support_count_ok_all": true,
+   "edge_maxdiff": 5.960464477539064e-08,
+   "n_edge_checked": 10
+  },
+  "test_noise_a050": {
+   "n": 500,
+   "x_psd_maxdiff": 1.4022453342921184e-07,
+   "freq_maxdiff_hz": 2.6540190489754426e-08,
+   "graph_equal_all": true,
+   "support_count_ok_all": true,
+   "edge_maxdiff": 5.960464477539064e-08,
+   "n_edge_checked": 10
+  },
+  "test_noise_a100": {
+   "n": 500,
+   "x_psd_maxdiff": 9.512792709109875e-08,
+   "freq_maxdiff_hz": 4.935440500730692e-09,
+   "graph_equal_all": true,
+   "support_count_ok_all": true,
+   "edge_maxdiff": 5.960464477539064e-08,
+   "n_edge_checked": 10
+  },
+  "test_rho05": {
+   "n": 500,
+   "x_psd_maxdiff": 4.5695508599230556e-08,
+   "freq_maxdiff_hz": 2.084253658551916e-09,
+   "graph_equal_all": true,
+   "support_count_ok_all": true,
+   "edge_maxdiff": 8.940696716308595e-08,
+   "n_edge_checked": 10
+  },
+  "test_rho09": {
+   "n": 500,
+   "x_psd_maxdiff": 2.7821527637250654e-08,
+   "freq_maxdiff_hz": 3.658933600547698e-09,
+   "graph_equal_all": true,
+   "support_count_ok_all": true,
+   "edge_maxdiff": 5.960464477539064e-08,
+   "n_edge_checked": 10
+  },
+  "test_rho10": {
+   "n": 500,
+   "x_psd_maxdiff": 1.0036003716962229e-07,
+   "freq_maxdiff_hz": 4.167610256899934e-09,
+   "graph_equal_all": true,
+   "support_count_ok_all": true,
+   "edge_maxdiff": 5.960464477539064e-08,
+   "n_edge_checked": 10
+  }
+ },
+ "gate_a_pass": true
+}

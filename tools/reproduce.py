@@ -96,6 +96,11 @@ PLAN: list[tuple[str, str, list[str]]] = [
     ("T22", "y_eval.py", ["--gate", "--workers", "2"]),
     ("T22", "y_train.py", ["--gates2"]),
     ("T22", "y_eval.py", ["--workers", "10"]),
+    # phase 2b: FDD on the T22 records (gate b: T5's rows reproduced), the networks' deck-node MAC, modal excitation + diagnostics
+    ("T22", "y_fdd.py", ["--gate-b", "--workers", "16"]),
+    ("T22", "y_fdd.py", ["--workers", "16"]),
+    ("T22", "y_deck.py", ["--workers", "10"]),
+    ("T22", "y_modal.py", []),
 ]
 # T20 steps that read or write data/T20 (removed 2026-11-25, 21.8 GB).  v_fit_noise needs no data and still runs.
 # Regenerate with pipeline/v_prepare.py --run (DATA.md), after which these steps run again by themselves.

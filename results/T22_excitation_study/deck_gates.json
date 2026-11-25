@@ -1,0 +1,40 @@
+{
+ "rows": 109656,
+ "rows_matched_to_eval": 108000,
+ "all_node_mac_vs_y_eval": {
+  "max_abs_diff": 4.9999995810345865e-08,
+  "pass": true
+ },
+ "freq_mae_vs_y_eval": {
+  "max_rel_diff": 4.966354293808831e-07,
+  "pass": true
+ },
+ "support_masks": {
+  "n_support_eq_ng_plus_2": true,
+  "mask_matches_graph": true
+ },
+ "deck_mac_finite": true,
+ "n_networks": 18,
+ "networks": [
+  "ec_t22_K1_cohorient_signinv_N600_s123",
+  "ec_t22_K1_cohorient_signinv_N600_s124",
+  "ec_t22_K1_cohorient_signinv_N600_s125",
+  "ec_t22_K1_orient_signinv_N600_s123",
+  "ec_t22_K1_orient_signinv_N600_s124",
+  "ec_t22_K1_orient_signinv_N600_s125",
+  "ec_t16_cohorient_signinv",
+  "ec_t22_K4_cohorient_signinv_N600_s124",
+  "ec_t22_K4_cohorient_signinv_N600_s125",
+  "ec_t16_orient_signinv",
+  "ec_t22_K4_orient_signinv_N600_s124",
+  "ec_t22_K4_orient_signinv_N600_s125",
+  "ec_t22_noise_cohorient_signinv_N600_s123",
+  "ec_t22_noise_cohorient_signinv_N600_s124",
+  "ec_t22_noise_cohorient_signinv_N600_s125",
+  "ec_t22_mixed_cohorient_signinv_N600_s123",
+  "ec_t22_mixed_cohorient_signinv_N600_s124",
+  "ec_t22_mixed_cohorient_signinv_N600_s125"
+ ],
+ "seconds": 529.8910138607025,
+ "pass": true
+}

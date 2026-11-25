@@ -7,6 +7,12 @@ bytes, and a folder hash = sha256 of the sorted "path<TAB>sha256" lines), which 
 the data can check it against the public repository with --check.
 
     python tools/hash_data.py --check        # re-hash and compare with DATA_MANIFEST.tsv.gz
+    python tools/run_stage.py tools/hash_data.py --add data/T22 [runs/ec/ec_t22_ ...]
+                                             # additive: hash only the files under these path prefixes and merge their rows
+                                             # into the manifest and data_summary.csv; every other row is kept byte for byte
+                                             # (the absent T20 rows included).  Checked in the run: the rows outside the
+                                             # prefixes are unchanged, and the summary of the old manifest reproduces the
+                                             # old data_summary.csv, so the folder rows outside the prefixes are unchanged too.
 
 data/T20 was removed on 2026-11-25: its rows stay in the manifest (do not regenerate it without the data), and
 --check reports them as absent, not as failures.  Without --check the manifest would be rewritten WITHOUT them;
@@ -60,11 +66,64 @@ def folder_of(rel: str) -> str:
     return "/".join(parts[:depth]) if len(parts) > depth else "/".join(parts[:-1]) or rel
 
 
+def summary_rows(rows: list) -> list[list]:
+    groups: dict[str, list] = {}
+    for p, n, h in rows:
+        groups.setdefault(folder_of(p), []).append((p, n, h))
+    out = []
+    for g in sorted(groups):
+        lines = "".join(f"{p}\t{h}\n" for p, _n, h in sorted(groups[g]))
+        out.append([g, len(groups[g]), sum(n for _p, n, _h in groups[g]), hashlib.sha256(lines.encode("utf-8")).hexdigest()])
+    return out
+
+
+def read_manifest() -> list[tuple]:
+    with gzip.open(MANIFEST, "rt", encoding="utf-8") as fh:
+        return [(r[0], int(r[1]), r[2]) for r in csv.reader(fh, delimiter="\t") if r[0] != "path"]
+
+
+def add(prefixes: list[str], workers: int) -> int:
+    """Additive mode: rows under `prefixes` are re-hashed and replaced; all other manifest rows are kept as they are."""
+    old = read_manifest()
+    old_summary = [[r[0], int(r[1]), int(r[2]), r[3]] for r in csv.reader(SUMMARY.open(encoding="utf-8")) if r[0] != "folder"]
+    if summary_rows(old) != old_summary:
+        print("refused: the old manifest does not reproduce the old data_summary.csv")
+        return 1
+    pre = tuple(p.rstrip("/") for p in prefixes)
+    # a prefix ending in "_" matches any path that starts with it (runs/ec/ec_t22_); otherwise a folder or a file
+    sel = lambda rel: any(rel.startswith(q) if q.endswith("_") else (rel == q or rel.startswith(q + "/")) for q in pre)
+    fl = [f for f in files() if sel(f.relative_to(REPO).as_posix())]
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        new = [(Path(p).relative_to(REPO).as_posix(), n, h) for p, n, h in ex.map(sha, map(str, fl), chunksize=64)]
+    keep = [r for r in old if not sel(r[0])]
+    rows = sorted(keep + new, key=lambda r: Path(r[0]))        # files()'s own order (sorted Paths)
+    # old rows outside the prefixes: identical, in the same order, in the new manifest
+    assert [r for r in rows if not sel(r[0])] == keep, "rows outside the prefixes changed"
+    with gzip.open(MANIFEST, "wt", newline="", encoding="utf-8", compresslevel=9) as fh:
+        w = csv.writer(fh, delimiter="\t", lineterminator="\n")
+        w.writerow(["path", "bytes", "sha256"])
+        w.writerows(rows)
+    new_summary = summary_rows(rows)
+    old_by = {r[0]: r for r in old_summary}
+    changed = [r[0] for r in new_summary if r[0] in old_by and old_by[r[0]] != r]
+    dropped = [f for f in old_by if f not in {r[0] for r in new_summary}]
+    with SUMMARY.open("w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh, lineterminator="\n")
+        w.writerow(["folder", "files", "bytes", "folder_sha256"])
+        w.writerows(new_summary)
+    print(f"added/replaced {len(new)} files under {', '.join(pre)}; {len(keep)} other rows kept; "
+          f"summary folders: {len(old_summary)} -> {len(new_summary)}; old folders changed: {len(changed)}, dropped: {len(dropped)}")
+    return 0 if not changed and not dropped else 1
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--add", nargs="+", metavar="PREFIX", help="additive: re-hash only files under these path prefixes")
     a = ap.parse_args()
+    if a.add:
+        return add(a.add, a.workers)
     fl = files()
     with ProcessPoolExecutor(max_workers=a.workers) as ex:
         rows = [(Path(p).relative_to(REPO).as_posix(), n, h) for p, n, h in ex.map(sha, map(str, fl), chunksize=64)]
