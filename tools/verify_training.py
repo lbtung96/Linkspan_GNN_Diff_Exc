@@ -16,6 +16,8 @@ runs/repro/<mode>/<name>, never into runs/ec/:
               rows number for number (t_gates.same_history: epoch, every loss, MAE, sizes, seed, lr - every
               column but n_epochs).  No learning-rate schedule and no early stopping, so a short run is the
               long run's prefix.
+              The T20 runs need data/T20 (pools p0-p3), removed 2026-11-25: they are skipped with a message while
+              it is absent.
   --full-t17  the six T17 networks, all 1000 epochs: the whole history, and best_model.pt / last_model.pt
               weights bit-identical (k_train.same_weights), best epoch and best validation loss equal.
               Identical weights imply identical evaluation (q_eval, q_template_compare, u_decomposition).
@@ -201,6 +203,12 @@ def main() -> int:
         names = [n for n in names if (sp[n][2] / "training_history.csv").exists()]
         if a.only:
             names = [n for n in names if n in a.only]
+        if not (REPO / "data" / "T20").exists():  # the T20 pools p0-p3 live there
+            t20 = [n for n in names if sp[n][0] == "T20"]
+            if t20:
+                print(f"[skip] {len(t20)} T20 run(s): data/T20 removed 2026-11-25, the pools p0-p3 are needed "
+                      f"(regenerate: DATA.md, 'T20 data removed'): {', '.join(t20)}", flush=True)
+            names = [n for n in names if sp[n][0] != "T20"]
         res = launch(names, a.epochs or 50, ROOT / "prefix", a.parallel)
     else:
         names = [n for n, (t, m, _) in sp.items() if t == "T17"]
@@ -208,7 +216,9 @@ def main() -> int:
             names = [n for n in names if n in a.only]
         res = launch(names, None, ROOT / "full", a.parallel)
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / f"training_launch_{'prefix' if a.prefix else 'full'}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    if res:  # nothing launched (e.g. only T20 runs asked for, data/T20 absent): keep the last launch record
+        (OUT / f"training_launch_{'prefix' if a.prefix else 'full'}.json").write_text(json.dumps(res, indent=1),
+                                                                                      encoding="utf-8")
     return report()
 
 

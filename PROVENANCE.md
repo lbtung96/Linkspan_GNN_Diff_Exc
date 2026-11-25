@@ -46,6 +46,17 @@ contract, not re-computed here.
 Everything here was run on 2026-11-24/25 with the interpreter pinned in `requirements_lock.txt` (CPU, torch
 2.3.0+cpu), through `tools/run_stage.py` (each run is in `results/RUN_LEDGER.jsonl`).
 
+**After this evidence was collected, `data/T20` was removed (2026-11-25, 21.8 GB, from this repository and the
+archive).** Everything below about T20 records stays as recorded on 2026-11-24; it can no longer be re-run
+without regenerating the data (`v_fit_noise`, `v_prepare --check`, `v_prepare --run --workers 16`, about 86 min;
+DATA.md). What needs the data: `tools/verify_records.py --sets T20` (§3.2), `v_prepare --check` and `v_eval`
+(§3.1: both skipped by `tools/reproduce.py` while the data is absent), and retraining the T20 networks
+(`tools/verify_training.py --prefix`, §3.3: needs pools p0–p3). Unaffected: the T20 networks, `v_fit_noise`, every
+other task, and `tools/hash_data.py --check` (T20 rows reported as absent). The T20 rows of `records_summary.csv`
+and `records_per_sample.csv.gz` are those of the 2026-11-24 run. On the same day `v_prepare.py` changed from
+`ProcessPoolExecutor(max_tasks_per_child=...)` to a fresh pool per batch (the setup stopped replacing workers
+after ~1500 tasks, CLAUDE.md); checked on 40 records, every array equal to the stored file within 6.0e-8.
+
 ### 3.1 Result tables: every scoring stage re-run
 
 `tools/reproduce.py` re-ran each stage behind the carried-over results, in the archive ledger's order and with
@@ -173,7 +184,7 @@ the amplitude node input (T16), and T20's deck-forcing records.
   archive.
 - **Data-writing stages** (`h_prepare`/`k_prepare`/`q_prepare --part data`, `v_prepare --run`,
   `c_gen_fresh_test`) were not re-run into `data/`: their outputs are the hard-linked inputs. They are verified
-  in memory (§3.2), the fresh test sets by prefix.
+  in memory (§3.2), the fresh test sets by prefix. `data/T20` itself was removed on 2026-11-25 (see §3).
 - **Training other than T17** was verified by 50-epoch prefixes, not in full (T11's two arms trained 5000 epochs,
   T13's and T16's 400, T20's 1000 epochs on 2000 structures × 4 record pools). A prefix is the full run's
   beginning number for number, because there is no learning-rate schedule or early stopping; the evaluation

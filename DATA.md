@@ -16,7 +16,7 @@ read-only; "copied" ones are independent copies. `tools/migrate_from_archive.py`
 | `data/T11/trainval_varexc`, `paper_varexc` | N600 train + val, and the paper's test structures, own record each | `EC_comments/data/T11/` | linked |
 | `data/T13/rec1..3`, `trainval_N2000`, `trainval_T120`, `paper_varexc_T120` | records 1–3 (N600), pool 0 and validation (N2000), 120 s records | `EC_comments/data/T13/` | linked |
 | `data/T17/rec1..3_N2000` | records 1–3 of the N2000 training structures | `EC_comments/data/T17/` | linked |
-| `data/T20/{deck,walk}_{p0..p3,test}`, `checks/` | T20's deck-forcing and walker records with a noise floor | `EC_comments/data/T20/` | linked |
+| ~~`data/T20/{deck,walk}_{p0..p3,test}`, `checks/`~~ | T20's deck-forcing and walker records with a noise floor | `EC_comments/data/T20/` | **removed 2026-11-25** (see below) |
 | `data/T5/fresh_test`, `fresh_test_paperexc` | 500 new structures (parameter seed 20261123) under one new record / the paper's record | `EC_comments/data/T5/` | linked |
 | `data/field_inputs_v2/` | GNN field inputs of the nine bridges, Phase P sensor order (`s5a_field_inputs.py`) | `Final_results_for_paper/data/field_inputs_v2/` | linked |
 | `data/legacy_preP/` | the pre-Phase-P field outputs and features (sensors 7 and 9 interchanged): T10 history only | `field_modal_filtering_outputs/`, `experiments/E5_real_transfer/phase3_corrected/` | linked |
@@ -25,6 +25,15 @@ read-only; "copied" ones are independent copies. `tools/migrate_from_archive.py`
 | `phase3_real_graphs/` | the bridges' graph packages and FE targets (with the two T2 overrides) | `phase3_real_graphs/` | copied |
 | `experiments/E6_controls/task2_raw/` | FE targets read by s5 / s6 | same | copied |
 | `experiments/E19_mode_identification/cache/`, `experiments/E18_population_basis/prior.npz` | the class prior and spectra the template / FDD baselines read | same | linked / copied |
+
+**T20 data removed 2026-11-25** (21.8 GB, 17,700 files; from this repository and from the archive; training on
+deck/walker excitation brought no benefit). The T20 networks (`runs/ec/ec_t20_*`), code and results stay, and so
+do the T20 rows of `DATA_MANIFEST.tsv.gz` and `data_summary.csv` (`tools/hash_data.py --check` reports them as
+absent, not as failures). Regenerate with `python tools/run_stage.py pipeline/v_fit_noise.py`, then
+`pipeline/v_prepare.py --check`, then `pipeline/v_prepare.py --run --workers 16` (about 86 min, 21.8 GB). Seeds
+are in the registry below. Check with `tools/verify_records.py --sets T20` (1e-5; not bit-identical, because the
+FE re-solve reproduces to about 1e-7); the regenerated folder is then a separate copy, not linked to the archive.
+Re-scoring the synthetic T20 tables needs only `deck_test` / `walk_test`; retraining needs the pools p0–p3.
 
 ## Derived data (rewritten by stages, not linked)
 
@@ -67,7 +76,8 @@ Never reuse a base. Records are `np.random.SeedSequence([base, structure_index])
 
 ## Folder sizes and hashes
 
-Hashed on 2026-11-24 after the reproduction runs: **51,774 files, 48.2 GB**, in 100 folders. Per folder (file
+Hashed on 2026-11-24 after the reproduction runs: **51,774 files, 48.2 GB**, in 100 folders (21.8 GB and 17,700 files
+of that were `data/T20`, removed on 2026-11-25). Per folder (file
 count, bytes, folder hash): [data_summary.csv](data_summary.csv). Per file: [DATA_MANIFEST.tsv.gz](DATA_MANIFEST.tsv.gz).
 The derived folders and the gate runs (`runs/ec/*_gates`) were rewritten by the reproduction itself, so their
 hashes are those of this repository's runs. `runs/repro/` (the retrainings) is not hashed.

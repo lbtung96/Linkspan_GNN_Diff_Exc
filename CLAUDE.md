@@ -28,10 +28,15 @@ Start with [README.md](README.md) and [pipeline/README.md](pipeline/README.md).
    bases.
 
 3. **Never write into a hard-linked data set.** The population (`data/population/`), the own-record sets
-   (`data/T11`, `T13`, `T17`, `T20`, `data/T5/fresh_test*`), `data/field_inputs_v2/` and `data/legacy_preP/`
+   (`data/T11`, `T13`, `T17`, `data/T5/fresh_test*`), `data/field_inputs_v2/` and `data/legacy_preP/`
    are hard links to the archive's files, marked read-only. A stage that rewrote one in place would change the
    archive too; that is why they are read-only. New data goes to new folders. Re-simulation checks compare in
-   memory (`tools/verify_records.py`).
+   memory (`tools/verify_records.py`). **`data/T20` was removed on 2026-11-25** (21.8 GB, from both repositories;
+   training on deck/walker excitation brought no benefit). The T20 networks, code, results and the hash rows
+   stay; the tools skip T20 while the folder is absent. To regenerate it, if ever needed: `v_fit_noise.py`, then
+   `v_prepare.py --check`, then `v_prepare.py --run --workers 16` (about 86 min, 21.8 GB; seeds in DATA.md), and
+   check with `tools/verify_records.py --sets T20`. Once regenerated, `data/T20` is this repository's own data,
+   not linked to the archive.
 
 4. **CPU torch only; 2 torch threads per training process.** Thread count is part of bit-reproducibility
    (inference differs in the last float32 bit across thread counts; the T17 real-bridge rows reproduce only

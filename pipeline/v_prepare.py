@@ -124,6 +124,17 @@ def check_job(name: str) -> dict:
     return out
 
 
+def batched(fn, tasks: list, workers: int, per_batch: int, chunksize: int) -> list:
+    """fn over tasks, in order, one fresh process pool per batch.  A long-lived pool with max_tasks_per_child
+    stopped replacing workers after ~1500 tasks on this Python 3.11 / Windows setup and waited for ever (CLAUDE.md);
+    a new pool per batch also frees each worker's memory.  Results are unchanged: fn is a pure function of its task."""
+    out = []
+    for b in range(0, len(tasks), per_batch):
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            out += list(ex.map(fn, tasks[b:b + per_batch], chunksize=chunksize))
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group(required=True)
@@ -138,8 +149,7 @@ def main() -> int:
         picks = []
         for ng in (2, 3, 4, 5):
             picks += [n for n in tr if f"_Ng{ng}_" in n and (K.sdir("trainval_N2000") / n).exists()][:2]
-        with ProcessPoolExecutor(max_workers=8, max_tasks_per_child=1) as ex:
-            rows = list(ex.map(check_job, picks))
+        rows = batched(check_job, picks, 8, per_batch=8, chunksize=1)
         dk = [r[e] for r in rows for e in V.EXCS]
         gates = {"supports_reproduce_t13": {
                      "x_psd_max": max(r["x_psd_maxdiff"] for r in rows),
@@ -177,12 +187,10 @@ def main() -> int:
     tasks = [(n, "train") for n in tr] + [(n, "val") for n in va] + [(n, "test") for n in te]
     t0 = time.time()
     rows, done = [], 0
-    with ProcessPoolExecutor(max_workers=a.workers, max_tasks_per_child=50) as ex:
-        for r in ex.map(job, tasks, chunksize=4):
-            rows.append(r)
-            done += 1
-            if done % 100 == 0 or done == len(tasks):
-                print(f"[prepare] {done}/{len(tasks)}  {time.time() - t0:.0f} s", flush=True)
+    for b in range(0, len(tasks), 50 * a.workers):
+        rows += batched(job, tasks[b:b + 50 * a.workers], a.workers, per_batch=50 * a.workers, chunksize=4)
+        done = len(rows)
+        print(f"[prepare] {done}/{len(tasks)}  {time.time() - t0:.0f} s", flush=True)
     recs = [rec for r in rows for rec in r["records"]]
     counts = {}
     for r in rows:

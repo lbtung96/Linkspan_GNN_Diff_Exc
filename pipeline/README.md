@@ -29,8 +29,14 @@ and arguments in which they produced those tables.
 | T17 | `q_` | **the main-network candidate**: N = 2000, 1000 epochs, seeds 123–125 | `T17_scale_up/` |
 | T18 | `r_` | excitation realism: nine FE twins under six excitations vs the field | `T18_excitation_realism/` |
 | T19 | `u_` | the T17 networks' real-bridge gap: sparse sensing vs recordings | `T19_decomposition/` |
-| T20 | `v_` | deck forcing + a fitted noise floor, retrained | `T20_deck_forcing/` |
+| T20 | `v_` | deck forcing + a fitted noise floor, retrained (**data removed 2026-11-25**: see below) | `T20_deck_forcing/` |
 | T5 | `c_` | baselines: class template, FDD, frequency baselines; the fresh test set | `T5_fresh_test_baselines/` |
+
+T20 data removed 2026-11-25 (21.8 GB; training on deck/walker excitation brought no benefit). Regenerate with
+`python tools/run_stage.py pipeline/v_fit_noise.py`, then `pipeline/v_prepare.py --check`, then
+`pipeline/v_prepare.py --run --workers 16` (≈86 min, 21.8 GB); seeds in DATA.md. Check with
+`tools/verify_records.py --sets T20` (1e-5; not bit-identical, the FE re-solve reproduces to ~1e-7). Re-scoring
+the synthetic T20 tables (`v_eval`) needs only `deck_test` / `walk_test`; retraining (`v_train`) needs pools p0–p3.
 
 ## History: findings about the archived paper's shared record
 

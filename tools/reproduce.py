@@ -19,6 +19,9 @@ outputs are hard-linked inputs.  tools/verify_records.py re-simulates every own-
 tools/verify_fresh_test.py regenerates a prefix of T5's fresh test sets.  Training is verified by
 tools/verify_training.py.  The trainer *gates* below (h_train/k_train --launch gate, p_train/q_train --check)
 retrain a few epochs through this repository's trainer and compare with the archive's histories.
+
+data/T20 was removed on 2026-11-25.  While it is absent the two T20 steps that need it (v_prepare --check writes
+into it, v_eval reads deck_test / walk_test) are skipped with a message; v_fit_noise needs no data and still runs.
 """
 
 from __future__ import annotations
@@ -85,6 +88,10 @@ PLAN: list[tuple[str, str, list[str]]] = [
     ("T20", "v_prepare.py", ["--check"]),
     ("T20", "v_eval.py", ["--workers", "8"]),
 ]
+# T20 steps that read or write data/T20 (removed 2026-11-25, 21.8 GB).  v_fit_noise needs no data and still runs.
+# Regenerate with pipeline/v_prepare.py --run (DATA.md), after which these steps run again by themselves.
+T20_DATA = REPO / "data" / "T20"
+NEEDS_T20_DATA = {("T20", "v_prepare.py"), ("T20", "v_eval.py")}
 TASK_DIR = {"T5": "T5_fresh_test_baselines", "T10": "T10_channel_order", "T11": "T11_varied_excitation_pilot",
             "T12": "T12_excitation_plots", "T13": "T13_feasibility", "T14": "T14_input_anatomy",
             "T15": "T15_mirror_test", "T16": "T16_sign_test", "T17": "T17_scale_up",
@@ -144,15 +151,21 @@ def main() -> int:
     ap.add_argument("--from", dest="start", type=int, default=0)
     a = ap.parse_args()
     steps = [(i, t, s, args) for i, (t, s, args) in enumerate(PLAN) if i >= a.start and (not a.tasks or t in a.tasks)]
+    absent = not T20_DATA.exists()
     if a.list or a.dry_run:
         for i, t, s, args in steps:
-            print(f"{i:3d}  {t:<4} pipeline/{s} {' '.join(args)}")
+            skip = "   [skipped: data/T20 removed 2026-11-25]" if absent and (t, s) in NEEDS_T20_DATA else ""
+            print(f"{i:3d}  {t:<4} pipeline/{s} {' '.join(args)}{skip}")
         return 0
     if a.report:
         return report()
     STATE.parent.mkdir(parents=True, exist_ok=True)
     st = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {"steps": []}
     for i, t, s, args in steps:
+        if absent and (t, s) in NEEDS_T20_DATA:
+            print(f"\n=== step {i}: {t} pipeline/{s} {' '.join(args)} - SKIPPED: data/T20 removed 2026-11-25 "
+                  f"(regenerate: DATA.md, 'T20 data removed')", flush=True)
+            continue
         t0 = time.time()
         print(f"\n=== step {i}: {t} pipeline/{s} {' '.join(args)}", flush=True)
         rc = subprocess.run([PY, str(REPO / "tools" / "run_stage.py"), f"pipeline/{s}", *args], cwd=str(REPO)).returncode

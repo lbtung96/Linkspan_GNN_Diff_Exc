@@ -7,6 +7,10 @@ bytes, and a folder hash = sha256 of the sorted "path<TAB>sha256" lines), which 
 the data can check it against the public repository with --check.
 
     python tools/hash_data.py --check        # re-hash and compare with DATA_MANIFEST.tsv.gz
+
+data/T20 was removed on 2026-11-25: its rows stay in the manifest (do not regenerate it without the data), and
+--check reports them as absent, not as failures.  Without --check the manifest would be rewritten WITHOUT them;
+run that only after restoring the data.
 """
 
 from __future__ import annotations
@@ -24,6 +28,7 @@ ROOTS = ["data", "runs", "field_measurements_raw", "SSI_modal_infor", "phase3_re
          "experiments/E6_controls/task2_raw", "experiments/E19_mode_identification/cache",
          "experiments/E18_population_basis/prior.npz"]
 SKIP_PARTS = {"__pycache__"}
+REMOVED_PREFIX = "data/T20/"  # removed 2026-11-25; the manifest and data_summary.csv keep its rows
 MANIFEST = REPO / "DATA_MANIFEST.tsv.gz"
 SUMMARY = REPO / "data_summary.csv"
 
@@ -73,8 +78,16 @@ def main() -> int:
         missing = sorted(set(ref) - set(cur))
         extra = sorted(set(cur) - set(ref))
         bad = sorted(p for p in set(ref) & set(cur) if ref[p] != cur[p])
+        # data/T20 was removed on 2026-11-25 (its rows stay in the manifest): absent, not a failure, while the
+        # whole folder is gone.  If any of it is back, every missing file counts again.
+        removed = [p for p in missing if p.startswith(REMOVED_PREFIX)] \
+            if not any(p.startswith(REMOVED_PREFIX) for p in cur) else []
+        missing = [p for p in missing if p not in set(removed)]
         print(f"{len(ref)} in manifest, {len(cur)} on disk: {len(missing)} missing, {len(extra)} not in manifest, "
               f"{len(bad)} differ")
+        if removed:
+            print(f"{len(removed)} rows under {REMOVED_PREFIX} absent (removed 2026-11-25, 21.8 GB; not failures; "
+                  f"regenerate: DATA.md)")
         for p in (missing + bad)[:20]:
             print("  ", p)
         return 0 if not missing and not bad else 1

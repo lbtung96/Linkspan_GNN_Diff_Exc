@@ -44,12 +44,15 @@ python tools/reproduce.py --list                            # every stage behind
 ```
 
 Data, networks and the field recordings are not in this public repository (DATA.md lists them with hashes).
+T20 data removed 2026-11-25 (21.8 GB; training on deck/walker excitation brought no benefit). Regenerate with
+`python tools/run_stage.py pipeline/v_fit_noise.py`, then `pipeline/v_prepare.py --check`, then
+`pipeline/v_prepare.py --run --workers 16` (≈86 min, 21.8 GB); DATA.md has the seeds. The checks skip T20 meanwhile.
 
 ## Status
 
 - **Every carried-over result (T5, T10–T20) reproduces with this repository's code** (2026-11-24): all 44
   analysis stages re-run, every number equal or within 1e-5 (the FE re-solve); the six T17 networks retrained
-  bit-identical; every stored excitation record re-simulated. Evidence: [PROVENANCE.md](PROVENANCE.md) and
+  bit-identical; every stored excitation record re-simulated (the T20 data was removed afterwards, 2026-11-25). Evidence: [PROVENANCE.md](PROVENANCE.md) and
   `results/reproduction/`.
 - Open decisions before the next paper version (final protocol, excitation model, unseen test set, the
   Ng = 2 balcony label swap, fine-tuning loss): RESTRUCTURE_MANIFEST.md §5.

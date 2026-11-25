@@ -1,5 +1,9 @@
 # T20 — deck forcing plus a noise floor: does a more field-like excitation transfer better?
 
+> T20 data removed 2026-11-25 (21.8 GB; training on deck/walker excitation brought no benefit); the networks and
+> the tables below stay. Regenerate with `v_fit_noise.py`, `v_prepare.py --check`, `v_prepare.py --run --workers 16`
+> (≈86 min, 21.8 GB; seeds in DATA.md); check with `tools/verify_records.py --sets T20`.
+
 Started 2026-11-24. Scripts `v_common.py`, `v_fit_noise.py`, `v_prepare.py`, `v_train.py`, `v_eval.py`
 (run from the repository root through `tools/run_stage.py`). EC protocol, not the paper's.
 

@@ -29,6 +29,10 @@ up to 5.7e-3 on values up to 4.8e5); that rule was wrong for this key.  All T20 
 one (largest relative difference 2.9e-7).  Also checked byte-identical against the population
 file: edge_index, y_mode_shape_signed, y_freq_hz (the labels and graph the record was written with).
 
+data/T20 was removed on 2026-11-25.  While it is absent T20 is skipped with a message (the other sets run as
+before) and the T20 rows of the 2026-11-24 run are carried over from records_per_sample.csv.gz into the new
+tables, so they stay complete.  Regenerate the data (pipeline/v_prepare.py --run) and `--sets T20` checks it again.
+
 Writes results/reproduction/records_per_sample.csv.gz (one row per record: max |diff| per key) and
 results/reproduction/records_summary.csv / records_gates.json.  Rows are appended to
 results/reproduction/_records_partial.jsonl batch by batch, so an interrupted run resumes where it stopped
@@ -153,6 +157,14 @@ def main() -> int:
             continue
         for name, ss, tt in items[: a.limit]:
             hk_tasks.append((key, str(folder), name, list(np.atleast_1d(ss.entropy)), tt))
+    t20_skipped = "T20" in a.sets and not V.T20_DATA.exists()
+    if t20_skipped:
+        print("[verify] T20 skipped: data/T20 removed 2026-11-25 (regenerate with pipeline/v_prepare.py --run; "
+              "see DATA.md)", flush=True)
+        a.sets = [s for s in a.sets if s != "T20"]
+        if not a.sets:
+            print("[verify] nothing to verify; result tables left as they are", flush=True)
+            return 0
     t20_tasks = list(t20_plan().items())[: a.limit] if "T20" in a.sets else []
     print(f"[verify] {len(hk_tasks)} T11/T13/T17 records, {sum(len(r) for _, r in t20_tasks)} T20 records "
           f"({len(t20_tasks)} structures), {a.workers} workers", flush=True)
@@ -193,6 +205,18 @@ def main() -> int:
             rows += new
             print(f"[{label}] {min(b + per_batch, len(todo))}/{len(todo)}  rows {len(rows)}  "
                   f"fails so far {sum(not x['pass'] for x in rows)}  {time.time() - t0:.0f} s", flush=True)
+    if t20_skipped and (OUT / "records_per_sample.csv.gz").exists():
+        # Keep the T20 rows verified on 2026-11-24 (before the data was removed) so the tables stay complete.
+        with gzip.open(OUT / "records_per_sample.csv.gz", "rt", newline="", encoding="utf-8") as fh:
+            old = [r for r in csv.DictReader(fh) if r["set"].startswith("T20/")]
+        for r in old:
+            for k in r:
+                if k.startswith(("d_", "rel_")):
+                    r[k] = float(r[k])
+                elif k in ("labels_identical", "pass"):
+                    r[k] = r[k] == "True"
+        rows += old
+        print(f"[verify] {len(old)} T20 rows carried over from the 2026-11-24 run (data/T20 removed)", flush=True)
     rows.sort(key=lambda r: (r["set"], r["sample"]))
     keys = list(rows[0]) if rows else []
     with gzip.open(OUT / "records_per_sample.csv.gz", "wt", newline="", encoding="utf-8") as fh:
