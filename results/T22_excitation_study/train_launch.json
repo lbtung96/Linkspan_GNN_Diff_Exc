@@ -1,0 +1,92 @@
+{
+  "ec_t22_T120_cohorient_signinv_N600_s123": {
+    "rc": 0,
+    "wall_s": 1482.1,
+    "log": "logs\\T22_p2a_train_ec_t22_T120_cohorient_signinv_N600_s123.log"
+  },
+  "ec_t22_T120_cohorient_signinv_N600_s124": {
+    "rc": 0,
+    "wall_s": 1482.1,
+    "log": "logs\\T22_p2a_train_ec_t22_T120_cohorient_signinv_N600_s124.log"
+  },
+  "ec_t22_T120_cohorient_signinv_N600_s125": {
+    "rc": 0,
+    "wall_s": 1574.0,
+    "log": "logs\\T22_p2a_train_ec_t22_T120_cohorient_signinv_N600_s125.log"
+  },
+  "ec_t22_noise_cohorient_signinv_N600_s123": {
+    "rc": 0,
+    "wall_s": 1574.0,
+    "log": "logs\\T22_p2a_train_ec_t22_noise_cohorient_signinv_N600_s123.log"
+  },
+  "ec_t22_noise_cohorient_signinv_N600_s124": {
+    "rc": 0,
+    "wall_s": 1574.0,
+    "log": "logs\\T22_p2a_train_ec_t22_noise_cohorient_signinv_N600_s124.log"
+  },
+  "ec_t22_noise_cohorient_signinv_N600_s125": {
+    "rc": 0,
+    "wall_s": 1574.0,
+    "log": "logs\\T22_p2a_train_ec_t22_noise_cohorient_signinv_N600_s125.log"
+  },
+  "ec_t22_mixed_cohorient_signinv_N600_s123": {
+    "rc": 0,
+    "wall_s": 1573.9,
+    "log": "logs\\T22_p2a_train_ec_t22_mixed_cohorient_signinv_N600_s123.log"
+  },
+  "ec_t22_mixed_cohorient_signinv_N600_s124": {
+    "rc": 0,
+    "wall_s": 1573.9,
+    "log": "logs\\T22_p2a_train_ec_t22_mixed_cohorient_signinv_N600_s124.log"
+  },
+  "ec_t22_mixed_cohorient_signinv_N600_s125": {
+    "rc": 0,
+    "wall_s": 1573.9,
+    "log": "logs\\T22_p2a_train_ec_t22_mixed_cohorient_signinv_N600_s125.log"
+  },
+  "ec_t22_T120_orient_signinv_N600_s123": {
+    "rc": 0,
+    "wall_s": 1596.6,
+    "log": "logs\\T22_p2a_train_ec_t22_T120_orient_signinv_N600_s123.log"
+  },
+  "ec_t22_T120_orient_signinv_N600_s124": {
+    "rc": 0,
+    "wall_s": 1602.3,
+    "log": "logs\\T22_p2a_train_ec_t22_T120_orient_signinv_N600_s124.log"
+  },
+  "ec_t22_T120_orient_signinv_N600_s125": {
+    "rc": 0,
+    "wall_s": 1602.3,
+    "log": "logs\\T22_p2a_train_ec_t22_T120_orient_signinv_N600_s125.log"
+  },
+  "ec_t22_noise_orient_signinv_N600_s123": {
+    "rc": 0,
+    "wall_s": 1607.3,
+    "log": "logs\\T22_p2a_train_ec_t22_noise_orient_signinv_N600_s123.log"
+  },
+  "ec_t22_noise_orient_signinv_N600_s124": {
+    "rc": 0,
+    "wall_s": 1611.4,
+    "log": "logs\\T22_p2a_train_ec_t22_noise_orient_signinv_N600_s124.log"
+  },
+  "ec_t22_noise_orient_signinv_N600_s125": {
+    "rc": 0,
+    "wall_s": 1611.4,
+    "log": "logs\\T22_p2a_train_ec_t22_noise_orient_signinv_N600_s125.log"
+  },
+  "ec_t22_mixed_orient_signinv_N600_s123": {
+    "rc": 0,
+    "wall_s": 1611.4,
+    "log": "logs\\T22_p2a_train_ec_t22_mixed_orient_signinv_N600_s123.log"
+  },
+  "ec_t22_mixed_orient_signinv_N600_s124": {
+    "rc": 0,
+    "wall_s": 1611.3,
+    "log": "logs\\T22_p2a_train_ec_t22_mixed_orient_signinv_N600_s124.log"
+  },
+  "ec_t22_mixed_orient_signinv_N600_s125": {
+    "rc": 0,
+    "wall_s": 1611.3,
+    "log": "logs\\T22_p2a_train_ec_t22_mixed_orient_signinv_N600_s125.log"
+  }
+}

@@ -89,6 +89,13 @@ PLAN: list[tuple[str, str, list[str]]] = [
     ("T20", "v_eval.py", ["--workers", "8"]),
     ("T21", "w_train.py", ["--check"]),
     ("T21", "w_eval.py", ["--workers", "8"]),
+    # T22 (own data under data/T22 is written by y_prepare --run and verified by --check; training by the gates)
+    ("T22", "y_fit_noise.py", ["--alpha", "0.2"]),
+    ("T22", "y_prepare.py", ["--check"]),
+    ("T22", "y_train.py", ["--gates"]),
+    ("T22", "y_eval.py", ["--gate", "--workers", "2"]),
+    ("T22", "y_train.py", ["--gates2"]),
+    ("T22", "y_eval.py", ["--workers", "10"]),
 ]
 # T20 steps that read or write data/T20 (removed 2026-11-25, 21.8 GB).  v_fit_noise needs no data and still runs.
 # Regenerate with pipeline/v_prepare.py --run (DATA.md), after which these steps run again by themselves.
@@ -98,7 +105,7 @@ TASK_DIR = {"T5": "T5_fresh_test_baselines", "T10": "T10_channel_order", "T11": 
             "T12": "T12_excitation_plots", "T13": "T13_feasibility", "T14": "T14_input_anatomy",
             "T15": "T15_mirror_test", "T16": "T16_sign_test", "T17": "T17_scale_up",
             "T18": "T18_excitation_realism", "T19": "T19_decomposition", "T20": "T20_deck_forcing",
-            "T21": "T21_graphsage_screen"}
+            "T21": "T21_graphsage_screen", "T22": "T22_excitation_study"}
 STATE = REPO / "results" / "reproduction" / "reproduce_state.json"
 
 

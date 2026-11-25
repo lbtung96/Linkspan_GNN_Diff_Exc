@@ -1,0 +1,266 @@
+{
+  "threads": 2,
+  "a_pool_vs_plain": {
+    "T120/cohorient_signinv": {
+      "history": {
+        "pass": true,
+        "epochs_compared": 2,
+        "n_diffs": 0,
+        "first_diffs": []
+      },
+      "best_model": {
+        "tensors": 49,
+        "differing": [],
+        "n_differing": 0,
+        "epoch": [
+          1,
+          1
+        ],
+        "pass": true
+      },
+      "last_model": {
+        "tensors": 49,
+        "differing": [],
+        "n_differing": 0,
+        "epoch": [
+          1,
+          1
+        ],
+        "pass": true
+      },
+      "pass": true
+    },
+    "T120/orient_signinv": {
+      "history": {
+        "pass": true,
+        "epochs_compared": 2,
+        "n_diffs": 0,
+        "first_diffs": []
+      },
+      "best_model": {
+        "tensors": 49,
+        "differing": [],
+        "n_differing": 0,
+        "epoch": [
+          1,
+          1
+        ],
+        "pass": true
+      },
+      "last_model": {
+        "tensors": 49,
+        "differing": [],
+        "n_differing": 0,
+        "epoch": [
+          1,
+          1
+        ],
+        "pass": true
+      },
+      "pass": true
+    },
+    "noise/cohorient_signinv": {
+      "history": {
+        "pass": true,
+        "epochs_compared": 2,
+        "n_diffs": 0,
+        "first_diffs": []
+      },
+      "best_model": {
+        "tensors": 49,
+        "differing": [],
+        "n_differing": 0,
+        "epoch": [
+          1,
+          1
+        ],
+        "pass": true
+      },
+      "last_model": {
+        "tensors": 49,
+        "differing": [],
+        "n_differing": 0,
+        "epoch": [
+          1,
+          1
+        ],
+        "pass": true
+      },
+      "pass": true
+    },
+    "noise/orient_signinv": {
+      "history": {
+        "pass": true,
+        "epochs_compared": 2,
+        "n_diffs": 0,
+        "first_diffs": []
+      },
+      "best_model": {
+        "tensors": 49,
+        "differing": [],
+        "n_differing": 0,
+        "epoch": [
+          1,
+          1
+        ],
+        "pass": true
+      },
+      "last_model": {
+        "tensors": 49,
+        "differing": [],
+        "n_differing": 0,
+        "epoch": [
+          1,
+          1
+        ],
+        "pass": true
+      },
+      "pass": true
+    },
+    "mixed/cohorient_signinv": {
+      "history": {
+        "pass": true,
+        "epochs_compared": 2,
+        "n_diffs": 0,
+        "first_diffs": []
+      },
+      "best_model": {
+        "tensors": 49,
+        "differing": [],
+        "n_differing": 0,
+        "epoch": [
+          1,
+          1
+        ],
+        "pass": true
+      },
+      "last_model": {
+        "tensors": 49,
+        "differing": [],
+        "n_differing": 0,
+        "epoch": [
+          1,
+          1
+        ],
+        "pass": true
+      },
+      "pass": true
+    },
+    "mixed/orient_signinv": {
+      "history": {
+        "pass": true,
+        "epochs_compared": 2,
+        "n_diffs": 0,
+        "first_diffs": []
+      },
+      "best_model": {
+        "tensors": 49,
+        "differing": [],
+        "n_differing": 0,
+        "epoch": [
+          1,
+          1
+        ],
+        "pass": true
+      },
+      "last_model": {
+        "tensors": 49,
+        "differing": [],
+        "n_differing": 0,
+        "epoch": [
+          1,
+          1
+        ],
+        "pass": true
+      },
+      "pass": true
+    }
+  },
+  "b_data": {
+    "T120/cpsd_full_orient": {
+      "n_train": 508,
+      "n_val": 92,
+      "edge_dim_expected": 802,
+      "pass": true,
+      "n_missing": 0,
+      "edge_dims": [
+        802
+      ],
+      "node_dims": [
+        400
+      ],
+      "finite": true
+    },
+    "T120/geom_orient": {
+      "n_train": 508,
+      "n_val": 92,
+      "edge_dim_expected": 2,
+      "pass": true,
+      "n_missing": 0,
+      "edge_dims": [
+        2
+      ],
+      "node_dims": [
+        400
+      ],
+      "finite": true
+    },
+    "noise/cpsd_full_orient": {
+      "n_train": 508,
+      "n_val": 92,
+      "edge_dim_expected": 802,
+      "pass": true,
+      "n_missing": 0,
+      "edge_dims": [
+        802
+      ],
+      "node_dims": [
+        400
+      ],
+      "finite": true
+    },
+    "noise/geom_orient": {
+      "n_train": 508,
+      "n_val": 92,
+      "edge_dim_expected": 2,
+      "pass": true,
+      "n_missing": 0,
+      "edge_dims": [
+        2
+      ],
+      "node_dims": [
+        400
+      ],
+      "finite": true
+    },
+    "mixed/cpsd_full_orient": {
+      "n_train": 508,
+      "n_val": 92,
+      "edge_dim_expected": 802,
+      "pass": true,
+      "n_missing": 0,
+      "edge_dims": [
+        802
+      ],
+      "node_dims": [
+        400
+      ],
+      "finite": true
+    },
+    "mixed/geom_orient": {
+      "n_train": 508,
+      "n_val": 92,
+      "edge_dim_expected": 2,
+      "pass": true,
+      "n_missing": 0,
+      "edge_dims": [
+        2
+      ],
+      "node_dims": [
+        400
+      ],
+      "finite": true
+    }
+  },
+  "pass": true
+}

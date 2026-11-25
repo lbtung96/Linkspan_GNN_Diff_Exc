@@ -1,0 +1,62 @@
+{
+  "c_batch1_rescored": {
+    "reference": "results/T22_excitation_study/K1_vs_K4 (committed 2026-11-25)",
+    "per_sample": {
+      "rows": 18000,
+      "rows_a": 18000,
+      "rows_b": 18000,
+      "max_abs_diff": 0.0,
+      "worst": null,
+      "pass": true
+    },
+    "summary": {
+      "rows": 36,
+      "rows_a": 36,
+      "rows_b": 36,
+      "max_abs_diff": 0.0,
+      "worst": null,
+      "pass": true
+    },
+    "real_zeroshot": {
+      "rows": 432,
+      "rows_a": 432,
+      "rows_b": 432,
+      "max_abs_diff": 0.0,
+      "worst": null,
+      "pass": true
+    },
+    "pass": true
+  },
+  "t16_refs_rescored": {
+    "sets": [
+      "paper_varexc",
+      "fresh_test"
+    ],
+    "per_sample": {
+      "rows": 2000,
+      "rows_a": 2000,
+      "rows_b": 2000,
+      "max_abs_diff": 0.0,
+      "worst": null,
+      "pass": true
+    },
+    "summary": {
+      "rows": 4,
+      "rows_a": 4,
+      "rows_b": 4,
+      "max_abs_diff": 0.0,
+      "worst": null,
+      "pass": true
+    },
+    "real_zeroshot": {
+      "rows": 72,
+      "rows_a": 72,
+      "rows_b": 72,
+      "max_abs_diff": 0.0,
+      "worst": null,
+      "pass": true
+    },
+    "pass": true
+  },
+  "pass": true
+}
