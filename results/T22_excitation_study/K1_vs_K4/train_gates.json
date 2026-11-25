@@ -1,0 +1,80 @@
+{
+  "threads": 2,
+  "a_k4_vs_t16": {
+    "cohorient_signinv": {
+      "reference": "runs/ec/ec_t16_cohorient_signinv",
+      "pass": true,
+      "epochs_compared": 2,
+      "n_diffs": 0,
+      "first_diffs": []
+    },
+    "orient_signinv": {
+      "reference": "runs/ec/ec_t16_orient_signinv",
+      "pass": true,
+      "epochs_compared": 2,
+      "n_diffs": 0,
+      "first_diffs": []
+    }
+  },
+  "b_k1_vs_plain": {
+    "cohorient_signinv": {
+      "history": {
+        "pass": true,
+        "epochs_compared": 2,
+        "n_diffs": 0,
+        "first_diffs": []
+      },
+      "best_model": {
+        "tensors": 49,
+        "differing": [],
+        "n_differing": 0,
+        "epoch": [
+          1,
+          1
+        ],
+        "pass": true
+      },
+      "last_model": {
+        "tensors": 49,
+        "differing": [],
+        "n_differing": 0,
+        "epoch": [
+          1,
+          1
+        ],
+        "pass": true
+      },
+      "pass": true
+    },
+    "orient_signinv": {
+      "history": {
+        "pass": true,
+        "epochs_compared": 2,
+        "n_diffs": 0,
+        "first_diffs": []
+      },
+      "best_model": {
+        "tensors": 49,
+        "differing": [],
+        "n_differing": 0,
+        "epoch": [
+          1,
+          1
+        ],
+        "pass": true
+      },
+      "last_model": {
+        "tensors": 49,
+        "differing": [],
+        "n_differing": 0,
+        "epoch": [
+          1,
+          1
+        ],
+        "pass": true
+      },
+      "pass": true
+    }
+  },
+  "pass": true
+}

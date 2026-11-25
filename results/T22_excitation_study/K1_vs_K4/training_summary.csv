@@ -1,0 +1,13 @@
+run,K,arm,seed,reused_T16,best_epoch,best_val_loss,train_time_s,launch_wall_s
+ec_t22_K1_cohorient_signinv_N600_s123,1,cohorient_signinv,123,False,203,0.07681496565540631,1731.5941939353943,1753.8
+ec_t22_K1_cohorient_signinv_N600_s124,1,cohorient_signinv,124,False,186,0.08664406711856525,1734.0234169960022,1753.8
+ec_t22_K1_cohorient_signinv_N600_s125,1,cohorient_signinv,125,False,195,0.08191395457834005,1735.4070451259613,1756.2
+ec_t22_K1_orient_signinv_N600_s123,1,orient_signinv,123,False,93,0.10355898551642895,1830.173838376999,1848.9
+ec_t22_K1_orient_signinv_N600_s124,1,orient_signinv,124,False,185,0.0940590084840854,1848.3099269866943,1868.4
+ec_t22_K1_orient_signinv_N600_s125,1,orient_signinv,125,False,118,0.10705083794891834,1803.0282583236694,1868.4
+ec_t16_cohorient_signinv,4,cohorient_signinv,123,True,122,0.0643522326524059,947.949193239212,
+ec_t22_K4_cohorient_signinv_N600_s124,4,cohorient_signinv,124,False,278,0.06271645023177068,1733.8315918445587,1868.4
+ec_t22_K4_cohorient_signinv_N600_s125,4,cohorient_signinv,125,False,139,0.07019021610418956,1732.0315561294556,1868.4
+ec_t16_orient_signinv,4,orient_signinv,123,True,326,0.06670962025721867,1044.776774406433,
+ec_t22_K4_orient_signinv_N600_s124,4,orient_signinv,124,False,369,0.07686128156880538,1838.3061027526855,1882.2
+ec_t22_K4_orient_signinv_N600_s125,4,orient_signinv,125,False,367,0.08044739377995332,1821.1490213871002,1882.2

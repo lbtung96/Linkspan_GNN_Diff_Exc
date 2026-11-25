@@ -1,0 +1,34 @@
+{
+  "t16_refs_rescored": {
+    "sets": [
+      "paper_varexc",
+      "fresh_test"
+    ],
+    "per_sample": {
+      "rows": 2000,
+      "rows_a": 2000,
+      "rows_b": 2000,
+      "max_abs_diff": 0.0,
+      "worst": null,
+      "pass": true
+    },
+    "summary": {
+      "rows": 4,
+      "rows_a": 4,
+      "rows_b": 4,
+      "max_abs_diff": 0.0,
+      "worst": null,
+      "pass": true
+    },
+    "real_zeroshot": {
+      "rows": 72,
+      "rows_a": 72,
+      "rows_b": 72,
+      "max_abs_diff": 0.0,
+      "worst": null,
+      "pass": true
+    },
+    "pass": true
+  },
+  "pass": true
+}

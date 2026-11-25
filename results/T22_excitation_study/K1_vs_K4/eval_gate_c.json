@@ -1,0 +1,32 @@
+{
+  "sets": [
+    "paper_varexc",
+    "fresh_test",
+    "paper"
+  ],
+  "per_sample": {
+    "rows": 3000,
+    "rows_a": 3000,
+    "rows_b": 3000,
+    "max_abs_diff": 0.0,
+    "worst": null,
+    "pass": true
+  },
+  "summary": {
+    "rows": 6,
+    "rows_a": 6,
+    "rows_b": 6,
+    "max_abs_diff": 0.0,
+    "worst": null,
+    "pass": true
+  },
+  "real_zeroshot": {
+    "rows": 72,
+    "rows_a": 72,
+    "rows_b": 72,
+    "max_abs_diff": 0.0,
+    "worst": null,
+    "pass": true
+  },
+  "pass": true
+}
