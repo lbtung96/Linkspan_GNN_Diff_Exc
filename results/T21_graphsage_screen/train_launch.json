@@ -1,0 +1,22 @@
+{
+  "ec_t21_sage_none_signinv": {
+    "rc": 0,
+    "wall_s": 762.3,
+    "log": "logs\\T21_train_ec_t21_sage_none_signinv.log"
+  },
+  "ec_t21_sage_orient_signinv": {
+    "rc": 0,
+    "wall_s": 770.1,
+    "log": "logs\\T21_train_ec_t21_sage_orient_signinv.log"
+  },
+  "ec_t21_sage_coh_signinv": {
+    "rc": 0,
+    "wall_s": 907.9,
+    "log": "logs\\T21_train_ec_t21_sage_coh_signinv.log"
+  },
+  "ec_t21_sage_cohorient_signinv": {
+    "rc": 0,
+    "wall_s": 907.9,
+    "log": "logs\\T21_train_ec_t21_sage_cohorient_signinv.log"
+  }
+}

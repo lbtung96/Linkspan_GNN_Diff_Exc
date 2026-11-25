@@ -1,7 +1,7 @@
 # pipeline/
 
 Every stage runs from the repository root: `python tools/run_stage.py pipeline/<script> [args]`.
-Scripts keep the archive's names: the prefix is the task (T5, T10–T20) that introduced them, and each task's
+Scripts keep the archive's names: the prefix is the task (T5, T10–T21) that introduced them, and each task's
 tables are in `results/<task folder>/` with its own README. `tools/reproduce.py --list` gives the exact order
 and arguments in which they produced those tables.
 
@@ -30,6 +30,7 @@ and arguments in which they produced those tables.
 | T18 | `r_` | excitation realism: nine FE twins under six excitations vs the field | `T18_excitation_realism/` |
 | T19 | `u_` | the T17 networks' real-bridge gap: sparse sensing vs recordings | `T19_decomposition/` |
 | T20 | `v_` | deck forcing + a fitted noise floor, retrained (**data removed 2026-11-25**: see below) | `T20_deck_forcing/` |
+| T21 | `w_` | GraphSAGE screen: T16's design with the layer changed (N = 600, 400 epochs, one seed) | `T21_graphsage_screen/` |
 | T5 | `c_` | baselines: class template, FDD, frequency baselines; the fresh test set | `T5_fresh_test_baselines/` |
 
 T20 data removed 2026-11-25 (21.8 GB; training on deck/walker excitation brought no benefit). Regenerate with

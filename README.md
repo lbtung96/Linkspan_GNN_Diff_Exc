@@ -23,7 +23,7 @@ public) after a co-author review found two defects:
 ```
 <library modules>        flat at the root (FE model, mode matching, simulator, GNN layers, graph builders)
 pipeline/                stage scripts; see pipeline/README.md for the task map
-results/<task>/          tables and a README per task (T5, T10-T20); results/paper/ = the archived paper's tables
+results/<task>/          tables and a README per task (T5, T10-T21); results/paper/ = the archived paper's tables
 results/reproduction/    evidence that this repository reproduces every carried-over result
 experiments/             the few archive experiment modules the baselines import (E5, E14, E16-E19)
 tools/                   run_stage.py (run + log + ledger), reproduce.py, verify_records.py, verify_training.py,

@@ -36,7 +36,9 @@ class VariantSet(torch.utils.data.Dataset):
         self.sets = sets
         base = sets[0]
         self.labels, self.graphs = base.labels, base.graphs
-        self.node_feat_dim, self.edge_feat_dim = base.node_feat_dim, base.edge_feat_dim
+        # EdgeGAT's dataset carries the two dims; GraphSAGE's Phase1NPZDataset does not (T21): None there
+        self.node_feat_dim = getattr(base, "node_feat_dim", None)
+        self.edge_feat_dim = getattr(base, "edge_feat_dim", None)
         for s in sets[1:]:
             if not torch.equal(s.labels, base.labels):
                 raise RuntimeError("frequency labels differ between record folders")

@@ -87,6 +87,8 @@ PLAN: list[tuple[str, str, list[str]]] = [
     ("T20", "v_fit_noise.py", []),
     ("T20", "v_prepare.py", ["--check"]),
     ("T20", "v_eval.py", ["--workers", "8"]),
+    ("T21", "w_train.py", ["--check"]),
+    ("T21", "w_eval.py", ["--workers", "8"]),
 ]
 # T20 steps that read or write data/T20 (removed 2026-11-25, 21.8 GB).  v_fit_noise needs no data and still runs.
 # Regenerate with pipeline/v_prepare.py --run (DATA.md), after which these steps run again by themselves.
@@ -95,7 +97,8 @@ NEEDS_T20_DATA = {("T20", "v_prepare.py"), ("T20", "v_eval.py")}
 TASK_DIR = {"T5": "T5_fresh_test_baselines", "T10": "T10_channel_order", "T11": "T11_varied_excitation_pilot",
             "T12": "T12_excitation_plots", "T13": "T13_feasibility", "T14": "T14_input_anatomy",
             "T15": "T15_mirror_test", "T16": "T16_sign_test", "T17": "T17_scale_up",
-            "T18": "T18_excitation_realism", "T19": "T19_decomposition", "T20": "T20_deck_forcing"}
+            "T18": "T18_excitation_realism", "T19": "T19_decomposition", "T20": "T20_deck_forcing",
+            "T21": "T21_graphsage_screen"}
 STATE = REPO / "results" / "reproduction" / "reproduce_state.json"
 
 

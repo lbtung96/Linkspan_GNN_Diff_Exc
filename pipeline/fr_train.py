@@ -50,7 +50,7 @@ class Job:
     arch: str                     # "edgegat" | "graphsage"
     n: int                        # population size the manifests were cut for
     edge_feature_mode: str        # edgegat: cpsd_full | cpsd_full_orient | geom_orient | zero ;
-                                  # graphsage: zero | cpsd | cpsd_full | geom_orient | geom
+                                  # graphsage: zero | cpsd | cpsd_full | geom_orient | cpsd_full_orient | geom
                                   # (all library modes since the 2026-11-24 restructure)
     shape_target_mode: str = "signed"
     epochs: int = C.EPOCHS
@@ -240,8 +240,6 @@ def train(job: Job, *, threads: int | None = None, resume_every: int = 25, epoch
         n_epoch_field = cfg.epochs
         seed_field = cfg.seed
     elif job.arch == "graphsage":
-        if pools is not None or job.shape_loss != "mse":
-            raise ValueError(f"{job.name}: record pools and the sign-invariant loss are EdgeGAT options here")
         cfg = gs.TrainingConfig(
             data_source="phase1_npz", phase1_dir=pool, runs_dir=Path(args.run_root), run_name=job.name,
             expected_n_freq=400, expected_n_modes_out=4, batch_size=16, n_epoch=epochs, lr=1e-3,
@@ -252,15 +250,27 @@ def train(job: Job, *, threads: int | None = None, resume_every: int = 25, epoch
             edge_feat_dim=gs._edge_feature_dim_for_mode(job.edge_feature_mode))
         gs._validate_split_fractions(cfg.train_fraction, cfg.val_fraction, cfg.test_fraction)
         gs.set_global_seed(cfg.seed)
-        train_set = gs.Phase1NPZDataset(train_paths, cfg.expected_n_freq, cfg.expected_n_modes_out,
-                                        edge_feature_mode=cfg.edge_feature_mode,
-                                        shape_target_mode=cfg.shape_target_mode)
+        if pools is not None:
+            # record pools for GraphSAGE (T21): the same draw as the EdgeGAT branch (records.py)
+            start_peek = (int(torch.load(resume_path, map_location="cpu", weights_only=False)["epoch_completed"]) + 1
+                          if resume_path.exists() else 0)
+            train_set = R.build_variant_set(gs.Phase1NPZDataset, train_paths, pools, run_dir=run_dir,
+                                            start_epoch=start_peek, epoch_seed=epoch_seed,
+                                            expected_n_freq=cfg.expected_n_freq,
+                                            expected_n_modes=cfg.expected_n_modes_out,
+                                            edge_feature_mode=cfg.edge_feature_mode,
+                                            shape_target_mode=cfg.shape_target_mode)
+        else:
+            train_set = gs.Phase1NPZDataset(train_paths, cfg.expected_n_freq, cfg.expected_n_modes_out,
+                                            edge_feature_mode=cfg.edge_feature_mode,
+                                            shape_target_mode=cfg.shape_target_mode)
         val_set = gs.Phase1NPZDataset(val_paths, cfg.expected_n_freq, cfg.expected_n_modes_out,
                                       edge_feature_mode=cfg.edge_feature_mode,
                                       shape_target_mode=cfg.shape_target_mode)
         freq_stats = gs.compute_frequency_normalization_stats(train_set.labels, eps=cfg.freq_std_eps)
-        train_loader = GraphDataLoader(train_set, batch_size=cfg.batch_size, shuffle=cfg.shuffle_train,
-                                       drop_last=False)
+        loader_cls = R.EpochLoader if pools is not None else GraphDataLoader
+        train_loader = loader_cls(train_set, batch_size=cfg.batch_size, shuffle=cfg.shuffle_train,
+                                  drop_last=False)
         val_loader = GraphDataLoader(val_set, batch_size=cfg.batch_size, shuffle=False, drop_last=False)
         model = gs.ModalGNN(n_freq=cfg.expected_n_freq, n_modes_out=cfg.expected_n_modes_out,
                             enc_hid=cfg.enc_hid, enc_out=cfg.enc_out, gnn_hid=cfg.gnn_hid,

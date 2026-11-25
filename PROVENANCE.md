@@ -192,3 +192,29 @@ the amplitude node input (T16), and T20's deck-forcing records.
 - **Timing columns** (`forward_ms_median`, `forward_s`, minutes in T5's compute table) are machine noise and
   differ on every run.
 - **`results/paper/`** is the archived paper's output, carried as history (§1).
+
+## 5. Tasks added after the restructure
+
+**T21, GraphSAGE screen (2026-11-25)**, `pipeline/w_*.py`, `results/T21_graphsage_screen/`. Not carried over from
+the archive: new code, trained and scored here. It copies T16's design (T13's own-record pools, sign-invariant
+loss, N = 600, 400 epochs, seed 123) and changes only the layer. Library edits, all additive:
+`fr_train` lets the GraphSAGE branch use record pools (`records.py`; `VariantSet` reads the two feature
+dimensions with `getattr`) and the sign-invariant loss, `GraphSAGE_Modal_GNN` gains the 802-d
+`cpsd_full_orient` mode, `s5_zeroshot.evaluate` takes a checkpoint loader. Gates, all passed before training
+(`results/T21_graphsage_screen/train_checks.json`, `eval_gates.json`):
+
+- **a, old path:** the archive's four GraphSAGE jobs through `fr_train`, 3 epochs, equal the archived `runs/paper`
+  histories number for number (0 differing values in each).
+- **b, pool wrapper:** GraphSAGE (geom_orient + MSE, and cpsd_full_orient + sign-invariant), 2 epochs, plain vs
+  K = 1 vs K = 4 copies of one pool: history, `best_model.pt` and `last_model.pt` bit-identical.
+- **c, 802-d edges:** equal EdgeGAT's and equal the 800-d coherency then the 2-d orientation, exactly; the other
+  modes' dimensions unchanged.
+- **d, archived results:** 40 of the 44 carried-over `tools/reproduce.py` steps re-run through `run_stage.py` (all
+  except the two `c_fdd` steps and the two T20 steps that need the removed data), 28 minutes: all exit 0, no result file
+  DIFFERENT under `tools/compare_results.py` (20 numeric within 1e-5, 7 timing-only, 3 generated READMEs). The
+  steps cover every module the edits touch: the GraphSAGE library (T5 `c_rescore` scores the paper's GraphSAGE
+  ablation runs, `c_excitation_diag`, T14/T15), `fr_train` and `records.py` (the T11, T13, T16 and T17 trainer
+  gates), and `s5_zeroshot` (every real-bridge scorer: T11, T13, T16, T17, T19). T5's FDD (`c_fdd`) imports none of them.
+- **e, scoring:** T21's scorer re-scores T16's `ec_t16_orient_signinv` and `ec_t16_cohorient_signinv` on all
+  three synthetic sets (difference 0.0 in every mean and per structure) and on the nine real bridges (36 rows
+  each, difference 0).

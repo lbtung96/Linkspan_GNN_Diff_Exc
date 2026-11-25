@@ -109,9 +109,10 @@ def load_structures(root: Path = CORRECTED) -> dict:
     return data
 
 
-def evaluate(run_dir: Path, which: str, data: dict, arm: str, seed: int) -> list[dict]:
+def evaluate(run_dir: Path, which: str, data: dict, arm: str, seed: int, loader=None) -> list[dict]:
+    """loader: the checkpoint loader (default EdgeGAT's; T21 passes GraphSAGE's, same signature)."""
     ck = run_dir / "checkpoints" / (which + ".pt")
-    model, checkpoint = load_trained_model_checkpoint(ck, device=DEVICE)
+    model, checkpoint = (loader or load_trained_model_checkpoint)(ck, device=DEVICE)
     model.eval()
     freq_stats = load_frequency_normalization(checkpoint_path=ck, checkpoint=checkpoint,
                                               run_dir=run_dir)

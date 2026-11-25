@@ -1,0 +1,63 @@
+{
+  "e_scoring_reproduces_t16": {
+    "synthetic": {
+      "rows": {
+        "paper_varexc/ec_t16_orient_signinv": {
+          "max_abs_diff": 0.0,
+          "mean_mac_mine": 0.8925898629167721,
+          "mean_mac_t16": 0.8925898629167721,
+          "pass": true
+        },
+        "paper_varexc/ec_t16_cohorient_signinv": {
+          "max_abs_diff": 0.0,
+          "mean_mac_mine": 0.9009493969682096,
+          "mean_mac_t16": 0.9009493969682096,
+          "pass": true
+        },
+        "fresh_test/ec_t16_orient_signinv": {
+          "max_abs_diff": 0.0,
+          "mean_mac_mine": 0.8954833264619356,
+          "mean_mac_t16": 0.8954833264619356,
+          "pass": true
+        },
+        "fresh_test/ec_t16_cohorient_signinv": {
+          "max_abs_diff": 0.0,
+          "mean_mac_mine": 0.9007196065579298,
+          "mean_mac_t16": 0.9007196065579298,
+          "pass": true
+        },
+        "paper/ec_t16_orient_signinv": {
+          "max_abs_diff": 0.0,
+          "mean_mac_mine": 0.8975530413073475,
+          "mean_mac_t16": 0.8975530413073475,
+          "pass": true
+        },
+        "paper/ec_t16_cohorient_signinv": {
+          "max_abs_diff": 0.0,
+          "mean_mac_mine": 0.8994851895728968,
+          "mean_mac_t16": 0.8994851895728968,
+          "pass": true
+        }
+      },
+      "max_abs_diff_per_structure_mac_mean": 0.0,
+      "pass": true
+    },
+    "real": {
+      "rows": {
+        "ec_t16_orient_signinv": {
+          "rows": 36,
+          "max_abs_diff_mac_ssi_fe": 0.0,
+          "pass": true
+        },
+        "ec_t16_cohorient_signinv": {
+          "rows": 36,
+          "max_abs_diff_mac_ssi_fe": 0.0,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "pass": true
+  },
+  "pass": true
+}

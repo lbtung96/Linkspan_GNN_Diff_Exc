@@ -86,8 +86,9 @@ DEFAULT_PHASE1_DIR = Path("population_dataset_modes4") / "samples_phase2a"
 DEFAULT_MAT_PATH: Path | None = None
 DEFAULT_RUNS_DIR = Path("runs_phase2")
 # "cpsd_full" and "geom_orient" were patched in by the archive's fr_edge_modes.py (2026-09-28/29);
-# they are library modes here, with the same arithmetic.
-EDGE_FEATURE_MODES = ("geom", "zero", "cpsd", "cpsd_full", "geom_orient")
+# they are library modes here, with the same arithmetic.  "cpsd_full_orient" (T21, 2026-11-25) is
+# EdgeGAT's 802-d mode: the 800-d coherency followed by the 2-d orientation.
+EDGE_FEATURE_MODES = ("geom", "zero", "cpsd", "cpsd_full", "geom_orient", "cpsd_full_orient")
 SHAPE_TARGET_MODES = ("abs", "signed")
 SHAPE_LOSSES = ("mse", "signinv")
 CPSD_EDGE_FEATURE_DIM = 8
@@ -305,6 +306,8 @@ def _edge_feature_dim_for_mode(edge_feature_mode: str) -> int:
         return CPSD_FULL_EDGE_FEATURE_DIM
     if edge_feature_mode == "geom_orient":
         return ORIENT_EDGE_FEATURE_DIM
+    if edge_feature_mode == "cpsd_full_orient":
+        return CPSD_FULL_EDGE_FEATURE_DIM + ORIENT_EDGE_FEATURE_DIM
     raise ValueError(
         f"Unsupported edge_feature_mode={edge_feature_mode!r}. Expected one of {EDGE_FEATURE_MODES}."
     )
@@ -320,6 +323,8 @@ def _resolve_edge_attr_array(data: Any, edge_feature_mode: str) -> np.ndarray:
         return a
     if edge_feature_mode == "geom_orient":
         return edge_orientation(data)
+    if edge_feature_mode == "cpsd_full_orient":
+        return np.hstack([_resolve_edge_attr_array(data, "cpsd_full"), edge_orientation(data)]).astype(np.float32)
     edge_attr_geom = np.asarray(data["edge_attr_geom"], dtype=np.float32)
     if edge_feature_mode == "geom":
         return np.asarray(edge_attr_geom, dtype=np.float32)

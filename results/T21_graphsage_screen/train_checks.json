@@ -1,0 +1,262 @@
+{
+  "c_edges": {
+    "samples": [
+      {
+        "sample": "sample_0000_Ng2_phase1_gnn.npz",
+        "shape": [
+          154,
+          802
+        ],
+        "dtype": "float32",
+        "equals_edgegat": true,
+        "is_coherency_then_orientation": true
+      },
+      {
+        "sample": "sample_0002_Ng2_phase1_gnn.npz",
+        "shape": [
+          134,
+          802
+        ],
+        "dtype": "float32",
+        "equals_edgegat": true,
+        "is_coherency_then_orientation": true
+      },
+      {
+        "sample": "sample_0003_Ng2_phase1_gnn.npz",
+        "shape": [
+          160,
+          802
+        ],
+        "dtype": "float32",
+        "equals_edgegat": true,
+        "is_coherency_then_orientation": true
+      },
+      {
+        "sample": "sample_0004_Ng2_phase1_gnn.npz",
+        "shape": [
+          164,
+          802
+        ],
+        "dtype": "float32",
+        "equals_edgegat": true,
+        "is_coherency_then_orientation": true
+      },
+      {
+        "sample": "sample_0005_Ng2_phase1_gnn.npz",
+        "shape": [
+          132,
+          802
+        ],
+        "dtype": "float32",
+        "equals_edgegat": true,
+        "is_coherency_then_orientation": true
+      },
+      {
+        "sample": "sample_0007_Ng2_phase1_gnn.npz",
+        "shape": [
+          144,
+          802
+        ],
+        "dtype": "float32",
+        "equals_edgegat": true,
+        "is_coherency_then_orientation": true
+      }
+    ],
+    "dataset_edge_x_node_x_y_equal_edgegat_dataset": true,
+    "dims": {
+      "zero": 2,
+      "geom": 2,
+      "cpsd": 8,
+      "cpsd_full": 800,
+      "geom_orient": 2,
+      "cpsd_full_orient": 802
+    },
+    "dims_as_before_plus_802": true,
+    "pass": true
+  },
+  "d_loss": {
+    "signinv_through_gs_loss_call": 1.3686466217041016,
+    "brute_force": 1.368646633763733,
+    "mse": 2.341581344604492,
+    "pass": true
+  },
+  "a_old_path": {
+    "rule": "first 3 epochs of training_history.csv equal number for number (t_gates.HIST_KEYS)",
+    "runs": {
+      "graphsage_noedge_signed_N600": {
+        "rc": 0,
+        "wall_s": 16.0,
+        "reference": "runs/paper/graphsage_noedge_signed_N600",
+        "pass": true,
+        "epochs_compared": 3,
+        "n_diffs": 0,
+        "first_diffs": []
+      },
+      "graphsage_cpsd8_signed_N600": {
+        "rc": 0,
+        "wall_s": 16.0,
+        "reference": "runs/paper/graphsage_cpsd8_signed_N600",
+        "pass": true,
+        "epochs_compared": 3,
+        "n_diffs": 0,
+        "first_diffs": []
+      },
+      "graphsage_cpsdfull_signed_N600": {
+        "rc": 0,
+        "wall_s": 18.0,
+        "reference": "runs/paper/graphsage_cpsdfull_signed_N600",
+        "pass": true,
+        "epochs_compared": 3,
+        "n_diffs": 0,
+        "first_diffs": []
+      },
+      "graphsage_geomorient_signed_N600": {
+        "rc": 0,
+        "wall_s": 16.0,
+        "reference": "runs/paper/graphsage_geomorient_signed_N600",
+        "pass": true,
+        "epochs_compared": 3,
+        "n_diffs": 0,
+        "first_diffs": []
+      }
+    },
+    "pass": true
+  },
+  "b_pool_wrapper": {
+    "rule": "plain vs K1 vs K4 copies of one pool: history, best_model.pt and last_model.pt identical",
+    "setups": {
+      "geomorient_mse": {
+        "edge": "geom_orient",
+        "loss": "mse",
+        "K1": {
+          "history": {
+            "pass": true,
+            "epochs_compared": 2,
+            "n_diffs": 0,
+            "first_diffs": []
+          },
+          "best_model": {
+            "tensors": 39,
+            "differing": [],
+            "n_differing": 0,
+            "epoch": [
+              1,
+              1
+            ],
+            "pass": true
+          },
+          "last_model": {
+            "tensors": 39,
+            "differing": [],
+            "n_differing": 0,
+            "epoch": [
+              1,
+              1
+            ],
+            "pass": true
+          },
+          "draws_logged": 2,
+          "pass": true
+        },
+        "K4": {
+          "history": {
+            "pass": true,
+            "epochs_compared": 2,
+            "n_diffs": 0,
+            "first_diffs": []
+          },
+          "best_model": {
+            "tensors": 39,
+            "differing": [],
+            "n_differing": 0,
+            "epoch": [
+              1,
+              1
+            ],
+            "pass": true
+          },
+          "last_model": {
+            "tensors": 39,
+            "differing": [],
+            "n_differing": 0,
+            "epoch": [
+              1,
+              1
+            ],
+            "pass": true
+          },
+          "draws_logged": 2,
+          "pass": true
+        },
+        "pass": true
+      },
+      "cohorient_signinv": {
+        "edge": "cpsd_full_orient",
+        "loss": "signinv",
+        "K1": {
+          "history": {
+            "pass": true,
+            "epochs_compared": 2,
+            "n_diffs": 0,
+            "first_diffs": []
+          },
+          "best_model": {
+            "tensors": 39,
+            "differing": [],
+            "n_differing": 0,
+            "epoch": [
+              1,
+              1
+            ],
+            "pass": true
+          },
+          "last_model": {
+            "tensors": 39,
+            "differing": [],
+            "n_differing": 0,
+            "epoch": [
+              1,
+              1
+            ],
+            "pass": true
+          },
+          "draws_logged": 2,
+          "pass": true
+        },
+        "K4": {
+          "history": {
+            "pass": true,
+            "epochs_compared": 2,
+            "n_diffs": 0,
+            "first_diffs": []
+          },
+          "best_model": {
+            "tensors": 39,
+            "differing": [],
+            "n_differing": 0,
+            "epoch": [
+              1,
+              1
+            ],
+            "pass": true
+          },
+          "last_model": {
+            "tensors": 39,
+            "differing": [],
+            "n_differing": 0,
+            "epoch": [
+              1,
+              1
+            ],
+            "pass": true
+          },
+          "draws_logged": 2,
+          "pass": true
+        },
+        "pass": true
+      }
+    },
+    "pass": true
+  },
+  "pass": true
+}
