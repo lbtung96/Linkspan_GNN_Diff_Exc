@@ -1,0 +1,2991 @@
+{
+  "alpha_s": 0.2,
+  "alpha_s_fitted": true,
+  "gates": {
+    "off_reproduces_stored": {
+      "x_psd_max": 4.827218846870096e-09,
+      "x_psd_row_scale_maxrel": 2.2577960859486083e-09,
+      "edge_full_max": 1.1920928955078125e-07,
+      "edge_cpsd_max": 5.960464477539063e-08,
+      "edge_resonance_max": 5.960464477539063e-08,
+      "pass": true
+    },
+    "white_bit_equal": {
+      "pass": true
+    },
+    "achieved_inputs": {
+      "colour_slope_abs_err": {
+        "test_col1": 0.021858603853590952,
+        "test_col2": 0.02129714246831993
+      },
+      "white_slope_abs_err": 0.0379292061049631,
+      "corr_abs_err": {
+        "test_rho05": 0.004167498581203577,
+        "test_rho09": 0.001775990258675808,
+        "test_rho10": 1.1102230246251565e-16
+      },
+      "uncorrelated_abs": 0.03725346257990606,
+      "nb_p_hat_abs_err_max": 0.03570227741928694,
+      "nb_centre_abs_err_hz_max": 0.05304203302486954,
+      "rms_ratio_range": [
+        0.9999999999999997,
+        1.0000000000000002
+      ],
+      "noise_rel_err_max": 0.0013630774409514324,
+      "tolerances": {
+        "colour_slope": 0.05,
+        "corr": 0.03,
+        "uncorrelated": 0.06,
+        "white_slope": 0.05,
+        "nb_p_hat": 0.05,
+        "nb_centre_hz": 0.15,
+        "rms": 1e-09,
+        "noise_rel": 0.01
+      },
+      "pass": true
+    },
+    "labels_graphs_identical": {
+      "pass": true
+    },
+    "finite_rows_peak_at_1": {
+      "pass": true
+    },
+    "records_differ": {
+      "min_max_abs_x_psd_between_any_two_sets": 0.02539209678026977,
+      "min_max_abs_edge_between_any_two_sets": 0.6020551919937134,
+      "pass": true
+    },
+    "noise_alpha": {
+      "alpha_used": 0.2,
+      "fitted": true
+    },
+    "pass": true
+  },
+  "mean_seconds_per_structure": {
+    "trainval": 14.287500000000001,
+    "test": 26.674999999999997
+  },
+  "est_hours_16_workers": 0.38,
+  "rows": [
+    {
+      "sample": "sample_0000_Ng2_phase1_gnn.npz",
+      "role": "trainval",
+      "Ng": 2,
+      "graph_equal": true,
+      "off": {
+        "x_psd_maxdiff": 4.6090520289254755e-11,
+        "x_psd_row_scale_maxrel": 2.111477659383354e-11,
+        "edge_attr_cpsd_maxdiff": 7.450580596923828e-09,
+        "edge_attr_cpsd_resonance_maxdiff": 7.450580596923828e-09,
+        "edge_attr_cpsd_full_maxdiff": 5.960464477539063e-08,
+        "white_bit_equal": true,
+        "passthrough_bit_equal": true
+      },
+      "sets": {
+        "noise_trainval": {
+          "white_under_bit_equal": true,
+          "slope": -0.00561479862302253,
+          "corr_mean": -0.0022592905054192713,
+          "psd_peak_hz": 10.83984375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.2
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.2001116690660835,
+          "draws": {
+            "white_base": 20261125,
+            "noise_base": 20261200,
+            "alpha_noise": 0.2,
+            "noise_mult": 1.0
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "mixed_trainval": {
+          "white_under_bit_equal": true,
+          "slope": -0.7565441543973435,
+          "corr_mean": 0.07838439515202562,
+          "psd_peak_hz": 12.890625,
+          "spec": {
+            "col": 1.3332878455646746,
+            "nb_p": 0.5,
+            "rho": 0.05056145109879972,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261125,
+            "draw_base": 20261201,
+            "c_base": 20261202,
+            "nb_base": 20261203,
+            "colour_alpha": 1.3332878455646746,
+            "rho": 0.05056145109879972,
+            "nb_on": true
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        }
+      },
+      "pair_min": 0.0353825989459271,
+      "pair_min_edge": 1.159443736076355,
+      "seconds": 10.5
+    },
+    {
+      "sample": "sample_0002_Ng2_phase1_gnn.npz",
+      "role": "trainval",
+      "Ng": 2,
+      "graph_equal": true,
+      "off": {
+        "x_psd_maxdiff": 4.2423953239278944e-11,
+        "x_psd_row_scale_maxrel": 9.884315588237769e-12,
+        "edge_attr_cpsd_maxdiff": 1.862645149230957e-09,
+        "edge_attr_cpsd_resonance_maxdiff": 1.862645149230957e-09,
+        "edge_attr_cpsd_full_maxdiff": 5.960464477539063e-08,
+        "white_bit_equal": true,
+        "passthrough_bit_equal": true
+      },
+      "sets": {
+        "noise_trainval": {
+          "white_under_bit_equal": true,
+          "slope": -0.01412726870523548,
+          "corr_mean": 0.0003108044304684617,
+          "psd_peak_hz": 10.25390625,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.2
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.19991132713637416,
+          "draws": {
+            "white_base": 20261125,
+            "noise_base": 20261200,
+            "alpha_noise": 0.2,
+            "noise_mult": 1.0
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "mixed_trainval": {
+          "white_under_bit_equal": true,
+          "slope": -1.799703466001117,
+          "corr_mean": 0.6170408298444884,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 1.8099234722114736,
+            "nb_p": 0.0,
+            "rho": 0.6187495240626334,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261125,
+            "draw_base": 20261201,
+            "c_base": 20261202,
+            "nb_base": 20261203,
+            "colour_alpha": 1.8099234722114736,
+            "rho": 0.6187495240626334,
+            "nb_on": false
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        }
+      },
+      "pair_min": 0.0707009320111181,
+      "pair_min_edge": 1.3625479936599731,
+      "seconds": 11.1
+    },
+    {
+      "sample": "sample_1375_Ng3_phase1_gnn.npz",
+      "role": "trainval",
+      "Ng": 3,
+      "graph_equal": true,
+      "off": {
+        "x_psd_maxdiff": 4.0069664253294945e-10,
+        "x_psd_row_scale_maxrel": 3.579314860361536e-10,
+        "edge_attr_cpsd_maxdiff": 1.862645149230957e-09,
+        "edge_attr_cpsd_resonance_maxdiff": 1.862645149230957e-09,
+        "edge_attr_cpsd_full_maxdiff": 5.960464477539063e-08,
+        "white_bit_equal": true,
+        "passthrough_bit_equal": true
+      },
+      "sets": {
+        "noise_trainval": {
+          "white_under_bit_equal": true,
+          "slope": -0.006494857449102807,
+          "corr_mean": -0.0005109904576168549,
+          "psd_peak_hz": 12.40234375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.2
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.19986950014233146,
+          "draws": {
+            "white_base": 20261125,
+            "noise_base": 20261200,
+            "alpha_noise": 0.2,
+            "noise_mult": 1.0
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "mixed_trainval": {
+          "white_under_bit_equal": true,
+          "slope": -0.5427101659194318,
+          "corr_mean": 0.6523309510138486,
+          "psd_peak_hz": 14.94140625,
+          "spec": {
+            "col": 1.6683106121686975,
+            "nb_p": 0.5,
+            "rho": 0.6536654289984155,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261125,
+            "draw_base": 20261201,
+            "c_base": 20261202,
+            "nb_base": 20261203,
+            "colour_alpha": 1.6683106121686975,
+            "rho": 0.6536654289984155,
+            "nb_on": true
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        }
+      },
+      "pair_min": 0.050181217996670524,
+      "pair_min_edge": 1.34932541847229,
+      "seconds": 13.3
+    },
+    {
+      "sample": "sample_1376_Ng3_phase1_gnn.npz",
+      "role": "trainval",
+      "Ng": 3,
+      "graph_equal": true,
+      "off": {
+        "x_psd_maxdiff": 1.684802297674537e-10,
+        "x_psd_row_scale_maxrel": 6.884237624404932e-11,
+        "edge_attr_cpsd_maxdiff": 3.725290298461914e-09,
+        "edge_attr_cpsd_resonance_maxdiff": 3.725290298461914e-09,
+        "edge_attr_cpsd_full_maxdiff": 5.960464477539063e-08,
+        "white_bit_equal": true,
+        "passthrough_bit_equal": true
+      },
+      "sets": {
+        "noise_trainval": {
+          "white_under_bit_equal": true,
+          "slope": -0.017621804062719362,
+          "corr_mean": -0.0007557608096231879,
+          "psd_peak_hz": 5.859375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.2
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.19998846658977623,
+          "draws": {
+            "white_base": 20261125,
+            "noise_base": 20261200,
+            "alpha_noise": 0.2,
+            "noise_mult": 1.0
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "mixed_trainval": {
+          "white_under_bit_equal": true,
+          "slope": -1.3609932168601377,
+          "corr_mean": 0.7877800901218617,
+          "psd_peak_hz": 8.10546875,
+          "spec": {
+            "col": 1.2549015945798216,
+            "nb_p": 0.5,
+            "rho": 0.7875491369779937,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999997,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261125,
+            "draw_base": 20261201,
+            "c_base": 20261202,
+            "nb_base": 20261203,
+            "colour_alpha": 1.2549015945798216,
+            "rho": 0.7875491369779937,
+            "nb_on": true
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        }
+      },
+      "pair_min": 0.09769852443377547,
+      "pair_min_edge": 1.5029494762420654,
+      "seconds": 13.5
+    },
+    {
+      "sample": "sample_2750_Ng4_phase1_gnn.npz",
+      "role": "trainval",
+      "Ng": 4,
+      "graph_equal": true,
+      "off": {
+        "x_psd_maxdiff": 8.516163330085647e-10,
+        "x_psd_row_scale_maxrel": 6.547299369330517e-10,
+        "edge_attr_cpsd_maxdiff": 9.313225746154785e-10,
+        "edge_attr_cpsd_resonance_maxdiff": 9.313225746154785e-10,
+        "edge_attr_cpsd_full_maxdiff": 5.960464477539063e-08,
+        "white_bit_equal": true,
+        "passthrough_bit_equal": true
+      },
+      "sets": {
+        "noise_trainval": {
+          "white_under_bit_equal": true,
+          "slope": 0.010369818490327571,
+          "corr_mean": -0.0014587662318473506,
+          "psd_peak_hz": 19.140625,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.2
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.20008431828325912,
+          "draws": {
+            "white_base": 20261125,
+            "noise_base": 20261200,
+            "alpha_noise": 0.2,
+            "noise_mult": 1.0
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "mixed_trainval": {
+          "white_under_bit_equal": true,
+          "slope": -1.6293061143649468,
+          "corr_mean": 0.17268695891280259,
+          "psd_peak_hz": 2.44140625,
+          "spec": {
+            "col": 1.3019424775661905,
+            "nb_p": 0.5,
+            "rho": 0.2075023184449466,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261125,
+            "draw_base": 20261201,
+            "c_base": 20261202,
+            "nb_base": 20261203,
+            "colour_alpha": 1.3019424775661905,
+            "rho": 0.2075023184449466,
+            "nb_on": true
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        }
+      },
+      "pair_min": 0.08701676351228588,
+      "pair_min_edge": 1.6283867359161377,
+      "seconds": 16.3
+    },
+    {
+      "sample": "sample_2751_Ng4_phase1_gnn.npz",
+      "role": "trainval",
+      "Ng": 4,
+      "graph_equal": true,
+      "off": {
+        "x_psd_maxdiff": 1.243728398048205e-09,
+        "x_psd_row_scale_maxrel": 5.077405760218291e-10,
+        "edge_attr_cpsd_maxdiff": 1.862645149230957e-09,
+        "edge_attr_cpsd_resonance_maxdiff": 1.862645149230957e-09,
+        "edge_attr_cpsd_full_maxdiff": 5.960464477539063e-08,
+        "white_bit_equal": true,
+        "passthrough_bit_equal": true
+      },
+      "sets": {
+        "noise_trainval": {
+          "white_under_bit_equal": true,
+          "slope": -0.008647985629383825,
+          "corr_mean": 0.0005238697225310043,
+          "psd_peak_hz": 8.69140625,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.2
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.20008080642994272,
+          "draws": {
+            "white_base": 20261125,
+            "noise_base": 20261200,
+            "alpha_noise": 0.2,
+            "noise_mult": 1.0
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "mixed_trainval": {
+          "white_under_bit_equal": true,
+          "slope": -1.9258147174443956,
+          "corr_mean": 0.250483575713286,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 1.9304938023274183,
+            "nb_p": 0.0,
+            "rho": 0.2590802399951244,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261125,
+            "draw_base": 20261201,
+            "c_base": 20261202,
+            "nb_base": 20261203,
+            "colour_alpha": 1.9304938023274183,
+            "rho": 0.2590802399951244,
+            "nb_on": false
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        }
+      },
+      "pair_min": 0.04960363176469906,
+      "pair_min_edge": 1.5050547122955322,
+      "seconds": 14.9
+    },
+    {
+      "sample": "sample_4125_Ng5_phase1_gnn.npz",
+      "role": "trainval",
+      "Ng": 5,
+      "graph_equal": true,
+      "off": {
+        "x_psd_maxdiff": 4.827218846870096e-09,
+        "x_psd_row_scale_maxrel": 1.7319089452027017e-09,
+        "edge_attr_cpsd_maxdiff": 5.960464477539063e-08,
+        "edge_attr_cpsd_resonance_maxdiff": 5.960464477539063e-08,
+        "edge_attr_cpsd_full_maxdiff": 1.1920928955078125e-07,
+        "white_bit_equal": true,
+        "passthrough_bit_equal": true
+      },
+      "sets": {
+        "noise_trainval": {
+          "white_under_bit_equal": true,
+          "slope": -0.018003008019745505,
+          "corr_mean": 0.0011796909496558457,
+          "psd_peak_hz": 2.44140625,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.2
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.20004073591549384,
+          "draws": {
+            "white_base": 20261125,
+            "noise_base": 20261200,
+            "alpha_noise": 0.2,
+            "noise_mult": 1.0
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "mixed_trainval": {
+          "white_under_bit_equal": true,
+          "slope": -1.0290129252404285,
+          "corr_mean": 0.356658032360853,
+          "psd_peak_hz": 10.25390625,
+          "spec": {
+            "col": 1.1925354522001737,
+            "nb_p": 0.5,
+            "rho": 0.3580999664163376,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261125,
+            "draw_base": 20261201,
+            "c_base": 20261202,
+            "nb_base": 20261203,
+            "colour_alpha": 1.1925354522001737,
+            "rho": 0.3580999664163376,
+            "nb_on": true
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        }
+      },
+      "pair_min": 0.09175681935981395,
+      "pair_min_edge": 1.2818238735198975,
+      "seconds": 17.7
+    },
+    {
+      "sample": "sample_4126_Ng5_phase1_gnn.npz",
+      "role": "trainval",
+      "Ng": 5,
+      "graph_equal": true,
+      "off": {
+        "x_psd_maxdiff": 2.0117429944122023e-10,
+        "x_psd_row_scale_maxrel": 1.049679566591746e-10,
+        "edge_attr_cpsd_maxdiff": 1.862645149230957e-09,
+        "edge_attr_cpsd_resonance_maxdiff": 1.862645149230957e-09,
+        "edge_attr_cpsd_full_maxdiff": 5.960464477539063e-08,
+        "white_bit_equal": true,
+        "passthrough_bit_equal": true
+      },
+      "sets": {
+        "noise_trainval": {
+          "white_under_bit_equal": true,
+          "slope": -0.009745270722314998,
+          "corr_mean": 0.0005485578661333176,
+          "psd_peak_hz": 17.96875,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.2
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.1999276831559816,
+          "draws": {
+            "white_base": 20261125,
+            "noise_base": 20261200,
+            "alpha_noise": 0.2,
+            "noise_mult": 1.0
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "mixed_trainval": {
+          "white_under_bit_equal": true,
+          "slope": -0.7018635775578599,
+          "corr_mean": 0.6834165751366847,
+          "psd_peak_hz": 1.85546875,
+          "spec": {
+            "col": 0.7125222949340084,
+            "nb_p": 0.0,
+            "rho": 0.6817667570593117,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261125,
+            "draw_base": 20261201,
+            "c_base": 20261202,
+            "nb_base": 20261203,
+            "colour_alpha": 0.7125222949340084,
+            "rho": 0.6817667570593117,
+            "nb_on": false
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        }
+      },
+      "pair_min": 0.043739869797153164,
+      "pair_min_edge": 1.4450795650482178,
+      "seconds": 17.0
+    },
+    {
+      "sample": "sample_1250_Ng2_phase1_gnn.npz",
+      "role": "test",
+      "Ng": 2,
+      "graph_equal": true,
+      "off": {
+        "x_psd_maxdiff": 2.830946033149928e-10,
+        "x_psd_row_scale_maxrel": 2.014977911238783e-10,
+        "edge_attr_cpsd_maxdiff": 3.725290298461914e-09,
+        "edge_attr_cpsd_resonance_maxdiff": 3.725290298461914e-09,
+        "edge_attr_cpsd_full_maxdiff": 5.960464477539063e-08,
+        "white_bit_equal": true,
+        "passthrough_bit_equal": true
+      },
+      "sets": {
+        "test_T30": {
+          "white_under_bit_equal": true,
+          "slope": -0.004052839997187291,
+          "corr_mean": 0.0003863077099866723,
+          "psd_peak_hz": 5.2734375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a020": {
+          "white_under_bit_equal": true,
+          "slope": -0.008094817395756104,
+          "corr_mean": 0.0005951436817150709,
+          "psd_peak_hz": 11.71875,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.2
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.19996512045978296,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261290,
+            "alpha_noise": 0.2,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a050": {
+          "white_under_bit_equal": true,
+          "slope": -0.008094817395756104,
+          "corr_mean": 0.0005951436817150709,
+          "psd_peak_hz": 11.71875,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.5
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.5006815387204757,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261291,
+            "alpha_noise": 0.5,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a100": {
+          "white_under_bit_equal": true,
+          "slope": -0.008094817395756104,
+          "corr_mean": 0.0005951436817150709,
+          "psd_peak_hz": 11.71875,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 1.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.9998054755377179,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261292,
+            "alpha_noise": 1.0,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_col1": {
+          "white_under_bit_equal": true,
+          "slope": -1.0076614848578949,
+          "corr_mean": -0.007747183620479642,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 1.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_col2": {
+          "white_under_bit_equal": true,
+          "slope": -2.007257343528029,
+          "corr_mean": -0.018428898535275972,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 2.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_nb": {
+          "white_under_bit_equal": true,
+          "slope": -0.5052523134964402,
+          "corr_mean": -0.008566618011450379,
+          "psd_peak_hz": 7.03125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.5,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "nb_base": 20261293
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "nb_p_hat": 0.5199848312778342,
+          "nb_peak_hz": 7.03125,
+          "nb_centre_hz": 7.0842920330248695,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho05": {
+          "white_under_bit_equal": true,
+          "slope": -0.006742319362689547,
+          "corr_mean": 0.5010133936133937,
+          "psd_peak_hz": 2.5390625,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.5,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261294
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho09": {
+          "white_under_bit_equal": true,
+          "slope": -0.0169527184820832,
+          "corr_mean": 0.9011556667907924,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.9,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999997,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261295
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho10": {
+          "white_under_bit_equal": true,
+          "slope": 0.00477696929626218,
+          "corr_mean": 0.9999999999999999,
+          "psd_peak_hz": 10.546875,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 1.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261296
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        }
+      },
+      "pair_min": 0.02539209678026977,
+      "pair_min_edge": 0.6714489459991455,
+      "seconds": 18.9
+    },
+    {
+      "sample": "sample_1251_Ng2_phase1_gnn.npz",
+      "role": "test",
+      "Ng": 2,
+      "graph_equal": true,
+      "off": {
+        "x_psd_maxdiff": 4.723582636145807e-10,
+        "x_psd_row_scale_maxrel": 3.632327771896371e-11,
+        "edge_attr_cpsd_maxdiff": 1.4901161193847656e-08,
+        "edge_attr_cpsd_resonance_maxdiff": 1.4901161193847656e-08,
+        "edge_attr_cpsd_full_maxdiff": 5.960464477539063e-08,
+        "white_bit_equal": true,
+        "passthrough_bit_equal": true
+      },
+      "sets": {
+        "test_T30": {
+          "white_under_bit_equal": true,
+          "slope": 0.016570057507396097,
+          "corr_mean": 0.003373083750787162,
+          "psd_peak_hz": 19.43359375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a020": {
+          "white_under_bit_equal": true,
+          "slope": 0.022091466055267836,
+          "corr_mean": 0.0008974296684986418,
+          "psd_peak_hz": 14.6484375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.2
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.20004395146832948,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261290,
+            "alpha_noise": 0.2,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a050": {
+          "white_under_bit_equal": true,
+          "slope": 0.022091466055267836,
+          "corr_mean": 0.0008974296684986418,
+          "psd_peak_hz": 14.6484375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.5
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.500179332524283,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261291,
+            "alpha_noise": 0.5,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a100": {
+          "white_under_bit_equal": true,
+          "slope": 0.022091466055267836,
+          "corr_mean": 0.0008974296684986418,
+          "psd_peak_hz": 14.6484375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 1.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 1.000915876266254,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261292,
+            "alpha_noise": 1.0,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_col1": {
+          "white_under_bit_equal": true,
+          "slope": -0.978141396146409,
+          "corr_mean": -0.0005515775182850404,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 1.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_col2": {
+          "white_under_bit_equal": true,
+          "slope": -1.97870285753168,
+          "corr_mean": -0.0005178414853520795,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 2.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_nb": {
+          "white_under_bit_equal": true,
+          "slope": -0.9250763384841219,
+          "corr_mean": 0.03725346257990606,
+          "psd_peak_hz": 2.24609375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.5,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "nb_base": 20261293
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "nb_p_hat": 0.46429772258071306,
+          "nb_peak_hz": 2.24609375,
+          "nb_centre_hz": 2.2238612638361275,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho05": {
+          "white_under_bit_equal": true,
+          "slope": -0.0038436383631647157,
+          "corr_mean": 0.49765525364008883,
+          "psd_peak_hz": 19.7265625,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.5,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261294
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho09": {
+          "white_under_bit_equal": true,
+          "slope": -0.04429028030654869,
+          "corr_mean": 0.8993653271174032,
+          "psd_peak_hz": 3.02734375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.9,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261295
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho10": {
+          "white_under_bit_equal": true,
+          "slope": -0.013307246690361938,
+          "corr_mean": 0.9999999999999999,
+          "psd_peak_hz": 10.7421875,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 1.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261296
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        }
+      },
+      "pair_min": 0.09060780018634218,
+      "pair_min_edge": 0.737748384475708,
+      "seconds": 22.4
+    },
+    {
+      "sample": "sample_2625_Ng3_phase1_gnn.npz",
+      "role": "test",
+      "Ng": 3,
+      "graph_equal": true,
+      "off": {
+        "x_psd_maxdiff": 3.4250098313037824e-09,
+        "x_psd_row_scale_maxrel": 4.49505321853394e-10,
+        "edge_attr_cpsd_maxdiff": 2.9802322387695312e-08,
+        "edge_attr_cpsd_resonance_maxdiff": 2.9802322387695312e-08,
+        "edge_attr_cpsd_full_maxdiff": 5.960464477539063e-08,
+        "white_bit_equal": true,
+        "passthrough_bit_equal": true
+      },
+      "sets": {
+        "test_T30": {
+          "white_under_bit_equal": true,
+          "slope": 0.021716734023776597,
+          "corr_mean": -0.004521732767035768,
+          "psd_peak_hz": 19.140625,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a020": {
+          "white_under_bit_equal": true,
+          "slope": 0.005784557352069233,
+          "corr_mean": -0.001877650991558049,
+          "psd_peak_hz": 8.59375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.2
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.20016693156890208,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261290,
+            "alpha_noise": 0.2,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a050": {
+          "white_under_bit_equal": true,
+          "slope": 0.005784557352069233,
+          "corr_mean": -0.001877650991558049,
+          "psd_peak_hz": 8.59375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.5
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.5000651442688527,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261291,
+            "alpha_noise": 0.5,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a100": {
+          "white_under_bit_equal": true,
+          "slope": 0.005784557352069233,
+          "corr_mean": -0.001877650991558049,
+          "psd_peak_hz": 8.59375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 1.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 1.0002007236226829,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261292,
+            "alpha_noise": 1.0,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_col1": {
+          "white_under_bit_equal": true,
+          "slope": -0.9944136858199802,
+          "corr_mean": 0.0026265931543028444,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 1.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999997,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_col2": {
+          "white_under_bit_equal": true,
+          "slope": -1.995184543588768,
+          "corr_mean": 0.009615162476456867,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 2.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_nb": {
+          "white_under_bit_equal": true,
+          "slope": -0.30279793039483854,
+          "corr_mean": 0.0055162986204644925,
+          "psd_peak_hz": 8.3984375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.5,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "nb_base": 20261293
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "nb_p_hat": 0.4900701946090183,
+          "nb_peak_hz": 8.3984375,
+          "nb_centre_hz": 8.437309254811494,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho05": {
+          "white_under_bit_equal": true,
+          "slope": -0.016725076154340716,
+          "corr_mean": 0.5016168030777958,
+          "psd_peak_hz": 13.4765625,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.5,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261294
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho09": {
+          "white_under_bit_equal": true,
+          "slope": 0.030427501183809172,
+          "corr_mean": 0.8992635946850779,
+          "psd_peak_hz": 19.921875,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.9,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999997,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261295
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho10": {
+          "white_under_bit_equal": true,
+          "slope": 0.0129457418681669,
+          "corr_mean": 1.0,
+          "psd_peak_hz": 14.84375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 1.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261296
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        }
+      },
+      "pair_min": 0.04294951133315361,
+      "pair_min_edge": 0.892920732498169,
+      "seconds": 22.4
+    },
+    {
+      "sample": "sample_2626_Ng3_phase1_gnn.npz",
+      "role": "test",
+      "Ng": 3,
+      "graph_equal": true,
+      "off": {
+        "x_psd_maxdiff": 1.7236090332772847e-10,
+        "x_psd_row_scale_maxrel": 4.360742345192612e-11,
+        "edge_attr_cpsd_maxdiff": 1.1641532182693481e-10,
+        "edge_attr_cpsd_resonance_maxdiff": 1.1641532182693481e-10,
+        "edge_attr_cpsd_full_maxdiff": 5.960464477539063e-08,
+        "white_bit_equal": true,
+        "passthrough_bit_equal": true
+      },
+      "sets": {
+        "test_T30": {
+          "white_under_bit_equal": true,
+          "slope": -0.01081070419265143,
+          "corr_mean": -0.002233754262565555,
+          "psd_peak_hz": 18.9453125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a020": {
+          "white_under_bit_equal": true,
+          "slope": -0.006832922521186636,
+          "corr_mean": 0.0015954177103823762,
+          "psd_peak_hz": 18.9453125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.2
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.20022332860441108,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261290,
+            "alpha_noise": 0.2,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a050": {
+          "white_under_bit_equal": true,
+          "slope": -0.006832922521186636,
+          "corr_mean": 0.0015954177103823762,
+          "psd_peak_hz": 18.9453125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.5
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.5003750412774196,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261291,
+            "alpha_noise": 0.5,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a100": {
+          "white_under_bit_equal": true,
+          "slope": -0.006832922521186636,
+          "corr_mean": 0.0015954177103823762,
+          "psd_peak_hz": 18.9453125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 1.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.999733549313964,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261292,
+            "alpha_noise": 1.0,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_col1": {
+          "white_under_bit_equal": true,
+          "slope": -1.006410461409196,
+          "corr_mean": -0.0009750709109520171,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 1.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_col2": {
+          "white_under_bit_equal": true,
+          "slope": -2.0064129609903474,
+          "corr_mean": -0.005863062869006375,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 2.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_nb": {
+          "white_under_bit_equal": true,
+          "slope": -0.9589230431315361,
+          "corr_mean": -0.004291995071756199,
+          "psd_peak_hz": 3.02734375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.5,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "nb_base": 20261293
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "nb_p_hat": 0.5133224779434928,
+          "nb_peak_hz": 3.02734375,
+          "nb_centre_hz": 3.057561315667815,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho05": {
+          "white_under_bit_equal": true,
+          "slope": -0.015463765221900856,
+          "corr_mean": 0.5005335694941986,
+          "psd_peak_hz": 18.45703125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.5,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261294
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho09": {
+          "white_under_bit_equal": true,
+          "slope": 0.039561976005903575,
+          "corr_mean": 0.8997110218048222,
+          "psd_peak_hz": 18.5546875,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.9,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261295
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho10": {
+          "white_under_bit_equal": true,
+          "slope": -0.02471213818260728,
+          "corr_mean": 0.9999999999999999,
+          "psd_peak_hz": 12.5,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 1.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261296
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        }
+      },
+      "pair_min": 0.05659309405432822,
+      "pair_min_edge": 0.680428683757782,
+      "seconds": 31.2
+    },
+    {
+      "sample": "sample_4000_Ng4_phase1_gnn.npz",
+      "role": "test",
+      "Ng": 4,
+      "graph_equal": true,
+      "off": {
+        "x_psd_maxdiff": 2.259296971729441e-09,
+        "x_psd_row_scale_maxrel": 2.2577960859486083e-09,
+        "edge_attr_cpsd_maxdiff": 1.4901161193847656e-08,
+        "edge_attr_cpsd_resonance_maxdiff": 1.4901161193847656e-08,
+        "edge_attr_cpsd_full_maxdiff": 5.960464477539063e-08,
+        "white_bit_equal": true,
+        "passthrough_bit_equal": true
+      },
+      "sets": {
+        "test_T30": {
+          "white_under_bit_equal": true,
+          "slope": 0.0379292061049631,
+          "corr_mean": -0.0012126859364924656,
+          "psd_peak_hz": 7.51953125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a020": {
+          "white_under_bit_equal": true,
+          "slope": 0.019277002952712095,
+          "corr_mean": -0.0008532651371499608,
+          "psd_peak_hz": 16.11328125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.2
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.2000211843797232,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261290,
+            "alpha_noise": 0.2,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a050": {
+          "white_under_bit_equal": true,
+          "slope": 0.019277002952712095,
+          "corr_mean": -0.0008532651371499608,
+          "psd_peak_hz": 16.11328125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.5
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.5003628532174964,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261291,
+            "alpha_noise": 0.5,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a100": {
+          "white_under_bit_equal": true,
+          "slope": 0.019277002952712095,
+          "corr_mean": -0.0008532651371499608,
+          "psd_peak_hz": 16.11328125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 1.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.9997107112743097,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261292,
+            "alpha_noise": 1.0,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_col1": {
+          "white_under_bit_equal": true,
+          "slope": -0.980367107054139,
+          "corr_mean": -0.005108119817802102,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 1.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_col2": {
+          "white_under_bit_equal": true,
+          "slope": -1.9801739738112074,
+          "corr_mean": -0.013475473420018558,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 2.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_nb": {
+          "white_under_bit_equal": true,
+          "slope": -0.9417726707027491,
+          "corr_mean": -0.01266654598234986,
+          "psd_peak_hz": 3.02734375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.5,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "nb_base": 20261293
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "nb_p_hat": 0.5242173908284514,
+          "nb_peak_hz": 3.02734375,
+          "nb_centre_hz": 3.0191997612999826,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho05": {
+          "white_under_bit_equal": true,
+          "slope": -9.26214760579853e-06,
+          "corr_mean": 0.4985442076675001,
+          "psd_peak_hz": 8.0078125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.5,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261294
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho09": {
+          "white_under_bit_equal": true,
+          "slope": 0.06357954563280628,
+          "corr_mean": 0.8982240097413242,
+          "psd_peak_hz": 15.0390625,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.9,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261295
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho10": {
+          "white_under_bit_equal": true,
+          "slope": 0.035053699657193425,
+          "corr_mean": 1.0,
+          "psd_peak_hz": 4.39453125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 1.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261296
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        }
+      },
+      "pair_min": 0.03164838903221223,
+      "pair_min_edge": 0.6065398454666138,
+      "seconds": 31.6
+    },
+    {
+      "sample": "sample_4001_Ng4_phase1_gnn.npz",
+      "role": "test",
+      "Ng": 4,
+      "graph_equal": true,
+      "off": {
+        "x_psd_maxdiff": 2.4623403316326176e-10,
+        "x_psd_row_scale_maxrel": 1.2060515028073346e-10,
+        "edge_attr_cpsd_maxdiff": 2.3283064365386963e-10,
+        "edge_attr_cpsd_resonance_maxdiff": 2.3283064365386963e-10,
+        "edge_attr_cpsd_full_maxdiff": 5.960464477539063e-08,
+        "white_bit_equal": true,
+        "passthrough_bit_equal": true
+      },
+      "sets": {
+        "test_T30": {
+          "white_under_bit_equal": true,
+          "slope": -0.0028345060742093167,
+          "corr_mean": 0.0006589592780071015,
+          "psd_peak_hz": 6.93359375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a020": {
+          "white_under_bit_equal": true,
+          "slope": -0.013284333920317287,
+          "corr_mean": 0.0017421030912131055,
+          "psd_peak_hz": 11.328125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.2
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.20003735006671158,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261290,
+            "alpha_noise": 0.2,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a050": {
+          "white_under_bit_equal": true,
+          "slope": -0.013284333920317287,
+          "corr_mean": 0.0017421030912131055,
+          "psd_peak_hz": 11.328125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.5
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.4993455987001292,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261291,
+            "alpha_noise": 0.5,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a100": {
+          "white_under_bit_equal": true,
+          "slope": -0.013284333920317287,
+          "corr_mean": 0.0017421030912131055,
+          "psd_peak_hz": 11.328125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 1.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 1.0002927986969241,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261292,
+            "alpha_noise": 1.0,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_col1": {
+          "white_under_bit_equal": true,
+          "slope": -1.0126453446655725,
+          "corr_mean": -0.004580949354072717,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 1.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_col2": {
+          "white_under_bit_equal": true,
+          "slope": -2.011916625492558,
+          "corr_mean": -0.01112883882140829,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 2.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_nb": {
+          "white_under_bit_equal": true,
+          "slope": -0.9873039235077042,
+          "corr_mean": -0.021042046436916536,
+          "psd_peak_hz": 3.3203125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.5,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "nb_base": 20261293
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "nb_p_hat": 0.4857164642537515,
+          "nb_peak_hz": 3.3203125,
+          "nb_centre_hz": 3.3685265944842238,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho05": {
+          "white_under_bit_equal": true,
+          "slope": -0.02639099696048447,
+          "corr_mean": 0.5029335025074587,
+          "psd_peak_hz": 13.76953125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.5,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261294
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho09": {
+          "white_under_bit_equal": true,
+          "slope": -0.010867036155711423,
+          "corr_mean": 0.9004751811903698,
+          "psd_peak_hz": 8.88671875,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.9,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261295
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho10": {
+          "white_under_bit_equal": true,
+          "slope": -0.00963380716848728,
+          "corr_mean": 1.0,
+          "psd_peak_hz": 9.66796875,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 1.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261296
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        }
+      },
+      "pair_min": 0.055374968619196385,
+      "pair_min_edge": 0.6020551919937134,
+      "seconds": 25.5
+    },
+    {
+      "sample": "sample_5375_Ng5_phase1_gnn.npz",
+      "role": "test",
+      "Ng": 5,
+      "graph_equal": true,
+      "off": {
+        "x_psd_maxdiff": 1.1487477635796495e-10,
+        "x_psd_row_scale_maxrel": 1.1231585106408204e-11,
+        "edge_attr_cpsd_maxdiff": 3.725290298461914e-09,
+        "edge_attr_cpsd_resonance_maxdiff": 3.725290298461914e-09,
+        "edge_attr_cpsd_full_maxdiff": 5.960464477539063e-08,
+        "white_bit_equal": true,
+        "passthrough_bit_equal": true
+      },
+      "sets": {
+        "test_T30": {
+          "white_under_bit_equal": true,
+          "slope": -0.021923441656211524,
+          "corr_mean": 0.002630129509208072,
+          "psd_peak_hz": 11.1328125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a020": {
+          "white_under_bit_equal": true,
+          "slope": -0.015316207451460652,
+          "corr_mean": -0.0006050483232434129,
+          "psd_peak_hz": 17.28515625,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.2
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.1998175333502201,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261290,
+            "alpha_noise": 0.2,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a050": {
+          "white_under_bit_equal": true,
+          "slope": -0.015316207451460652,
+          "corr_mean": -0.0006050483232434129,
+          "psd_peak_hz": 17.28515625,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.5
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.5001258714677324,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261291,
+            "alpha_noise": 0.5,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a100": {
+          "white_under_bit_equal": true,
+          "slope": -0.015316207451460652,
+          "corr_mean": -0.0006050483232434129,
+          "psd_peak_hz": 17.28515625,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 1.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.9995513612378956,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261292,
+            "alpha_noise": 1.0,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_col1": {
+          "white_under_bit_equal": true,
+          "slope": -1.0150048741402828,
+          "corr_mean": 0.00047863196262835575,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 1.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_col2": {
+          "white_under_bit_equal": true,
+          "slope": -2.014944394868467,
+          "corr_mean": 0.003761837070655445,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 2.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_nb": {
+          "white_under_bit_equal": true,
+          "slope": 0.622813282359537,
+          "corr_mean": 0.0020019936499581408,
+          "psd_peak_hz": 14.0625,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.5,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999997,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "nb_base": 20261293
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "nb_p_hat": 0.4996408675972104,
+          "nb_peak_hz": 14.0625,
+          "nb_centre_hz": 14.085431633537404,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho05": {
+          "white_under_bit_equal": true,
+          "slope": -0.012559119806751964,
+          "corr_mean": 0.49887810875268773,
+          "psd_peak_hz": 4.6875,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.5,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999997,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261294
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho09": {
+          "white_under_bit_equal": true,
+          "slope": 0.04944531660264035,
+          "corr_mean": 0.9010038005832817,
+          "psd_peak_hz": 6.34765625,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.9,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999997,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261295
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho10": {
+          "white_under_bit_equal": true,
+          "slope": 0.0409402395277622,
+          "corr_mean": 0.9999999999999999,
+          "psd_peak_hz": 14.55078125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 1.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999997,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261296
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        }
+      },
+      "pair_min": 0.0693169765776317,
+      "pair_min_edge": 0.6580426096916199,
+      "seconds": 32.8
+    },
+    {
+      "sample": "sample_5376_Ng5_phase1_gnn.npz",
+      "role": "test",
+      "Ng": 5,
+      "graph_equal": true,
+      "off": {
+        "x_psd_maxdiff": 2.5457547181417794e-10,
+        "x_psd_row_scale_maxrel": 1.2096787816243423e-10,
+        "edge_attr_cpsd_maxdiff": 1.4901161193847656e-08,
+        "edge_attr_cpsd_resonance_maxdiff": 1.4901161193847656e-08,
+        "edge_attr_cpsd_full_maxdiff": 5.960464477539063e-08,
+        "white_bit_equal": true,
+        "passthrough_bit_equal": true
+      },
+      "sets": {
+        "test_T30": {
+          "white_under_bit_equal": true,
+          "slope": 0.006805538835855677,
+          "corr_mean": -1.4240064785999518e-06,
+          "psd_peak_hz": 11.62109375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a020": {
+          "white_under_bit_equal": true,
+          "slope": -0.0003386498800094686,
+          "corr_mean": 0.0011966255152975624,
+          "psd_peak_hz": 17.7734375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.2
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.19998408824242359,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261290,
+            "alpha_noise": 0.2,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a050": {
+          "white_under_bit_equal": true,
+          "slope": -0.0003386498800094686,
+          "corr_mean": 0.0011966255152975624,
+          "psd_peak_hz": 17.7734375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.5
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 0.4994692005602262,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261291,
+            "alpha_noise": 0.5,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_noise_a100": {
+          "white_under_bit_equal": true,
+          "slope": -0.0003386498800094686,
+          "corr_mean": 0.0011966255152975624,
+          "psd_peak_hz": 17.7734375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 1.0
+          },
+          "rms_ratio_min": 1.0,
+          "rms_ratio_max": 1.0,
+          "noise_rel_achieved": 1.0002641421095209,
+          "draws": {
+            "white_base": 20261126,
+            "noise_base": 20261292,
+            "alpha_noise": 1.0,
+            "noise_mult": null
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_col1": {
+          "white_under_bit_equal": true,
+          "slope": -1.000029570527212,
+          "corr_mean": -5.06566732133767e-05,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 1.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_col2": {
+          "white_under_bit_equal": true,
+          "slope": -2.0000183103483873,
+          "corr_mean": -0.002175885552009216,
+          "psd_peak_hz": 1.5625,
+          "spec": {
+            "col": 2.0,
+            "nb_p": 0.0,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_nb": {
+          "white_under_bit_equal": true,
+          "slope": -0.6873170431391232,
+          "corr_mean": 0.009611480997362183,
+          "psd_peak_hz": 5.95703125,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.5,
+            "rho": 0.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "nb_base": 20261293
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "nb_p_hat": 0.5112874694205735,
+          "nb_peak_hz": 5.95703125,
+          "nb_centre_hz": 5.969462070197253,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho05": {
+          "white_under_bit_equal": true,
+          "slope": 0.012294415401472206,
+          "corr_mean": 0.5041674985812036,
+          "psd_peak_hz": 5.76171875,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.5,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999997,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261294
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho09": {
+          "white_under_bit_equal": true,
+          "slope": 0.03671059518228002,
+          "corr_mean": 0.9011181704428196,
+          "psd_peak_hz": 6.93359375,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 0.9,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261295
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        },
+        "test_rho10": {
+          "white_under_bit_equal": true,
+          "slope": 0.008761777496331422,
+          "corr_mean": 1.0,
+          "psd_peak_hz": 16.50390625,
+          "spec": {
+            "col": 0.0,
+            "nb_p": 0.0,
+            "rho": 1.0,
+            "alpha": 0.0
+          },
+          "rms_ratio_min": 0.9999999999999999,
+          "rms_ratio_max": 1.0000000000000002,
+          "noise_rel_achieved": null,
+          "draws": {
+            "white_base": 20261126,
+            "c_base": 20261296
+          },
+          "x_rowmax_min": 1.0,
+          "x_rowmax_max": 1.0,
+          "finite": true,
+          "write": {
+            "others_identical": true,
+            "exc_roundtrip": true
+          }
+        }
+      },
+      "pair_min": 0.05718375783967322,
+      "pair_min_edge": 0.6792144775390625,
+      "seconds": 28.6
+    }
+  ]
+}

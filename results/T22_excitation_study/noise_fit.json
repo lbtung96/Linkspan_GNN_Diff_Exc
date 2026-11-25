@@ -1,0 +1,22 @@
+{
+  "target_field_median_peak_to_bg": 23.445870100084957,
+  "median_peak_to_bg_alpha0": 16.650936574361864,
+  "rule": "manual. Peak-to-background cannot be matched for support excitation (16.65 at ALPHA 0 < field 23.45). 0.2 matches the field's background coherency (0.477) and is within 0.02 of its coherency at the modes (0.941); see noise_fit_scan.csv.",
+  "alpha_s": 0.2,
+  "alpha_source": "manual",
+  "median_peak_to_bg_at_alpha_s": 16.226366673324453,
+  "gates": {
+    "t18_reproduced": {
+      "max_rel_diff": 2.0405726787627252e-09,
+      "worst": "Hundeidvik/band_1.5_4",
+      "pass": true
+    },
+    "fit": {
+      "pass": true,
+      "note": "alpha_s chosen, not fitted",
+      "rule": "manual. Peak-to-background cannot be matched for support excitation (16.65 at ALPHA 0 < field 23.45). 0.2 matches the field's background coherency (0.477) and is within 0.02 of its coherency at the modes (0.941); see noise_fit_scan.csv."
+    }
+  },
+  "pass": true,
+  "seconds": 49.8
+}

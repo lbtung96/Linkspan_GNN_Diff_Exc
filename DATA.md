@@ -17,6 +17,7 @@ read-only; "copied" ones are independent copies. `tools/migrate_from_archive.py`
 | `data/T13/rec1..3`, `trainval_N2000`, `trainval_T120`, `paper_varexc_T120` | records 1–3 (N600), pool 0 and validation (N2000), 120 s records | `EC_comments/data/T13/` | linked |
 | `data/T17/rec1..3_N2000` | records 1–3 of the N2000 training structures | `EC_comments/data/T17/` | linked |
 | ~~`data/T20/{deck,walk}_{p0..p3,test}`, `checks/`~~ | T20's deck-forcing and walker records with a noise floor | `EC_comments/data/T20/` | **removed 2026-11-25** (see below) |
+| `data/T22/<set>/samples`, `checks/` | **T22 excitation study (own data, written by `y_prepare.py --run`, not linked)**: 2 training + 10 test sets of the N600 split / the 500 paper test structures under transformed support excitation (colour, narrowband peak, spatial correlation, measurement noise, 30 s records); 600 + 600 + 10 x 500 = 6200 samples, 8.3 GB (written 2026-11-25, 19 min on 16 workers) | `y_common.SETS` | written |
 | `data/T5/fresh_test`, `fresh_test_paperexc` | 500 new structures (parameter seed 20261123) under one new record / the paper's record | `EC_comments/data/T5/` | linked |
 | `data/field_inputs_v2/` | GNN field inputs of the nine bridges, Phase P sensor order (`s5a_field_inputs.py`) | `Final_results_for_paper/data/field_inputs_v2/` | linked |
 | `data/legacy_preP/` | the pre-Phase-P field outputs and features (sensors 7 and 9 interchanged): T10 history only | `field_modal_filtering_outputs/`, `experiments/E5_real_transfer/phase3_corrected/` | linked |
@@ -73,6 +74,15 @@ Never reuse a base. Records are `np.random.SeedSequence([base, structure_index])
 | 20261160–63, 20261169 | T20 deck forcing: pools 0–3, test |
 | 20261170–73, 20261179 | T20 walkers: pools 0–3, test |
 | 20261189 | T20 noise-fit noise (`[base, bridge, excitation]`) |
+| 20261200 | T22 `noise_trainval` measurement noise (ALPHA_s = 0.2); the white records underneath are base 20261125 (derived from 20261125) |
+| 20261201 | T22 `mixed_trainval` draws per record: colour alpha ~ U[0, 2], rho ~ U[0, 0.9], narrowband on/off (p 0.5); white records derived from 20261125 |
+| 20261202 | T22 `mixed_trainval` common signal c (three rows, one per DOF direction) |
+| 20261203 | T22 `mixed_trainval` narrowband stream (centre ~ U[2, 15] Hz, then the noise rows) |
+| 20261209 | T22 ALPHA_s fit noise (`[base, bridge]`; the fit stage `y_fit_noise.py`) |
+| 20261290 / 91 / 92 | T22 test noise at ALPHA 0.2 / 0.5 / 1.0 (`test_noise_a020` / `a050` / `a100`); white records derived from 20261126 |
+| 20261293 | T22 `test_nb` narrowband stream (centre, then noise); white records derived from 20261126 |
+| 20261294 / 95 / 96 | T22 common signal c at rho 0.5 / 0.9 / 1.0 (`test_rho05` / `rho09` / `rho10`); white records derived from 20261126 |
+| 20261299 | T22 `y_prepare --check` narrowband template (a statistic of the check only; no data) |
 
 ## Folder sizes and hashes
 

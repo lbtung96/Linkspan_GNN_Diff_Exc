@@ -31,6 +31,7 @@ and arguments in which they produced those tables.
 | T19 | `u_` | the T17 networks' real-bridge gap: sparse sensing vs recordings | `T19_decomposition/` |
 | T20 | `v_` | deck forcing + a fitted noise floor, retrained (**data removed 2026-11-25**: see below) | `T20_deck_forcing/` |
 | T21 | `w_` | GraphSAGE screen: T16's design with the layer changed (N = 600, 400 epochs, one seed) | `T21_graphsage_screen/` |
+| T22 | `y_` | excitation study (N = 600): colour, narrowband peak, spatial correlation, support measurement noise, record length. **Phase 1: data** (`y_common`, `y_fit_noise`, `y_prepare`: 2 training + 10 test sets in `data/T22`, ALPHA_s = 0.2); later phases train and score (`y_train`, `y_eval`) | `T22_excitation_study/` |
 | T5 | `c_` | baselines: class template, FDD, frequency baselines; the fresh test set | `T5_fresh_test_baselines/` |
 
 T20 data removed 2026-11-25 (21.8 GB; training on deck/walker excitation brought no benefit). Regenerate with

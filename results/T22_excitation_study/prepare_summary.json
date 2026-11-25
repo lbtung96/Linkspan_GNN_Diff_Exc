@@ -1,0 +1,54 @@
+{
+  "alpha_s": 0.2,
+  "counts": {
+    "noise_trainval": 600,
+    "mixed_trainval": 600,
+    "test_T30": 500,
+    "test_noise_a020": 500,
+    "test_noise_a050": 500,
+    "test_noise_a100": 500,
+    "test_col1": 500,
+    "test_col2": 500,
+    "test_nb": 500,
+    "test_rho05": 500,
+    "test_rho09": 500,
+    "test_rho10": 500
+  },
+  "expected": {
+    "noise_trainval": 600,
+    "mixed_trainval": 600,
+    "test_T30": 500,
+    "test_noise_a020": 500,
+    "test_noise_a050": 500,
+    "test_noise_a100": 500,
+    "test_col1": 500,
+    "test_col2": 500,
+    "test_nb": 500,
+    "test_rho05": 500,
+    "test_rho09": 500,
+    "test_rho10": 500
+  },
+  "records": 6200,
+  "wall_s": 1152.1,
+  "workers": 16,
+  "graph_equal_all": true,
+  "labels_graphs_identical_all": true,
+  "finite_all": true,
+  "x_rowmax_range": [
+    1.0,
+    1.0
+  ],
+  "noise_rel_err_max": 0.003634810023101398,
+  "input_rms_ratio_range": [
+    0.9999999999999997,
+    1.0000000000000002
+  ],
+  "mixed_arm_draws": {
+    "n": 600,
+    "colour_alpha_mean": 0.9864096200700692,
+    "rho_mean": 0.44556376368741846,
+    "nb_on_fraction": 0.5116666666666667
+  },
+  "files_present": true,
+  "pass": true
+}

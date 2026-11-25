@@ -133,28 +133,61 @@ def _rms(a: np.ndarray) -> float:
     return float(np.sqrt(np.mean(a ** 2)))
 
 
-def simulate(S: dict, exc: str, seed, alpha_: float = 0.0, t_total: float = T_TOTAL) -> tuple[np.ndarray, dict]:
-    """One record -> bandpassed absolute vertical acceleration at the graph nodes (n_graph, nt), diagnostics.
+def support_record(S: dict, seed, t_total: float = T_TOTAL, shape=None) -> tuple[np.ndarray, dict]:
+    """The paper's support excitation: absolute vertical acceleration at every graph row BEFORE the bandpass.
 
-    exc 'supports' is the library simulator's load (gate only; the Generator is default_rng(seed) as there)."""
+    The input is the library simulator's: sigma_ag x default_rng(seed).standard_normal((n_inputs, nt)), one row per
+    support DOF (node-major, x/y/z).  T22 (additive): `shape`, if given, is a callable (ag, input_map, nt) ->
+    (ag', diag) that transforms those independent white inputs (colour, narrowband peak, correlation: y_common);
+    shape=None leaves them exactly as the library draws them (v_prepare's gate)."""
     import simulate_uniform_inertial_u3_white_noise as SIM
     from grid_modal_Kinematic_MPC import build_influence_matrix
-    from r_excitation_realism import walker_force
 
     dt = float(SIM.DT)
     nt = int(round(float(t_total) / dt))
     rng = np.random.default_rng(seed)
+    sup_nodes = SIM._resolve_support_nodes(S["model"])
+    R, imap = build_influence_matrix(S["model"], sup_nodes, [1, 2, 3])
+    ag = float(SIM.SIGMA_AG_MMPS2) * rng.standard_normal((int(R.shape[1]), nt))
+    diag = {"exc": "supports", "nt": nt}
+    if shape is not None:
+        ag, sd = shape(ag, np.asarray(imap), nt)
+        diag.update(sd)
+    Pm = -np.asarray(S["Phi"].T @ (S["M"] @ R), dtype=float) @ ag
+    a = _modal(S, Pm) + np.asarray((R @ ag)[S["zrow"]], dtype=float)
+    return a, diag
+
+
+def simulate(S: dict, exc: str, seed, alpha_: float = 0.0, t_total: float = T_TOTAL, shape=None,
+             noise_seed=None) -> tuple[np.ndarray, dict]:
+    """One record -> bandpassed absolute vertical acceleration at the graph nodes (n_graph, nt), diagnostics.
+
+    exc 'supports' is the library simulator's load (the Generator is default_rng(seed) as there).
+    T22 (additive; the defaults reproduce T20's behaviour exactly): for 'supports', `shape` transforms the white
+    inputs (support_record) and alpha_ > 0 adds the measurement-noise floor, sigma = alpha_ x the in-band RMS of the
+    deck-node response (as for deck / walk), drawn from default_rng(noise_seed) - an explicit seed of its own, so the
+    support record's draws stay those of `seed`.  Without noise_seed a noisy supports record is refused."""
+    import simulate_uniform_inertial_u3_white_noise as SIM
+    from r_excitation_realism import walker_force
+
+    dt = float(SIM.DT)
+    nt = int(round(float(t_total) / dt))
     Phi, zrow, deck = S["Phi"], S["zrow"], ~S["is_sup"]
-    diag = {"exc": exc, "nt": nt}
     if exc == "supports":
-        sup_nodes = SIM._resolve_support_nodes(S["model"])
-        R, _ = build_influence_matrix(S["model"], sup_nodes, [1, 2, 3])
-        ag = float(SIM.SIGMA_AG_MMPS2) * rng.standard_normal((int(R.shape[1]), nt))
-        Pm = -np.asarray(Phi.T @ (S["M"] @ R), dtype=float) @ ag
-        a = _modal(S, Pm) + np.asarray((R @ ag)[zrow], dtype=float)
+        if alpha_ and noise_seed is None:
+            raise ValueError("supports + noise needs an explicit noise_seed")
+        a, diag = support_record(S, seed, t_total, shape)
         if alpha_:
-            raise ValueError("the supports case is the gate: no noise")
+            ref = _rms(_bp(a)[deck])
+            noise = alpha_ * ref * np.random.default_rng(noise_seed).standard_normal(a.shape)
+            a = a + noise
+            diag["inband_rms_deck"] = ref
+            diag["noise_rel_achieved"] = _rms(noise) / ref if ref else float("nan")
         return _bp(a), diag
+    if shape is not None or noise_seed is not None:
+        raise ValueError("shape / noise_seed are for the supports case")
+    rng = np.random.default_rng(seed)
+    diag = {"exc": exc, "nt": nt}
     dz = zrow[deck]
     Fd = rng.standard_normal((int(deck.sum()), nt))
     a = _modal(S, Phi[dz].T @ Fd)
