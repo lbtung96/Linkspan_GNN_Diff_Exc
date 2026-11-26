@@ -1,0 +1,9 @@
+{
+  "net": "ec_t17_cohorient_signinv_N2000_s123",
+  "rows": 396,
+  "rows_t19": 396,
+  "max_abs_diff": 9.5367431640625e-07,
+  "tolerance": 1e-05,
+  "pass": true,
+  "note": "2 torch threads here; T19 ran this network at torch's default"
+}

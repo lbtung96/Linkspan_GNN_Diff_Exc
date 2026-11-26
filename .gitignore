@@ -23,3 +23,6 @@ manifest/cleanup_*.md
 
 # A verify_records run in progress (removed when it completes)
 results/reproduction/_records_partial*
+
+# T25 mock runs (code checks, not results)
+results/T25_downstream/_mock/

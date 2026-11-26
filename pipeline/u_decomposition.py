@@ -39,6 +39,7 @@ import json
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 
 import numpy as np
 
@@ -135,31 +136,38 @@ def edges(mode: str, coh: np.ndarray, o: np.ndarray) -> np.ndarray:
         return o
     if mode == P.COH_ORIENT:
         return np.hstack([coh, o]).astype(np.float32)
-    raise ValueError(mode)
+    import fr_edge_modes            # T25 (additive): the EC-04 modes (402-d) and 'zero'
+    return fr_edge_modes.edge_input(mode, coh, o)
 
 
-def infer_job(net: str) -> list[dict]:
+def infer_job(net: str, spec: dict | None = None) -> list[dict]:
+    """spec (T25, additive; None = T19's own behaviour): {"run_dir", "edge", "arm", "seed", "ckpt" (default best_model),
+    "pred_dir" (optional: per-node predictions of every case are written there as <net>.npz), "bridges" (optional subset)} - any network, no T17 registry."""
     import torch
     import fr_edge_modes
     import s6_decomposition as S6
 
     # thread count moves inference in the last float32 bit (CLAUDE.md): each network runs at its reference's
     # count - the paper network at s6's 2, the T17 networks at torch's default, as q_eval's real_zeroshot ran
-    if net == PAPER_NET:
+    ck_name, sink = "best_model", {}
+    if spec is not None:
+        torch.set_num_threads(2)                      # CLAUDE.md rule 4 (new networks have no reference thread count)
+        rd, mode, recs = Path(spec["run_dir"]), spec["edge"], OWN
+        arm_name, seed, ck_name = spec["arm"], spec["seed"], spec.get("ckpt", "best_model")
+    elif net == PAPER_NET:
         torch.set_num_threads(2)
-    if net == PAPER_NET:
         rd, mode, recs, arm_name, seed = C.RUNS / C.sweep_run_name(C.MAIN_N), "cpsd_full", ("paper",), "paper", C.SEED
     else:
         arm = P.ALL[net]
         P.install_for(arm)
         rd, mode, recs = K.EC_RUNS / net, arm["edge"], OWN
         arm_name, seed = Q.RUNS[net]["base_arm"], Q.RUNS[net]["seed"]
-    ck = rd / "checkpoints" / "best_model.pt"
+    ck = rd / "checkpoints" / f"{ck_name}.pt"
     model, checkpoint = S6.load_trained_model_checkpoint(ck, device=S6.DEVICE)
     model.eval()
     fstats = S6.load_frequency_normalization(checkpoint_path=ck, checkpoint=checkpoint, run_dir=rd)
     rows = []
-    for s in C.LOOCV:
+    for s in (spec.get("bridges") if spec is not None and spec.get("bridges") else C.LOOCV):
         d = np.load(S6.CORRECTED / s / "phase3_dataset_corrected.npz", allow_pickle=False)
         pkg = S6.load_graph_package(s, graph_root=str(S6.GRAPH_ROOT))
         o_hyb = fr_edge_modes.orientation({"edge_attr_geom": pkg["edge_attr_geom"]})
@@ -186,6 +194,9 @@ def infer_job(net: str) -> list[dict]:
                    n_fe, "fe")]
         for rec, v, ei, x, ea, n, topo in cases:
             p, f = S6.infer(model, fstats, ei, x, ea, n)
+            if spec is not None and spec.get("pred_dir"):
+                sink[f"{s}|{rec}|{v}"] = np.asarray(p, np.float32)
+                sink[f"{s}|{rec}|{v}|freq"] = np.asarray(f, np.float32)
             p_fe = p[:n_fe]
             p_sens = p[sensor_idx] if topo == "hybrid" else p[nearest_fe]
             for m, name in enumerate(MODES):
@@ -195,6 +206,9 @@ def infer_job(net: str) -> list[dict]:
                              "mac_vs_ssi_sensor_nodes": S6.mac(p_sens[:, m], y_ssi[:, m]),
                              "pred_freq_hz": float(f[m]), "fe_target_freq_hz": float(fe_freq[m]),
                              "ssi_freq_hz": float(ssi_freq[m])})
+    if sink:
+        Path(spec["pred_dir"]).mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(Path(spec["pred_dir"]) / f"{net}.npz", **sink)
     return rows
 
 

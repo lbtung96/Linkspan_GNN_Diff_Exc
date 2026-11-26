@@ -41,3 +41,74 @@ def install() -> None:
     missing += [m for m in (EG_GEOM_ORIENT, EG_ZERO, "cpsd_full_orient") if m not in eg.EDGE_FEATURE_MODES]
     if missing:
         raise RuntimeError(f"library edge modes missing: {missing}")
+
+
+# ---------------------------------------------------------------------------------------------------
+# T25 (2026-11-26), additive: the EC-04 edge-input ablation modes and a generic edge builder.
+#
+# The 800-d coherency is interleaved [Re_0, Im_0, Re_1, Im_1, ...] over the 400 training bins (checked
+# against generate_population_dataset_modes4.build_cpsd_full_edge_payload: [:, 0::2] = real, [:, 1::2] =
+# imaginary).  Modes (all EdgeGAT-only, none stored in a sample file; computed from edge_attr_cpsd_full):
+#
+#   cpsd_real_orient   real part of the coherency (400-d, the Re columns) + orientation (cos, sin)   402-d
+#   cpsd_mag_orient    magnitude |gamma| = sqrt(Re^2 + Im^2) per bin (400-d)         + orientation   402-d
+#
+# together with the library's cpsd_full_orient (802-d) and geom_orient (2-d) they are the four EC-04 arms.
+# The library modules are not edited: install_t25_modes() adds the two names to
+# EdgeGATConv_Modal_GNN.EDGE_FEATURE_MODES and wraps its _resolve_edge_attr_array (a module-global that the
+# dataset classes look up at call time), in memory, in the process that trains or scores such a network.
+# Every other mode goes through the original function untouched, so archived results are unaffected.
+# ---------------------------------------------------------------------------------------------------
+T25_REAL_ORIENT = "cpsd_real_orient"
+T25_MAG_ORIENT = "cpsd_mag_orient"
+T25_MODES = (T25_REAL_ORIENT, T25_MAG_ORIENT)
+EDGE_DIM = {"cpsd_full": 800, "cpsd_full_orient": 802, "geom_orient": 2, "zero": 2,
+            T25_REAL_ORIENT: 402, T25_MAG_ORIENT: 402}
+
+
+def coherency_real(coh800: np.ndarray) -> np.ndarray:
+    """(E, 400) real part of the interleaved 800-d complex coherency."""
+    return np.ascontiguousarray(np.asarray(coh800)[:, 0::2], dtype=np.float32)
+
+
+def coherency_magnitude(coh800: np.ndarray) -> np.ndarray:
+    """(E, 400) magnitude of the interleaved 800-d complex coherency (float32)."""
+    c = np.asarray(coh800, dtype=np.float64)
+    return np.sqrt(c[:, 0::2] ** 2 + c[:, 1::2] ** 2).astype(np.float32)
+
+
+def edge_input(mode: str, coh800: np.ndarray, orient: np.ndarray) -> np.ndarray:
+    """The edge-feature array of `mode` from the 800-d coherency and the 2-d orientation (float32).
+    Used wherever inputs are built outside a sample file (sparse measurement, real bridges, fine-tuning)."""
+    if mode == "cpsd_full":
+        return np.asarray(coh800, np.float32)
+    if mode == "geom_orient":
+        return np.asarray(orient, np.float32)
+    if mode == "zero":
+        return np.zeros((np.asarray(orient).shape[0], 2), np.float32)
+    if mode == "cpsd_full_orient":
+        return np.hstack([coh800, orient]).astype(np.float32)
+    if mode == T25_REAL_ORIENT:
+        return np.hstack([coherency_real(coh800), orient]).astype(np.float32)
+    if mode == T25_MAG_ORIENT:
+        return np.hstack([coherency_magnitude(coh800), orient]).astype(np.float32)
+    raise ValueError(f"unknown edge mode {mode!r}")
+
+
+def install_t25_modes() -> None:
+    """Make the T25 modes known to EdgeGATConv_Modal_GNN (idempotent, in memory only)."""
+    import EdgeGATConv_Modal_GNN as eg
+
+    if getattr(eg, "_t25_modes_installed", False):
+        return
+    orig = eg._resolve_edge_attr_array
+
+    def resolve(data, edge_feature_mode):
+        if edge_feature_mode in T25_MODES:
+            coh = np.asarray(data["edge_attr_cpsd_full"], dtype=np.float32)
+            return edge_input(edge_feature_mode, coh, orientation(data))
+        return orig(data, edge_feature_mode)
+
+    eg._resolve_edge_attr_array = resolve
+    eg.EDGE_FEATURE_MODES = tuple(eg.EDGE_FEATURE_MODES) + tuple(m for m in T25_MODES if m not in eg.EDGE_FEATURE_MODES)
+    eg._t25_modes_installed = True
