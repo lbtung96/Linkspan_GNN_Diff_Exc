@@ -1,0 +1,219 @@
+{
+  "tag": "pilot",
+  "n_structures": 20,
+  "n_samples": 80,
+  "K": 4,
+  "layout_seed_base": 20261320,
+  "record_base": 20261125,
+  "dense_reproduction": {
+    "pass": true,
+    "tol": 1e-05,
+    "graph_and_edges_equal": true,
+    "worst": {
+      "x_psd_resim_maxdiff": 4.507055895164314e-09,
+      "x_psd_row_scale_resim_relmax": 2.008201627533129e-09,
+      "edge_full_resim_maxdiff": 1.1920928955078125e-07,
+      "edge_cpsd8_resim_maxdiff": 5.960464477539063e-08,
+      "edge_cpsd_res_resim_maxdiff": 5.960464477539063e-08,
+      "label_freq_resim_maxdiff_hz": 1.0768528291293933e-09,
+      "label_shape_abs_resim_maxdiff": 7.551224090462938e-10
+    }
+  },
+  "labels_identical_to_T13": {
+    "pass": true,
+    "note": "every non-excitation key (labels, graph, params) byte-identical to the T13 sample, in every pool"
+  },
+  "key_set": true,
+  "dims": {
+    "x (n, 400)": true,
+    "edge_attr_cpsd_full (E, 800)": true
+  },
+  "finite": true,
+  "x_rowmax": [
+    1.0,
+    1.0
+  ],
+  "edge_absmax": 1.0,
+  "unreached_nodes_max": 0,
+  "reach_rms_min_over_sensor_mean_min": 8.55470447001942e-06,
+  "sensor_rows_vs_dense_maxdiff": 8.967846321095152e-08,
+  "dense_pool_entries_x_vs_T13_maxdiff": 0.0,
+  "sparse_x_vs_dense_maxdiff_median": 0.9998843377745777,
+  "e14_identity": {
+    "n_checked": 75,
+    "x_maxdiff": 0.0,
+    "edge_maxdiff": 0.0
+  },
+  "layout_counts_per_pool": {
+    "all_n01": [
+      0,
+      3,
+      0,
+      0
+    ],
+    "all_n02": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "all_n03": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "all_n04": [
+      2,
+      0,
+      0,
+      0
+    ],
+    "all_n05": [
+      0,
+      1,
+      1,
+      4
+    ],
+    "all_n06": [
+      0,
+      1,
+      3,
+      0
+    ],
+    "all_n08": [
+      1,
+      0,
+      1,
+      0
+    ],
+    "all_n10": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "all_n12": [
+      1,
+      1,
+      1,
+      3
+    ],
+    "dense": [
+      2,
+      2,
+      1,
+      0
+    ],
+    "outer_n01": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "outer_n02": [
+      2,
+      1,
+      2,
+      1
+    ],
+    "outer_n03": [
+      1,
+      3,
+      1,
+      1
+    ],
+    "outer_n04": [
+      1,
+      5,
+      0,
+      3
+    ],
+    "outer_n05": [
+      2,
+      0,
+      3,
+      1
+    ],
+    "outer_n06": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "outer_n08": [
+      1,
+      2,
+      0,
+      0
+    ],
+    "outer_n10": [
+      4,
+      0,
+      3,
+      1
+    ],
+    "outer_n12": [
+      2,
+      1,
+      0,
+      2
+    ]
+  },
+  "dropped_menu_entries": [
+    "Ng2:all_n01:same nodes as outer_n01",
+    "Ng2:all_n02:same nodes as outer_n02",
+    "Ng2:all_n03:same nodes as outer_n03",
+    "Ng2:all_n04:same nodes as outer_n04",
+    "Ng2:all_n05:same nodes as outer_n05",
+    "Ng2:all_n06:same nodes as outer_n06",
+    "Ng2:all_n08:same nodes as outer_n08",
+    "Ng2:all_n10:same nodes as outer_n10",
+    "Ng2:all_n12:same nodes as outer_n12"
+  ],
+  "timing": {
+    "resim_s_mean": 4.23325,
+    "sparse_layout_feat_s_mean": 1.7584533333333334,
+    "sparse_layout_feat_s_by_Ng": {
+      "2": 0.8462777777777778,
+      "3": 1.3424117647058822,
+      "4": 1.9862000000000002,
+      "5": 2.7053000000000003
+    },
+    "write_s_mean": 0.013337500000000002,
+    "worker_s_per_structure_mean": 10.880799999999999,
+    "worker_s_per_structure_by_Ng": {
+      "2": 5.962999999999999,
+      "3": 8.212,
+      "4": 12.4062,
+      "5": 16.942
+    },
+    "e14_check_s_mean": 1.0949466666666665,
+    "this_run_wall_s": 69.6,
+    "this_run_workers": 6,
+    "this_run_structures_done": 20
+  },
+  "disk": {
+    "bytes_per_sample_by_Ng": {
+      "2": 880790.4,
+      "3": 1247701.2,
+      "4": 1584148.0,
+      "5": 2020722.0
+    },
+    "bytes_mean": 1433340.4
+  },
+  "full_run_extrapolation": {
+    "structures": 2000,
+    "per_Ng": {
+      "2": 500,
+      "3": 500,
+      "4": 500,
+      "5": 500
+    },
+    "samples": 8000,
+    "worker_cpu_h": 6.04,
+    "wall_h_6_workers_ideal": 1.01,
+    "disk_GB": 11.47
+  },
+  "pass": true
+}

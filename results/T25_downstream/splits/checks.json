@@ -1,0 +1,374 @@
+{
+ "N": {
+  "100": {
+   "n_union": 100,
+   "n_train": 84,
+   "n_val": 16,
+   "union_equals_old_union": true,
+   "old_n_train": 84,
+   "old_n_val": 16,
+   "same_val_count_as_old": true,
+   "union_nested_in_next": true,
+   "train_nested": true,
+   "val_nested": true,
+   "train_val_disjoint": true,
+   "disjoint_from_test": true,
+   "val_in_old_val": 3,
+   "val_in_old_train": 13,
+   "train_in_old_val": 13,
+   "val_share_per_Ng": {
+    "2": 0.16,
+    "3": 0.16,
+    "4": 0.16,
+    "5": 0.16
+   },
+   "n_val_per_Ng": {
+    "2": 4,
+    "3": 4,
+    "4": 4,
+    "5": 4
+   },
+   "n_train_per_Ng": {
+    "2": 21,
+    "3": 21,
+    "4": 21,
+    "5": 21
+   },
+   "old_val_overlap_with_new_val_frac": 0.1875,
+   "old_val_at_N_that_is_train_at_next_N": 13,
+   "new_val_at_N_that_is_train_at_next_N": 0
+  },
+  "200": {
+   "n_union": 200,
+   "n_train": 168,
+   "n_val": 32,
+   "union_equals_old_union": true,
+   "old_n_train": 168,
+   "old_n_val": 32,
+   "same_val_count_as_old": true,
+   "union_nested_in_next": true,
+   "train_nested": true,
+   "val_nested": true,
+   "train_val_disjoint": true,
+   "disjoint_from_test": true,
+   "val_in_old_val": 7,
+   "val_in_old_train": 25,
+   "train_in_old_val": 25,
+   "val_share_per_Ng": {
+    "2": 0.16,
+    "3": 0.16,
+    "4": 0.16,
+    "5": 0.16
+   },
+   "n_val_per_Ng": {
+    "2": 8,
+    "3": 8,
+    "4": 8,
+    "5": 8
+   },
+   "n_train_per_Ng": {
+    "2": 42,
+    "3": 42,
+    "4": 42,
+    "5": 42
+   },
+   "old_val_overlap_with_new_val_frac": 0.21875,
+   "old_val_at_N_that_is_train_at_next_N": 25,
+   "new_val_at_N_that_is_train_at_next_N": 0
+  },
+  "400": {
+   "n_union": 400,
+   "n_train": 340,
+   "n_val": 60,
+   "union_equals_old_union": true,
+   "old_n_train": 340,
+   "old_n_val": 60,
+   "same_val_count_as_old": true,
+   "union_nested_in_next": true,
+   "train_nested": true,
+   "val_nested": true,
+   "train_val_disjoint": true,
+   "disjoint_from_test": true,
+   "val_in_old_val": 8,
+   "val_in_old_train": 52,
+   "train_in_old_val": 52,
+   "val_share_per_Ng": {
+    "2": 0.15,
+    "3": 0.15,
+    "4": 0.15,
+    "5": 0.15
+   },
+   "n_val_per_Ng": {
+    "2": 15,
+    "3": 15,
+    "4": 15,
+    "5": 15
+   },
+   "n_train_per_Ng": {
+    "2": 85,
+    "3": 85,
+    "4": 85,
+    "5": 85
+   },
+   "old_val_overlap_with_new_val_frac": 0.13333333333333333,
+   "old_val_at_N_that_is_train_at_next_N": 44,
+   "new_val_at_N_that_is_train_at_next_N": 0
+  },
+  "600": {
+   "n_union": 600,
+   "n_train": 508,
+   "n_val": 92,
+   "union_equals_old_union": true,
+   "old_n_train": 508,
+   "old_n_val": 92,
+   "same_val_count_as_old": true,
+   "union_nested_in_next": true,
+   "train_nested": true,
+   "val_nested": true,
+   "train_val_disjoint": true,
+   "disjoint_from_test": true,
+   "val_in_old_val": 15,
+   "val_in_old_train": 77,
+   "train_in_old_val": 77,
+   "val_share_per_Ng": {
+    "2": 0.15333333333333332,
+    "3": 0.15333333333333332,
+    "4": 0.15333333333333332,
+    "5": 0.15333333333333332
+   },
+   "n_val_per_Ng": {
+    "2": 23,
+    "3": 23,
+    "4": 23,
+    "5": 23
+   },
+   "n_train_per_Ng": {
+    "2": 127,
+    "3": 127,
+    "4": 127,
+    "5": 127
+   },
+   "old_val_overlap_with_new_val_frac": 0.16304347826086957,
+   "old_val_at_N_that_is_train_at_next_N": 83,
+   "new_val_at_N_that_is_train_at_next_N": 0
+  },
+  "800": {
+   "n_union": 800,
+   "n_train": 680,
+   "n_val": 120,
+   "union_equals_old_union": true,
+   "old_n_train": 680,
+   "old_n_val": 120,
+   "same_val_count_as_old": true,
+   "union_nested_in_next": true,
+   "train_nested": true,
+   "val_nested": true,
+   "train_val_disjoint": true,
+   "disjoint_from_test": true,
+   "val_in_old_val": 20,
+   "val_in_old_train": 100,
+   "train_in_old_val": 100,
+   "val_share_per_Ng": {
+    "2": 0.15,
+    "3": 0.15,
+    "4": 0.15,
+    "5": 0.15
+   },
+   "n_val_per_Ng": {
+    "2": 30,
+    "3": 30,
+    "4": 30,
+    "5": 30
+   },
+   "n_train_per_Ng": {
+    "2": 170,
+    "3": 170,
+    "4": 170,
+    "5": 170
+   },
+   "old_val_overlap_with_new_val_frac": 0.16666666666666666,
+   "old_val_at_N_that_is_train_at_next_N": 103,
+   "new_val_at_N_that_is_train_at_next_N": 0
+  },
+  "1000": {
+   "n_union": 1000,
+   "n_train": 848,
+   "n_val": 152,
+   "union_equals_old_union": true,
+   "old_n_train": 848,
+   "old_n_val": 152,
+   "same_val_count_as_old": true,
+   "union_nested_in_next": true,
+   "train_nested": true,
+   "val_nested": true,
+   "train_val_disjoint": true,
+   "disjoint_from_test": true,
+   "val_in_old_val": 28,
+   "val_in_old_train": 124,
+   "train_in_old_val": 124,
+   "val_share_per_Ng": {
+    "2": 0.152,
+    "3": 0.152,
+    "4": 0.152,
+    "5": 0.152
+   },
+   "n_val_per_Ng": {
+    "2": 38,
+    "3": 38,
+    "4": 38,
+    "5": 38
+   },
+   "n_train_per_Ng": {
+    "2": 212,
+    "3": 212,
+    "4": 212,
+    "5": 212
+   },
+   "old_val_overlap_with_new_val_frac": 0.18421052631578946,
+   "old_val_at_N_that_is_train_at_next_N": 135,
+   "new_val_at_N_that_is_train_at_next_N": 0
+  },
+  "2000": {
+   "n_union": 2000,
+   "n_train": 1700,
+   "n_val": 300,
+   "union_equals_old_union": true,
+   "old_n_train": 1700,
+   "old_n_val": 300,
+   "same_val_count_as_old": true,
+   "union_nested_in_next": true,
+   "train_nested": true,
+   "val_nested": true,
+   "train_val_disjoint": true,
+   "disjoint_from_test": true,
+   "val_in_old_val": 41,
+   "val_in_old_train": 259,
+   "train_in_old_val": 259,
+   "val_share_per_Ng": {
+    "2": 0.15,
+    "3": 0.15,
+    "4": 0.15,
+    "5": 0.15
+   },
+   "n_val_per_Ng": {
+    "2": 75,
+    "3": 75,
+    "4": 75,
+    "5": 75
+   },
+   "n_train_per_Ng": {
+    "2": 425,
+    "3": 425,
+    "4": 425,
+    "5": 425
+   },
+   "old_val_overlap_with_new_val_frac": 0.13666666666666666,
+   "old_val_at_N_that_is_train_at_next_N": 253,
+   "new_val_at_N_that_is_train_at_next_N": 0
+  },
+  "5000": {
+   "n_union": 5000,
+   "n_train": 4248,
+   "n_val": 752,
+   "union_equals_old_union": true,
+   "old_n_train": 4248,
+   "old_n_val": 752,
+   "same_val_count_as_old": true,
+   "union_nested_in_next": null,
+   "train_nested": null,
+   "val_nested": null,
+   "train_val_disjoint": true,
+   "disjoint_from_test": true,
+   "val_in_old_val": 120,
+   "val_in_old_train": 632,
+   "train_in_old_val": 632,
+   "val_share_per_Ng": {
+    "2": 0.1504,
+    "3": 0.1504,
+    "4": 0.1504,
+    "5": 0.1504
+   },
+   "n_val_per_Ng": {
+    "2": 188,
+    "3": 188,
+    "4": 188,
+    "5": 188
+   },
+   "n_train_per_Ng": {
+    "2": 1062,
+    "3": 1062,
+    "4": 1062,
+    "5": 1062
+   },
+   "old_val_overlap_with_new_val_frac": 0.1595744680851064
+  }
+ },
+ "rule": "position i within its Ng's pool order is val iff floor(0.15(i+1)+1/2) > floor(0.15 i+1/2)",
+ "pool_n": 5000,
+ "pool_per_Ng": {
+  "2": 1250,
+  "3": 1250,
+  "4": 1250,
+  "5": 1250
+ },
+ "test_n": 500,
+ "test_identical_to_old": true,
+ "pool_identical_to_old": true,
+ "pool_disjoint_from_test": true,
+ "all_unions_equal_old_unions": true,
+ "unions_nested": true,
+ "train_nested": true,
+ "val_nested": true,
+ "roles_fixed_across_N": true,
+ "n_val_to_train_changes_over_consecutive_N_new": 0,
+ "n_val_to_train_changes_over_consecutive_N_old": 656,
+ "old_N2000_val_in_old_N5000_train": 253,
+ "new_N2000_val_in_new_N5000_train": 0,
+ "all_val_counts_equal_old": true,
+ "U2000_n": 2000,
+ "U2000_equals_T13_trainval_N2000_files": true,
+ "T13_trainval_N2000_n_files": 2000,
+ "U5000_minus_U2000_n": 3000,
+ "pass": true,
+ "sha256": {
+  "N100_train.txt": "aab5055f23e6c5ab4f00c54433571d1caadc3dcd903b2e87cc17d5ce59d1e585",
+  "N100_val.txt": "b4c86ebe59e23207365f8fd1d474dece6a8bd466301e24f0796621a5036eb2d6",
+  "N200_train.txt": "d6e6df976ff71578ce4833a4322447cf8b3bf5e2b0d2555174839c6755a850e3",
+  "N200_val.txt": "9581630c1baaf42bbc73e6912bf391be24fc581ef82cabc3b6f71b0911966286",
+  "N400_train.txt": "86f61f9e98201aaa8a99029f3877bf55bc6c7f08957a3c31064eb29f8091546e",
+  "N400_val.txt": "17621d8267007fdabd9e9f9baf2dc820f9361d5ddd678632576b1f807120535a",
+  "N600_train.txt": "a9c836fbfb66ef57ed39ae027d6136315b5c3d9630bb48cc96fd2dae258157de",
+  "N600_val.txt": "212e30b5257d262196d9b0553a87cbfa8a6a0266652f374995ff6121595b611e",
+  "N800_train.txt": "fffef8133d8209887597ffe3d124cf6aa5df1d24d7cf578d60e0728c488bc972",
+  "N800_val.txt": "e84299eea1c2b445820df00e03a41f3487d67d8ccb097e8ca6b0739522b10cc9",
+  "N1000_train.txt": "bd9f22c8ae64a7a066d3f3860742487fde27c14dfdcbd0083697a1bbb547099b",
+  "N1000_val.txt": "092f2c3c3c296dd9ec70f73ced9872edaf60a4a03d028d8341e404887119acdb",
+  "N2000_train.txt": "e125fbb750917fe6c80f8a34616834b494e7def60b4705a9765fe2c288c811ec",
+  "N2000_val.txt": "7dfc4691f054dea62342d11bf16a5136a69b9f1d7ad534d127d855f0f29ee104",
+  "N5000_train.txt": "9220be923a781bad21e33af718bd13d6b179f14018b84e0d50710e76ab111bea",
+  "N5000_val.txt": "e23c83b41533d11d5254c9fdb609216414dd731eb5fb7b79c32a17c467d7014a",
+  "pool.txt": "f2c7abd4ba02d07c2bf5ddb082b599e095e9cc4fb604d35b4e7d1bc8d029f990",
+  "test.txt": "0346c2bbeaf2b306e9fdbf385ae821f25128aca437c99211cb91ee4a99601055"
+ },
+ "sha256_old": {
+  "N100_train.txt": "d10b81cecf2bcd291dcfc085457102ae957be760216381a4481c28c22cbb073b",
+  "N100_val.txt": "22c555417b5dca731ad016361ea55fd909973d9061ad88b9c4cc64b8197affdf",
+  "N200_train.txt": "50e761585a0ddb9a046e86468a9027dcc94d10fe13748c77f3bb464959187cbb",
+  "N200_val.txt": "e6431592a11ec000434eea9876aecca7b4ac7bbe9c3fdbbc2ff621a014fbdd7c",
+  "N400_train.txt": "6f478dff2ecffdfc8846820b2df4e7679d3424d5d5dbfef4f460eb21a0f72a60",
+  "N400_val.txt": "9165dbb919e308267f9511683d1477ace7ca75ec1e140bbf031eb4e66a48c2a6",
+  "N600_train.txt": "1472c8696cfbe05da5596d9472b7964842137a587ff9498770f82a868669a606",
+  "N600_val.txt": "b65671b0eaaa5d915f82e2858212e025e97c366ac1b011c8bba6c3601010d8f6",
+  "N800_train.txt": "2d184e44bd79e2746f2700b05796f25e8ca93f30a4474d35ea740238bb454589",
+  "N800_val.txt": "649fd878a084ed063ffbc025e4426209fe32ee5f30212a0bd374deb0b3adf14b",
+  "N1000_train.txt": "181839d98ccfb23f092e244f74e868f9539fa79999ad1ea7f060aeb582a8363a",
+  "N1000_val.txt": "666bf33bb940166d2f039bedf04a97db3e9f712085a236ba1d185af9e1f4dcb5",
+  "N2000_train.txt": "6ccb65ec1b2dc7eefd05050355fe30c9495e0c508154b20f21b1b14040592985",
+  "N2000_val.txt": "0c50dff60cfb699ac6174dbad5700d7421f70a3bbcd6954010d75a18ac6cae43",
+  "N5000_train.txt": "5a5c2abfa955cbccd8dbf0f5839daf9ada34392bea76d5daf752a3220bd4af44",
+  "N5000_val.txt": "fb39b73404edef69fd90c1bf13f57d43a01263a77579bc1e2510104b170d2295",
+  "pool.txt": "f2c7abd4ba02d07c2bf5ddb082b599e095e9cc4fb604d35b4e7d1bc8d029f990",
+  "test.txt": "0346c2bbeaf2b306e9fdbf385ae821f25128aca437c99211cb91ee4a99601055"
+ },
+ "copy_in_results_identical": true
+}

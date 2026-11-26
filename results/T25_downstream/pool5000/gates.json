@@ -1,0 +1,148 @@
+{
+  "a_code_path_vs_T13": {
+    "what": "make_payload (the --part data function) re-simulates 6 stored T13 samples in memory (base 20261125, stream index = global structure index, 60 s)",
+    "samples": [
+      "sample_0003_Ng2_phase1_gnn.npz",
+      "sample_4129_Ng5_phase1_gnn.npz",
+      "sample_0157_Ng2_phase1_gnn.npz",
+      "sample_1533_Ng3_phase1_gnn.npz",
+      "sample_2909_Ng4_phase1_gnn.npz",
+      "sample_4282_Ng5_phase1_gnn.npz"
+    ],
+    "n_from_T11_copy": 2,
+    "n_simulated_by_T13": 4,
+    "worst": {
+      "payload_x_psd_maxdiff": 1.9488485270002798e-09,
+      "payload_x_psd_row_scale_maxdiff": 6.398224172698974e-10,
+      "payload_edge_attr_cpsd_maxdiff": 7.450580596923828e-09,
+      "payload_edge_attr_cpsd_resonance_maxdiff": 7.450580596923828e-09,
+      "payload_edge_attr_cpsd_full_maxdiff": 5.960464477539063e-08,
+      "freq_bins_maxdiff": 0.0,
+      "label_freq_maxdiff_hz": 2.816413768869097e-10,
+      "label_shape_abs_maxdiff": 9.779310694568721e-11,
+      "x_psd_maxdiff": 1.9488485270002798e-09,
+      "x_psd_row_scale_relmax": 1.0886859598042923e-09,
+      "edge_cpsd8_maxdiff": 7.450580596923828e-09,
+      "edge_cpsd_res_maxdiff": 7.450580596923828e-09,
+      "edge_full_maxdiff": 5.960464477539063e-08
+    },
+    "tol": 1e-05,
+    "pass": true,
+    "wall_s": 6.6
+  },
+  "pass": true,
+  "b_data": {
+    "n": 3000,
+    "expected": 3000,
+    "n_fail": 0,
+    "base": 20261125,
+    "t_total_s": 60.0,
+    "worst_label_freq_maxdiff_hz": 1.0999596788963117e-08,
+    "worst_label_shape_abs_maxdiff": 9.377468757065799e-08,
+    "all_copied_keys_identical": true,
+    "x_psd_diff_vs_paper_min": 0.6300314412683954,
+    "seconds_per_structure_median": 3.975,
+    "workers": 6,
+    "wall_min_this_run": 37.79,
+    "pass": true
+  },
+  "c_files": {
+    "n_npz_in_folder": 5000,
+    "n_expected": 5000,
+    "names_equal_U5000": true,
+    "n_from_T13_link": 2000,
+    "n_new": 3000,
+    "T13_files_are_hard_links": true,
+    "n_links_made_this_run": 4000,
+    "all_same_key_set": true,
+    "all_non_excitation_keys_identical_to_population": true,
+    "Ng_label_matches_name": true,
+    "per_Ng": {
+      "2": 1250,
+      "3": 1250,
+      "4": 1250,
+      "5": 1250
+    },
+    "all_x_rowmax_one": true,
+    "all_edge_absmax_le_1": true,
+    "all_excitation_features_differ_from_paper_record": true,
+    "all_finite": true,
+    "total_bytes": 7184006500,
+    "new_bytes": 4321706776,
+    "manifest": "results/T25_downstream/pool5000/manifest.tsv.gz (sample, bytes, sha256, source)",
+    "pass": true
+  },
+  "d_resim_new_sample": {
+    "what": "12 new samples (3 per Ng) re-simulated in memory with make_payload and compared with the written files",
+    "samples": [
+      "sample_0505_Ng2_phase1_gnn.npz",
+      "sample_0875_Ng2_phase1_gnn.npz",
+      "sample_1244_Ng2_phase1_gnn.npz",
+      "sample_1880_Ng3_phase1_gnn.npz",
+      "sample_2250_Ng3_phase1_gnn.npz",
+      "sample_2619_Ng3_phase1_gnn.npz",
+      "sample_3255_Ng4_phase1_gnn.npz",
+      "sample_3625_Ng4_phase1_gnn.npz",
+      "sample_3994_Ng4_phase1_gnn.npz",
+      "sample_4630_Ng5_phase1_gnn.npz",
+      "sample_5000_Ng5_phase1_gnn.npz",
+      "sample_5369_Ng5_phase1_gnn.npz"
+    ],
+    "worst": {
+      "payload_x_psd_maxdiff": 4.3716583686403965e-09,
+      "payload_x_psd_row_scale_maxdiff": 1.8861781025947266e-09,
+      "payload_edge_attr_cpsd_maxdiff": 5.960464477539063e-08,
+      "payload_edge_attr_cpsd_resonance_maxdiff": 5.960464477539063e-08,
+      "payload_edge_attr_cpsd_full_maxdiff": 5.960464477539063e-08,
+      "freq_bins_maxdiff": 0.0,
+      "label_freq_maxdiff_hz": 2.035100976627291e-10,
+      "label_shape_abs_maxdiff": 1.9390833383425843e-10,
+      "x_psd_maxdiff": 4.3716583686403965e-09,
+      "x_psd_row_scale_relmax": 3.46922419939799e-09,
+      "edge_cpsd8_maxdiff": 5.960464477539063e-08,
+      "edge_cpsd_res_maxdiff": 5.960464477539063e-08,
+      "edge_full_maxdiff": 5.960464477539063e-08
+    },
+    "tol": 1e-05,
+    "pass": true
+  },
+  "e_fr_train_open": {
+    "manifests_missing_files": {
+      "N100_train": 0,
+      "N100_val": 0,
+      "N200_train": 0,
+      "N200_val": 0,
+      "N400_train": 0,
+      "N400_val": 0,
+      "N600_train": 0,
+      "N600_val": 0,
+      "N800_train": 0,
+      "N800_val": 0,
+      "N1000_train": 0,
+      "N1000_val": 0,
+      "N2000_train": 0,
+      "N2000_val": 0,
+      "N5000_train": 0,
+      "N5000_val": 0
+    },
+    "dataset_loads": {
+      "cpsd_full": {
+        "n": 4,
+        "node_feat_dim": 400,
+        "edge_feat_dim": 800
+      },
+      "geom_orient": {
+        "n": 4,
+        "node_feat_dim": 400,
+        "edge_feat_dim": 2
+      }
+    },
+    "pass": true
+  },
+  "f_read_only": {
+    "n_files_marked_read_only_this_run": 6000,
+    "all_read_only": true,
+    "pass": true
+  },
+  "wall_s_final": 55.2
+}
