@@ -1,0 +1,18 @@
+{
+  "which": "ng6",
+  "n_candidates": 40,
+  "seconds": 8.2,
+  "by": {
+    "Ng6": {
+      "n": 40,
+      "accepted": 35,
+      "rate": 0.875,
+      "min_mac_median": 0.9598703800964135,
+      "min_mac_min": 0.8658424005178782,
+      "cells_pass": 35,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    }
+  }
+}

@@ -1,0 +1,216 @@
+{
+  "n_reference_keys_population_fresh_test": 6000,
+  "in": {
+    "n": 500,
+    "files": {
+      "pass": true,
+      "per_ng": {
+        "2": 125,
+        "3": 125,
+        "4": 125,
+        "5": 125
+      },
+      "manifest_match": true
+    },
+    "loading": {
+      "pass": true,
+      "node_feat_dim": 400,
+      "edge_feat_dim_cpsd_full_orient": 802,
+      "edge_feat_dim_cpsd_full": 800,
+      "labels_orig_equal_v2": true
+    },
+    "labels": {
+      "pass": true,
+      "label_field_failures": [],
+      "cell_test_failures": [],
+      "min_selected_mac": 0.8503539058762521,
+      "reference_files_as_designed": true,
+      "t2_above_b2": 500,
+      "n": 500,
+      "ng2_balcony": 53
+    },
+    "records": {
+      "pass": true,
+      "tol": 1e-05,
+      "n_resimulated": 12,
+      "max_abs_diff": {
+        "x_psd": 6.960170662040355e-09,
+        "x_psd_row_scale": 2.30669548539749e-09,
+        "edge_attr_cpsd": 5.960464477539063e-08,
+        "edge_attr_cpsd_resonance": 5.960464477539063e-08,
+        "edge_attr_cpsd_full": 5.960464477539063e-08
+      },
+      "seconds": 48.3
+    },
+    "new_structures": {
+      "pass": true,
+      "n_unique_keys": 500,
+      "clashes": []
+    },
+    "ranges": {
+      "pass": true,
+      "violations": []
+    },
+    "pass": true
+  },
+  "out": {
+    "n": 500,
+    "files": {
+      "pass": true,
+      "per_ng": {
+        "2": 125,
+        "3": 125,
+        "4": 125,
+        "5": 125
+      },
+      "manifest_match": true
+    },
+    "loading": {
+      "pass": true,
+      "node_feat_dim": 400,
+      "edge_feat_dim_cpsd_full_orient": 802,
+      "edge_feat_dim_cpsd_full": 800,
+      "labels_orig_equal_v2": true
+    },
+    "labels": {
+      "pass": true,
+      "label_field_failures": [],
+      "cell_test_failures": [],
+      "min_selected_mac": 0.8501896398934634,
+      "reference_files_as_designed": true,
+      "t2_above_b2": 500,
+      "n": 500,
+      "ng2_balcony": 63
+    },
+    "records": {
+      "pass": true,
+      "tol": 1e-05,
+      "n_resimulated": 12,
+      "max_abs_diff": {
+        "x_psd": 3.2973940244929167e-09,
+        "x_psd_row_scale": 7.004376109844532e-10,
+        "edge_attr_cpsd": 5.960464477539063e-08,
+        "edge_attr_cpsd_resonance": 5.960464477539063e-08,
+        "edge_attr_cpsd_full": 1.4528632164001465e-07
+      },
+      "seconds": 33.7
+    },
+    "new_structures": {
+      "pass": true,
+      "n_unique_keys": 500,
+      "clashes": []
+    },
+    "ranges": {
+      "pass": true,
+      "violations": []
+    },
+    "pass": true
+  },
+  "candidates": {
+    "in": {
+      "n_candidates": 720,
+      "n_accepted": 595,
+      "acceptance_by_ng_within_gen_main_draws": {
+        "2": {
+          "candidates": 185,
+          "accepted": 125,
+          "rate": 0.676
+        },
+        "3": {
+          "candidates": 145,
+          "accepted": 125,
+          "rate": 0.862
+        },
+        "4": {
+          "candidates": 146,
+          "accepted": 125,
+          "rate": 0.856
+        },
+        "5": {
+          "candidates": 141,
+          "accepted": 125,
+          "rate": 0.887
+        }
+      }
+    },
+    "out": {
+      "n_candidates": 1304,
+      "n_accepted": 836,
+      "acceptance_by_param_side": {
+        "E/high": {
+          "candidates": 72,
+          "accepted": 65,
+          "rate": 0.903
+        },
+        "E/low": {
+          "candidates": 78,
+          "accepted": 60,
+          "rate": 0.769
+        },
+        "L_mm/high": {
+          "candidates": 102,
+          "accepted": 53,
+          "rate": 0.52
+        },
+        "L_mm/low": {
+          "candidates": 74,
+          "accepted": 66,
+          "rate": 0.892
+        },
+        "balcony_length_mm/high": {
+          "candidates": 64,
+          "accepted": 50,
+          "rate": 0.781
+        },
+        "balcony_length_mm/low": {
+          "candidates": 72,
+          "accepted": 64,
+          "rate": 0.889
+        },
+        "bottom_x_frac/high": {
+          "candidates": 310,
+          "accepted": 38,
+          "rate": 0.123
+        },
+        "bottom_x_frac/low": {
+          "candidates": 72,
+          "accepted": 72,
+          "rate": 1.0
+        },
+        "dy_mm/high": {
+          "candidates": 76,
+          "accepted": 60,
+          "rate": 0.789
+        },
+        "dy_mm/low": {
+          "candidates": 78,
+          "accepted": 58,
+          "rate": 0.744
+        },
+        "kz_kN_per_m/high": {
+          "candidates": 78,
+          "accepted": 62,
+          "rate": 0.795
+        },
+        "kz_kN_per_m/low": {
+          "candidates": 74,
+          "accepted": 66,
+          "rate": 0.892
+        },
+        "nsm_total_mass_tonne/high": {
+          "candidates": 76,
+          "accepted": 58,
+          "rate": 0.763
+        },
+        "nsm_total_mass_tonne/low": {
+          "candidates": 78,
+          "accepted": 64,
+          "rate": 0.821
+        }
+      }
+    }
+  },
+  "pass": true,
+  "seconds": 156.9,
+  "note": "SEALED sets: no network was loaded or scored by this check."
+}

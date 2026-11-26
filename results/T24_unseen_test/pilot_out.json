@@ -1,0 +1,640 @@
+{
+  "which": "out",
+  "n_candidates": 168,
+  "seconds": 9.9,
+  "by": {
+    "Ng2/E/high": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9691220922659697,
+      "min_mac_min": 0.8651331594721616,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng2/E/low": {
+      "n": 3,
+      "accepted": 2,
+      "rate": 0.667,
+      "min_mac_median": 0.9634208209418347,
+      "min_mac_min": 0.9430762167179421,
+      "cells_pass": 2,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng2/L_mm/high": {
+      "n": 3,
+      "accepted": 1,
+      "rate": 0.333,
+      "min_mac_median": 0.9028250277585712,
+      "min_mac_min": 0.9028250277585712,
+      "cells_pass": 1,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng2/L_mm/low": {
+      "n": 3,
+      "accepted": 2,
+      "rate": 0.667,
+      "min_mac_median": 0.9220136776221305,
+      "min_mac_min": 0.9072684709425209,
+      "cells_pass": 2,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng2/balcony_length_mm/high": {
+      "n": 3,
+      "accepted": 2,
+      "rate": 0.667,
+      "min_mac_median": 0.960263483633163,
+      "min_mac_min": 0.9584759796506251,
+      "cells_pass": 2,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng2/balcony_length_mm/low": {
+      "n": 3,
+      "accepted": 2,
+      "rate": 0.667,
+      "min_mac_median": 0.8834854241115783,
+      "min_mac_min": 0.8516443618370607,
+      "cells_pass": 2,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng2/bottom_x_frac/high": {
+      "n": 3,
+      "accepted": 0,
+      "rate": 0.0,
+      "min_mac_median": NaN,
+      "min_mac_min": NaN,
+      "cells_pass": 0,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng2/bottom_x_frac/low": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9564239689306397,
+      "min_mac_min": 0.8792588164715601,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng2/dy_mm/high": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9798005557921117,
+      "min_mac_min": 0.9534109742123364,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng2/dy_mm/low": {
+      "n": 3,
+      "accepted": 2,
+      "rate": 0.667,
+      "min_mac_median": 0.9066483196834024,
+      "min_mac_min": 0.8680690950504376,
+      "cells_pass": 2,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng2/kz_kN_per_m/high": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9125607541441302,
+      "min_mac_min": 0.8802290650945345,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng2/kz_kN_per_m/low": {
+      "n": 3,
+      "accepted": 2,
+      "rate": 0.667,
+      "min_mac_median": 0.9651764740617411,
+      "min_mac_min": 0.9524782438108259,
+      "cells_pass": 2,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng2/nsm_total_mass_tonne/high": {
+      "n": 3,
+      "accepted": 2,
+      "rate": 0.667,
+      "min_mac_median": 0.9388049333273285,
+      "min_mac_min": 0.9044408395459814,
+      "cells_pass": 2,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng2/nsm_total_mass_tonne/low": {
+      "n": 3,
+      "accepted": 2,
+      "rate": 0.667,
+      "min_mac_median": 0.9650320015739449,
+      "min_mac_min": 0.9382696157814542,
+      "cells_pass": 2,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng3/E/high": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.8961901694317139,
+      "min_mac_min": 0.8921974411237471,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng3/E/low": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9150034038055784,
+      "min_mac_min": 0.85825708581171,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng3/L_mm/high": {
+      "n": 3,
+      "accepted": 2,
+      "rate": 0.667,
+      "min_mac_median": 0.9200072050991213,
+      "min_mac_min": 0.9197768952112131,
+      "cells_pass": 2,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng3/L_mm/low": {
+      "n": 3,
+      "accepted": 2,
+      "rate": 0.667,
+      "min_mac_median": 0.9511675516684317,
+      "min_mac_min": 0.9292888517098988,
+      "cells_pass": 2,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng3/balcony_length_mm/high": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.978545104287247,
+      "min_mac_min": 0.9480022598879616,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng3/balcony_length_mm/low": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9886473144878023,
+      "min_mac_min": 0.9349579142718665,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng3/bottom_x_frac/high": {
+      "n": 3,
+      "accepted": 1,
+      "rate": 0.333,
+      "min_mac_median": 0.8571468635459406,
+      "min_mac_min": 0.8571468635459406,
+      "cells_pass": 1,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng3/bottom_x_frac/low": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9769982641225601,
+      "min_mac_min": 0.962614254445069,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng3/dy_mm/high": {
+      "n": 3,
+      "accepted": 2,
+      "rate": 0.667,
+      "min_mac_median": 0.9746905834447197,
+      "min_mac_min": 0.9626612985698846,
+      "cells_pass": 2,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng3/dy_mm/low": {
+      "n": 3,
+      "accepted": 2,
+      "rate": 0.667,
+      "min_mac_median": 0.9272405819844879,
+      "min_mac_min": 0.8735952296676882,
+      "cells_pass": 2,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng3/kz_kN_per_m/high": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9273342418805296,
+      "min_mac_min": 0.8839617391493495,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng3/kz_kN_per_m/low": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.979224981202756,
+      "min_mac_min": 0.9670062563104447,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng3/nsm_total_mass_tonne/high": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.8900222332537521,
+      "min_mac_min": 0.8671980071743959,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng3/nsm_total_mass_tonne/low": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.976760996879233,
+      "min_mac_min": 0.8993586726024108,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng4/E/high": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.885792574633011,
+      "min_mac_min": 0.8846228643929542,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng4/E/low": {
+      "n": 3,
+      "accepted": 2,
+      "rate": 0.667,
+      "min_mac_median": 0.9620307926799079,
+      "min_mac_min": 0.9496243744669617,
+      "cells_pass": 2,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng4/L_mm/high": {
+      "n": 3,
+      "accepted": 1,
+      "rate": 0.333,
+      "min_mac_median": 0.9185899635291189,
+      "min_mac_min": 0.9185899635291189,
+      "cells_pass": 1,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng4/L_mm/low": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9145603374358354,
+      "min_mac_min": 0.9040219601095627,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng4/balcony_length_mm/high": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9327550933642252,
+      "min_mac_min": 0.8997987552138648,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng4/balcony_length_mm/low": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9677247990914708,
+      "min_mac_min": 0.8690544603244545,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng4/bottom_x_frac/high": {
+      "n": 3,
+      "accepted": 0,
+      "rate": 0.0,
+      "min_mac_median": NaN,
+      "min_mac_min": NaN,
+      "cells_pass": 0,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng4/bottom_x_frac/low": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9794935545269453,
+      "min_mac_min": 0.9718452695639226,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng4/dy_mm/high": {
+      "n": 3,
+      "accepted": 2,
+      "rate": 0.667,
+      "min_mac_median": 0.9794722971023988,
+      "min_mac_min": 0.9736385406410631,
+      "cells_pass": 2,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng4/dy_mm/low": {
+      "n": 3,
+      "accepted": 2,
+      "rate": 0.667,
+      "min_mac_median": 0.9773616049845704,
+      "min_mac_min": 0.9679100856391116,
+      "cells_pass": 2,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng4/kz_kN_per_m/high": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9551713698132778,
+      "min_mac_min": 0.9324312720067647,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng4/kz_kN_per_m/low": {
+      "n": 3,
+      "accepted": 2,
+      "rate": 0.667,
+      "min_mac_median": 0.9227410345954535,
+      "min_mac_min": 0.9210330818408582,
+      "cells_pass": 2,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng4/nsm_total_mass_tonne/high": {
+      "n": 3,
+      "accepted": 1,
+      "rate": 0.333,
+      "min_mac_median": 0.910597364860389,
+      "min_mac_min": 0.910597364860389,
+      "cells_pass": 1,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng4/nsm_total_mass_tonne/low": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9633393741804694,
+      "min_mac_min": 0.9585952570461898,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng5/E/high": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9873199601080159,
+      "min_mac_min": 0.9724282761670694,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng5/E/low": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9265639028579873,
+      "min_mac_min": 0.8796411352155771,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng5/L_mm/high": {
+      "n": 3,
+      "accepted": 1,
+      "rate": 0.333,
+      "min_mac_median": 0.9357445438022938,
+      "min_mac_min": 0.9357445438022938,
+      "cells_pass": 1,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng5/L_mm/low": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9277244246343842,
+      "min_mac_min": 0.9272555142286738,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng5/balcony_length_mm/high": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9758767480186405,
+      "min_mac_min": 0.9280191320526763,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng5/balcony_length_mm/low": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9872364316992582,
+      "min_mac_min": 0.9384983317928958,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng5/bottom_x_frac/high": {
+      "n": 3,
+      "accepted": 1,
+      "rate": 0.333,
+      "min_mac_median": 0.8553112716619378,
+      "min_mac_min": 0.8553112716619378,
+      "cells_pass": 1,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng5/bottom_x_frac/low": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.949412303648891,
+      "min_mac_min": 0.9290732062196781,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng5/dy_mm/high": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9485978076317079,
+      "min_mac_min": 0.9379359526828643,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng5/dy_mm/low": {
+      "n": 3,
+      "accepted": 2,
+      "rate": 0.667,
+      "min_mac_median": 0.9641217258296133,
+      "min_mac_min": 0.9364828357922944,
+      "cells_pass": 2,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng5/kz_kN_per_m/high": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9673072804947938,
+      "min_mac_min": 0.9650752957451082,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng5/kz_kN_per_m/low": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9674966980735605,
+      "min_mac_min": 0.9408926412566402,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "Ng5/nsm_total_mass_tonne/high": {
+      "n": 3,
+      "accepted": 2,
+      "rate": 0.667,
+      "min_mac_median": 0.9159514134253874,
+      "min_mac_min": 0.8737775883001345,
+      "cells_pass": 2,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng5/nsm_total_mass_tonne/low": {
+      "n": 3,
+      "accepted": 3,
+      "rate": 1.0,
+      "min_mac_median": 0.9209988935643743,
+      "min_mac_min": 0.9000328960787152,
+      "cells_pass": 3,
+      "reasons": []
+    },
+    "all/E": {
+      "n": 24,
+      "accepted": 22,
+      "rate": 0.917,
+      "min_mac_median": 0.9463502955924519,
+      "min_mac_min": 0.85825708581171,
+      "cells_pass": 22,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "all/L_mm": {
+      "n": 24,
+      "accepted": 15,
+      "rate": 0.625,
+      "min_mac_median": 0.9213163261115502,
+      "min_mac_min": 0.9028250277585712,
+      "cells_pass": 15,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "all/balcony_length_mm": {
+      "n": 24,
+      "accepted": 22,
+      "rate": 0.917,
+      "min_mac_median": 0.9648878933535858,
+      "min_mac_min": 0.8516443618370607,
+      "cells_pass": 22,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "all/bottom_x_frac": {
+      "n": 24,
+      "accepted": 14,
+      "rate": 0.583,
+      "min_mac_median": 0.9652073196542348,
+      "min_mac_min": 0.8553112716619378,
+      "cells_pass": 14,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "all/dy_mm": {
+      "n": 24,
+      "accepted": 18,
+      "rate": 0.75,
+      "min_mac_median": 0.9674705153484492,
+      "min_mac_min": 0.8680690950504376,
+      "cells_pass": 18,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "all/kz_kN_per_m": {
+      "n": 24,
+      "accepted": 22,
+      "rate": 0.917,
+      "min_mac_median": 0.9636161050650313,
+      "min_mac_min": 0.8802290650945345,
+      "cells_pass": 22,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "all/nsm_total_mass_tonne": {
+      "n": 24,
+      "accepted": 19,
+      "rate": 0.792,
+      "min_mac_median": 0.9572112850674945,
+      "min_mac_min": 0.8671980071743959,
+      "cells_pass": 19,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    }
+  }
+}

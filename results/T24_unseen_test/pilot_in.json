@@ -1,0 +1,51 @@
+{
+  "which": "in",
+  "n_candidates": 120,
+  "seconds": 7.5,
+  "by": {
+    "Ng2": {
+      "n": 30,
+      "accepted": 21,
+      "rate": 0.7,
+      "min_mac_median": 0.9177357085337852,
+      "min_mac_min": 0.8662817129577356,
+      "cells_pass": 21,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng3": {
+      "n": 30,
+      "accepted": 26,
+      "rate": 0.867,
+      "min_mac_median": 0.9584862378324484,
+      "min_mac_min": 0.8698516931367876,
+      "cells_pass": 26,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng4": {
+      "n": 30,
+      "accepted": 27,
+      "rate": 0.9,
+      "min_mac_median": 0.9486870972488411,
+      "min_mac_min": 0.8699067603344952,
+      "cells_pass": 27,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    },
+    "Ng5": {
+      "n": 30,
+      "accepted": 25,
+      "rate": 0.833,
+      "min_mac_median": 0.9721569656687536,
+      "min_mac_min": 0.8553477613978692,
+      "cells_pass": 25,
+      "reasons": [
+        "ValueError: No feasible candidate survives MMI scoring for t"
+      ]
+    }
+  }
+}
