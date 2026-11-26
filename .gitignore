@@ -26,3 +26,6 @@ results/reproduction/_records_partial*
 
 # T25 mock runs (code checks, not results)
 results/T25_downstream/_mock/
+
+# T25 per-node predictions (regenerable by re-inference, bit-reproducible at 2 threads; kept locally)
+results/T25_downstream/**/preds/
