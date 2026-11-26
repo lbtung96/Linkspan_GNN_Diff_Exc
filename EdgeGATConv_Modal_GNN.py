@@ -76,6 +76,21 @@ def set_node_feature_mode(mode: str) -> None:
     NODE_FEATURE_MODE = mode
 
 
+# Label set (T23, 2026-11-26): "orig" = the labels stored in the sample files (default, unchanged path);
+# "v2" = the Ng = 2 balcony B2/T2 relabel, applied at load time by label_sets.override_payload.
+# Module default read by Phase2AEdgeDataset; set_label_set() or the dataset's label_set argument.
+LABEL_SET = "orig"
+
+
+def set_label_set(label_set: str) -> None:
+    """Select the label set of every Phase2AEdgeDataset built from now on without an explicit label_set
+    (fr_train sets it from Job.label_set and records it in config.json)."""
+    global LABEL_SET
+    if label_set not in ("orig", "v2"):
+        raise ValueError(f"Unsupported label_set={label_set!r}. Expected 'orig' or 'v2'.")
+    LABEL_SET = label_set
+
+
 def amp_node_features(x_psd: np.ndarray, row_scale: np.ndarray, edge_index: np.ndarray) -> np.ndarray:
     """The "amp" node input: sqrt(x_psd * row scale); deck rows / their joint maximum, support rows
     (degree 1) / their own maximum.  float32."""
@@ -339,11 +354,14 @@ def build_phase2a_graph_from_payload(
 
 
 class Phase2AEdgeDataset(torch.utils.data.Dataset):
-    def __init__(self, sample_paths: list[Path], *, edge_feature_mode: str, shape_target_mode: str, expected_n_modes: int):
+    def __init__(self, sample_paths: list[Path], *, edge_feature_mode: str, shape_target_mode: str, expected_n_modes: int,
+                 label_set: str | None = None):
         self.sample_paths = list(sample_paths)
         self.edge_feature_mode = edge_feature_mode
         self.shape_target_mode = shape_target_mode
         self.expected_n_modes = expected_n_modes
+        # None = the module's LABEL_SET (set_label_set); "orig" reads the stored labels (the unchanged path)
+        self.label_set = LABEL_SET if label_set is None else label_set
         self.graphs: list[dgl.DGLGraph] = []
         self.labels: torch.Tensor = torch.empty((0, N_FREQ_TARGETS_PHASE2A), dtype=torch.float32)
         self.sample_records: list[dict[str, Any]] = []
@@ -362,8 +380,12 @@ class Phase2AEdgeDataset(torch.utils.data.Dataset):
                     edge_feature_mode=self.edge_feature_mode,
                     shape_target_mode=self.shape_target_mode,
                 )
+                payload = {name: data[name] for name in data.files}
+                if self.label_set != "orig":
+                    import label_sets  # T23: the label fields of the requested set, keyed by structure
+                    payload = label_sets.override_payload(payload, self.label_set)
                 graph, y_freq_hz = build_phase2a_graph_from_payload(
-                    {name: data[name] for name in data.files},
+                    payload,
                     edge_feature_mode=self.edge_feature_mode,
                     shape_target_mode=self.shape_target_mode,
                 )

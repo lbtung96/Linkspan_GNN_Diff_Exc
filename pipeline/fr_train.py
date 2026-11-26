@@ -28,6 +28,16 @@ those modules - with three deliberate differences:
     every run, whichever device trained it.
 
 A run is complete when run_summary.json exists.
+
+Additions of 2026-11-26 (T23 / downstream re-run; bookkeeping and an opt-in label hook, no change to the
+training arithmetic - tools/verify_training.py still reproduces the archived histories number for number):
+  * Job.label_set "orig" (default: the stored labels) | "v2" (the Ng = 2 balcony relabel, label_sets.py),
+    applied to the training pools and the validation set alike; recorded in config.json / run_summary.json
+    (pipeline_options.label_set).  EdgeGAT only.
+  * checkpoints/best_shape_model.pt: lowest validation shape loss (strict <), beside best_model.pt (lowest
+    total loss, unchanged) and last_model.pt; its value and epoch are in the resume state (read with .get, so
+    older resume states load) and in run_summary.json (best_shape_epoch, best_val_loss_shape).
+  * epoch_times.csv (epoch, epoch_time_s, wall_s) beside training_history.csv, one row per epoch as it ends.
 """
 
 from __future__ import annotations
@@ -59,6 +69,7 @@ class Job:
     extra: dict = field(default_factory=dict, compare=False, hash=False)
     shape_loss: str = "mse"       # "mse" | "signinv" (GraphSAGE_Modal_GNN.signinv_shape_loss)
     node_feature_mode: str = "psd"  # "psd" | "amp" (EdgeGATConv_Modal_GNN.NODE_FEATURE_MODES)
+    label_set: str = "orig"       # "orig" | "v2" (label_sets.py, T23): the labels training and validation read
 
 
 def jobs() -> dict[str, Job]:
@@ -173,7 +184,10 @@ def train(job: Job, *, threads: int | None = None, resume_every: int = 25, epoch
         raise ValueError(f"{job.name}: shape_loss {job.shape_loss!r} not in {gs.SHAPE_LOSSES}")
     if job.node_feature_mode != "psd" and job.arch != "edgegat":
         raise ValueError(f"{job.name}: node_feature_mode {job.node_feature_mode!r} is an EdgeGAT option")
+    if job.label_set != "orig" and job.arch != "edgegat":
+        raise ValueError(f"{job.name}: label_set {job.label_set!r} is an EdgeGAT option (label_sets.py)")
     eg.set_node_feature_mode(job.node_feature_mode)
+    eg.set_label_set(job.label_set)
     epoch_seed = R.EPOCH_SEED if epoch_seed is None else int(epoch_seed)
 
     epochs = int(args.epochs or job.epochs)
@@ -287,7 +301,8 @@ def train(job: Job, *, threads: int | None = None, resume_every: int = 25, epoch
     gs._save_run_config(ctx, cfg)
     options = {"shape_loss": job.shape_loss, "node_feature_mode": job.node_feature_mode,
                "record_pools": [str(p) for p in pools] if pools is not None else None,
-               "epoch_seed": epoch_seed if pools is not None else None}
+               "epoch_seed": epoch_seed if pools is not None else None,
+               "label_set": job.label_set}
     cfg_path = run_dir / "config.json"
     cfg_json = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.exists() else {}
     cfg_path.write_text(json.dumps({**cfg_json, "pipeline_options": options}, indent=2, sort_keys=True),
@@ -300,6 +315,9 @@ def train(job: Job, *, threads: int | None = None, resume_every: int = 25, epoch
 
     history: list[dict] = []
     best_val_loss, best_epoch, start_epoch, elapsed_before = float("inf"), -1, 0, 0.0
+    # best_shape_model.pt: lowest validation SHAPE loss (strict <), beside best_model.pt (total loss, unchanged).
+    # Bookkeeping only - no RNG draw, no change to the training arithmetic.
+    best_val_shape, best_shape_epoch = float("inf"), -1
     if resume_path.exists():
         # map to CPU: the RNG states must stay CPU ByteTensors; load_state_dict
         # copies weights and optimiser moments onto the parameters' own device.
@@ -308,6 +326,9 @@ def train(job: Job, *, threads: int | None = None, resume_every: int = 25, epoch
         opt.load_state_dict(st["opt"])
         history = list(st["history"])
         best_val_loss, best_epoch = float(st["best_val_loss"]), int(st["best_epoch"])
+        # resume states written before 2026-11-26 carry no shape-best: it then restarts at this epoch
+        best_val_shape = float(st.get("best_val_shape", float("inf")))
+        best_shape_epoch = int(st.get("best_shape_epoch", -1))
         start_epoch = int(st["epoch_completed"]) + 1
         elapsed_before = float(st.get("elapsed_s", 0.0))
         torch.set_rng_state(st["torch_rng"])
@@ -330,6 +351,7 @@ def train(job: Job, *, threads: int | None = None, resume_every: int = 25, epoch
     def save_resume(epoch_completed: int, elapsed: float) -> None:
         state = {"epoch_completed": epoch_completed, "model": model.state_dict(), "opt": opt.state_dict(),
                  "history": history, "best_val_loss": best_val_loss, "best_epoch": best_epoch,
+                 "best_val_shape": best_val_shape, "best_shape_epoch": best_shape_epoch,
                  "torch_rng": torch.get_rng_state(),
                  "cuda_rng": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
                  "np_rng": np.random.get_state(), "py_rng": random.getstate(),
@@ -338,9 +360,23 @@ def train(job: Job, *, threads: int | None = None, resume_every: int = 25, epoch
         torch.save(state, tmp)
         os.replace(tmp, resume_path)
 
+    # epoch_times.csv (epoch, epoch_time_s, wall_s): one row per epoch, appended as it ends.  wall_s is the
+    # run's cumulative training time (as train_time_s).  On resume, rows after the resumed epoch (written by the
+    # interrupted process past its last resume state) are dropped, so every epoch appears once.
+    times_path = run_dir / "epoch_times.csv"
+    kept = []
+    if times_path.exists():
+        import csv as _csv
+        kept = [r for r in _csv.DictReader(times_path.open(encoding="utf-8")) if int(r["epoch"]) < start_epoch]
+    with times_path.open("w", encoding="utf-8", newline="") as fh:
+        fh.write("epoch,epoch_time_s,wall_s\n")
+        for r in kept:
+            fh.write(f"{r['epoch']},{r['epoch_time_s']},{r['wall_s']}\n")
+
     t0 = time.time()
     ran = 0
     for epoch in range(start_epoch, epochs):
+        t_epoch = time.time()
         model.train()
         tr_tot = tr_shape = tr_freq = tr_mae = 0.0
         for g_batch, freq_target_hz in train_loader:
@@ -398,6 +434,13 @@ def train(job: Job, *, threads: int | None = None, resume_every: int = 25, epoch
             best_val_loss, best_epoch = va_tot, epoch
             gs._save_checkpoint(ckpt_dir / "best_model.pt", model, cfg, epoch, tr_tot, va_tot,
                                 freq_stats=freq_stats)
+        if va_shape < best_val_shape:
+            best_val_shape, best_shape_epoch = va_shape, epoch
+            gs._save_checkpoint(ckpt_dir / "best_shape_model.pt", model, cfg, epoch, tr_tot, va_tot,
+                                freq_stats=freq_stats)
+        now = time.time()
+        with times_path.open("a", encoding="utf-8", newline="") as fh:
+            fh.write(f"{epoch},{now - t_epoch:.4f},{elapsed_before + now - t0:.4f}\n")
         ran += 1
         done = epoch + 1 == epochs
         if (epoch + 1) % args.resume_every == 0 or done or (args.stop_after and ran >= args.stop_after):
@@ -419,11 +462,13 @@ def train(job: Job, *, threads: int | None = None, resume_every: int = 25, epoch
         "epochs": epochs, "seed": job.seed, "device": str(DEVICE), "threads": torch.get_num_threads(),
         "torch": torch.__version__, "python": sys.executable,
         "best_epoch": best_epoch, "best_val_loss": best_val_loss,
+        "best_shape_epoch": best_shape_epoch, "best_val_loss_shape": best_val_shape,
         "final_train_loss_total": history[-1]["train_loss_total"],
         "final_val_loss_total": history[-1]["val_loss_total"],
         "train_time_s": train_time_s,
         "freq_mean_hz": freq_stats.freq_mean_hz.tolist(), "freq_std_hz": freq_stats.freq_std_hz.tolist(),
         "checkpoint_rule": "best_model.pt = lowest validation total loss (strict <), as in train_one_run",
+        "checkpoint_rule_shape": "best_shape_model.pt = lowest validation shape loss (strict <)",
         **options,
     }
     (run_dir / "run_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")

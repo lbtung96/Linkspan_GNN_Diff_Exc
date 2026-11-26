@@ -1,0 +1,218 @@
+{
+  "n_structures": 619,
+  "n_ok": 618,
+  "unavailable": [
+    "fresh_test/sample_0117_Ng2_phase1_gnn.npz"
+  ],
+  "by_source": {
+    "population": {
+      "n": 568,
+      "ok": 568
+    },
+    "fresh_test": {
+      "n": 51,
+      "ok": 50
+    }
+  },
+  "changes": {
+    "population": {
+      "n": 568,
+      "fe_mode_changed": {
+        "B1": 0,
+        "T1": 78,
+        "B2": 568,
+        "T2": 568
+      },
+      "column_recomputed": {
+        "B1": 0,
+        "T1": 78,
+        "B2": 27,
+        "T2": 568
+      },
+      "any_label_changed": 568,
+      "new_b2_is_stored_t2": 541,
+      "v2_t2_fe_mode_hist": {
+        "6": 27,
+        "7": 151,
+        "8": 346,
+        "9": 40,
+        "10": 4
+      }
+    },
+    "fresh_test": {
+      "n": 50,
+      "fe_mode_changed": {
+        "B1": 0,
+        "T1": 6,
+        "B2": 50,
+        "T2": 50
+      },
+      "column_recomputed": {
+        "B1": 0,
+        "T1": 6,
+        "B2": 6,
+        "T2": 50
+      },
+      "any_label_changed": 50,
+      "new_b2_is_stored_t2": 44,
+      "v2_t2_fe_mode_hist": {
+        "6": 2,
+        "7": 10,
+        "8": 31,
+        "9": 7
+      }
+    }
+  },
+  "splits": {
+    "splits/N1000_train.txt": {
+      "n": 848,
+      "n_relabelled": 89
+    },
+    "splits/N1000_val.txt": {
+      "n": 152,
+      "n_relabelled": 16
+    },
+    "splits/N100_train.txt": {
+      "n": 84,
+      "n_relabelled": 6
+    },
+    "splits/N100_val.txt": {
+      "n": 16,
+      "n_relabelled": 1
+    },
+    "splits/N2000_train.txt": {
+      "n": 1700,
+      "n_relabelled": 183
+    },
+    "splits/N2000_val.txt": {
+      "n": 300,
+      "n_relabelled": 23
+    },
+    "splits/N200_train.txt": {
+      "n": 168,
+      "n_relabelled": 17
+    },
+    "splits/N200_val.txt": {
+      "n": 32,
+      "n_relabelled": 3
+    },
+    "splits/N400_train.txt": {
+      "n": 340,
+      "n_relabelled": 40
+    },
+    "splits/N400_val.txt": {
+      "n": 60,
+      "n_relabelled": 5
+    },
+    "splits/N5000_train.txt": {
+      "n": 4248,
+      "n_relabelled": 425
+    },
+    "splits/N5000_val.txt": {
+      "n": 752,
+      "n_relabelled": 88
+    },
+    "splits/N600_train.txt": {
+      "n": 508,
+      "n_relabelled": 59
+    },
+    "splits/N600_val.txt": {
+      "n": 92,
+      "n_relabelled": 10
+    },
+    "splits/N800_train.txt": {
+      "n": 680,
+      "n_relabelled": 77
+    },
+    "splits/N800_val.txt": {
+      "n": 120,
+      "n_relabelled": 13
+    },
+    "splits/pool.txt": {
+      "n": 5000,
+      "n_relabelled": 513
+    },
+    "splits/test.txt": {
+      "n": 500,
+      "n_relabelled": 55
+    },
+    "splits_v2/N1000_train.txt": {
+      "n": 848,
+      "n_relabelled": 89
+    },
+    "splits_v2/N1000_val.txt": {
+      "n": 152,
+      "n_relabelled": 16
+    },
+    "splits_v2/N100_train.txt": {
+      "n": 84,
+      "n_relabelled": 6
+    },
+    "splits_v2/N100_val.txt": {
+      "n": 16,
+      "n_relabelled": 1
+    },
+    "splits_v2/N2000_train.txt": {
+      "n": 1700,
+      "n_relabelled": 175
+    },
+    "splits_v2/N2000_val.txt": {
+      "n": 300,
+      "n_relabelled": 31
+    },
+    "splits_v2/N200_train.txt": {
+      "n": 168,
+      "n_relabelled": 16
+    },
+    "splits_v2/N200_val.txt": {
+      "n": 32,
+      "n_relabelled": 4
+    },
+    "splits_v2/N400_train.txt": {
+      "n": 340,
+      "n_relabelled": 38
+    },
+    "splits_v2/N400_val.txt": {
+      "n": 60,
+      "n_relabelled": 7
+    },
+    "splits_v2/N5000_train.txt": {
+      "n": 4248,
+      "n_relabelled": 438
+    },
+    "splits_v2/N5000_val.txt": {
+      "n": 752,
+      "n_relabelled": 75
+    },
+    "splits_v2/N600_train.txt": {
+      "n": 508,
+      "n_relabelled": 59
+    },
+    "splits_v2/N600_val.txt": {
+      "n": 92,
+      "n_relabelled": 10
+    },
+    "splits_v2/N800_train.txt": {
+      "n": 680,
+      "n_relabelled": 77
+    },
+    "splits_v2/N800_val.txt": {
+      "n": 120,
+      "n_relabelled": 13
+    },
+    "splits_v2/pool.txt": {
+      "n": 5000,
+      "n_relabelled": 513
+    },
+    "splits_v2/test.txt": {
+      "n": 500,
+      "n_relabelled": 55
+    },
+    "T5/fresh_test (and fresh_test_paperexc)": {
+      "n": 500,
+      "n_relabelled": 50,
+      "n_unavailable_v2": 1
+    }
+  },
+  "seconds": 79.1
+}

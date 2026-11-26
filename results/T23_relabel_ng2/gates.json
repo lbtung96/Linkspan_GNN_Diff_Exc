@@ -1,0 +1,313 @@
+{
+  "template": {
+    "pass": true,
+    "orig_sha256": "b12717344200bc8522de2632bda79810593638076d4b7856588575274a6a5c2c",
+    "v2_sha256": "240d656db156297c0125b7e19c2d20ac803625e33dc53224406be1f4aaabe804",
+    "fields_differing": [
+      "ref_mode_indices_0based",
+      "Phi_u3_target_library",
+      "Phi_u2_target_library",
+      "freq_hz_target_library",
+      "library_mode_indices"
+    ],
+    "orig_cells": {
+      "B1": {
+        "ti": 1.117217520519128e-18,
+        "span": 0.008052631488308355,
+        "pass": true
+      },
+      "T1": {
+        "ti": 1.0,
+        "span": 0.02507051357119929,
+        "pass": true
+      },
+      "B2": {
+        "ti": 0.9999999999999978,
+        "span": 0.037446742763199474,
+        "pass": false
+      },
+      "T2": {
+        "ti": 2.8208822891709898e-15,
+        "span": 0.7009381830756545,
+        "pass": false
+      }
+    },
+    "v2_cells": {
+      "B1": {
+        "ti": 1.117217520519128e-18,
+        "span": 0.008052631488308355,
+        "pass": true
+      },
+      "T1": {
+        "ti": 1.0,
+        "span": 0.02507051357119929,
+        "pass": true
+      },
+      "B2": {
+        "ti": 2.8208822891709898e-15,
+        "span": 0.7009381830756545,
+        "pass": true
+      },
+      "T2": {
+        "ti": 1.0,
+        "span": 0.8027596065723058,
+        "pass": true
+      }
+    },
+    "template_modes": [
+      {
+        "mode": 0,
+        "freq_hz": 0.320917043125552,
+        "ti": 0.9999999999964764,
+        "span": 0.010861011528082644
+      },
+      {
+        "mode": 1,
+        "freq_hz": 1.4722426280895968,
+        "ti": 3.283945398873442e-19,
+        "span": 0.026451098431664218
+      },
+      {
+        "mode": 2,
+        "freq_hz": 2.9167013777841024,
+        "ti": 1.1172175205191283e-18,
+        "span": 0.008052631488308355
+      },
+      {
+        "mode": 3,
+        "freq_hz": 4.19707706218731,
+        "ti": 1.0,
+        "span": 0.02507051357119929
+      },
+      {
+        "mode": 4,
+        "freq_hz": 4.831222892437056,
+        "ti": 0.9999999999999978,
+        "span": 0.037446742763199474
+      },
+      {
+        "mode": 5,
+        "freq_hz": 6.044492821604876,
+        "ti": 2.8208822891709898e-15,
+        "span": 0.7009381830756544
+      },
+      {
+        "mode": 6,
+        "freq_hz": 6.489563343452792,
+        "ti": 2.920692784330437e-16,
+        "span": 0.7786456773185592
+      },
+      {
+        "mode": 7,
+        "freq_hz": 6.680233990201061,
+        "ti": 0.9999999999999751,
+        "span": 0.028459661703913022
+      },
+      {
+        "mode": 8,
+        "freq_hz": 9.653620748399002,
+        "ti": 1.0,
+        "span": 0.8027596065723059
+      },
+      {
+        "mode": 9,
+        "freq_hz": 11.292836792356788,
+        "ti": 0.9999999999989525,
+        "span": 0.8472760334067433
+      },
+      {
+        "mode": 10,
+        "freq_hz": 13.77613045188066,
+        "ti": 3.6198461302343566e-16,
+        "span": 0.3471972560087863
+      },
+      {
+        "mode": 11,
+        "freq_hz": 16.049420805057473,
+        "ti": 0.9999999999999993,
+        "span": 0.433647766354076
+      }
+    ]
+  },
+  "rematch_orig": {
+    "pass": true,
+    "n_same": 619,
+    "n": 619
+  },
+  "resolve": {
+    "pass": true,
+    "tol": 1e-05,
+    "stored_selection_freq_maxdiff_hz": 7.758734987817206e-09,
+    "stored_selection_abs_shape_maxdiff": 6.109097511197703e-08,
+    "stored_selection_signed_shape_maxdiff": 6.109097511197703e-08,
+    "copied_columns_freq_maxdiff_hz": 7.758734987817206e-09,
+    "copied_columns_signed_shape_maxdiff": 1.0182160947724839e-08
+  },
+  "mac": {
+    "pass": true,
+    "gate": 0.85,
+    "min_per_slot": {
+      "B1": 0.8795,
+      "T1": 0.8592,
+      "B2": 0.85,
+      "T2": 0.8616
+    },
+    "min_per_slot_population": {
+      "B1": 0.8795,
+      "T1": 0.8592,
+      "B2": 0.85,
+      "T2": 0.8616
+    }
+  },
+  "order": {
+    "pass": true,
+    "n_t2_above_b2": 618,
+    "n": 618
+  },
+  "cells_relabelled": {
+    "pass": true,
+    "n_pass": 618,
+    "n": 618
+  },
+  "cells_unaffected": {
+    "pass": true,
+    "population": {
+      "n_files": 5500,
+      "n_relabelled": 568,
+      "n_unaffected": 4932,
+      "n_unaffected_byte_identical": 4932,
+      "n_unavailable_v2": 0,
+      "cells_pass_orig": 4932,
+      "cells_pass_v2": 5500,
+      "cells_fail_v2": []
+    },
+    "fresh_test": {
+      "n_files": 500,
+      "n_relabelled": 50,
+      "n_unaffected": 449,
+      "n_unaffected_byte_identical": 449,
+      "n_unavailable_v2": 1,
+      "cells_pass_orig": 449,
+      "cells_pass_v2": 499,
+      "cells_fail_v2": []
+    }
+  },
+  "features": {
+    "pass": true,
+    "n_relabelled_checked": 568,
+    "n_unaffected_checked": 100,
+    "node_edge_inputs_identical_v2_orig_default": true,
+    "orig_identical_to_module_default": true,
+    "relabelled_node_labels_changed": 568,
+    "unaffected_labels_identical": 100,
+    "variant_set_N600_two_pools_v2": {
+      "pass": true,
+      "error": "",
+      "n_train": 508,
+      "n_relabelled_in_train": 59
+    }
+  },
+  "coverage": {
+    "pass": true,
+    "n_sets": 26
+  },
+  "leknes": {
+    "pass": true,
+    "orig_template_matcher_idx": [
+      2,
+      3,
+      5,
+      4
+    ],
+    "hand_corrected_idx": [
+      2,
+      3,
+      4,
+      6
+    ],
+    "v2_template_idx_no_hand_fixes": [
+      2,
+      3,
+      4,
+      6
+    ],
+    "v2_mac": [
+      0.9833,
+      0.9881,
+      0.9865,
+      0.9834
+    ],
+    "v2_freq_hz": [
+      4.1112,
+      6.8753,
+      8.4365,
+      12.7125
+    ],
+    "stored_fe_target_freq_hz": [
+      4.1112,
+      6.8753,
+      8.4365,
+      12.7125
+    ],
+    "real_bridge_paths_template": "ref_modes_Ng2_Balcony.npz",
+    "note": "s6_decomposition / u_decomposition / r_excitation_realism / infer_phase2a_deterministic_edgegat re-derive real-bridge FE targets through generate_population_dataset_modes4.load_reference_library_for_ng_variant, i.e. REF_FILE_PATTERN_NG2_BALCONY = the original template (byte-identical), plus Leknes's hand fixes; s5_zeroshot / h_real read the stored targets of phase3_real_graphs / field_inputs_v2.  Nothing there reads the v2 template, so the real bridges' targets do not change."
+  },
+  "orig_bit_identical_trainer": {
+    "archived_prefix": {
+      "ec_t16_cohorient_signinv": {
+        "rc": 0,
+        "wall_s": 152.6,
+        "history_equal_archive": true,
+        "epochs_compared": 30,
+        "n_diffs": 0,
+        "first_diffs": [],
+        "label_set": "orig",
+        "best_shape_model": true,
+        "epoch_times_rows": 30,
+        "pass": true
+      },
+      "ec_varexc_edgegat_N600": {
+        "rc": 0,
+        "wall_s": 152.6,
+        "history_equal_archive": true,
+        "epochs_compared": 30,
+        "n_diffs": 0,
+        "first_diffs": [],
+        "label_set": "orig",
+        "best_shape_model": true,
+        "epoch_times_rows": 30,
+        "pass": true
+      }
+    },
+    "v2_smoke": {
+      "label_set_config": "v2",
+      "label_set_summary": "v2",
+      "resume_state_had_shape_keys": {
+        "best_val_shape": true,
+        "best_shape_epoch": true
+      },
+      "best_epoch": 2,
+      "best_shape_epoch": 2,
+      "val_loss_shape": [
+        0.1566774994134903,
+        0.13394415006041527,
+        0.11780145267645518
+      ],
+      "epoch_times_epochs": [
+        0,
+        1,
+        2
+      ],
+      "files": [
+        "best_model.pt",
+        "best_shape_model.pt",
+        "last_model.pt",
+        "resume.pt"
+      ],
+      "pass": true
+    },
+    "pass": true,
+    "seconds": 171.7
+  },
+  "pass": true
+}

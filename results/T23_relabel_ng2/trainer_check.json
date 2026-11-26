@@ -1,0 +1,57 @@
+{
+  "archived_prefix": {
+    "ec_t16_cohorient_signinv": {
+      "rc": 0,
+      "wall_s": 152.6,
+      "history_equal_archive": true,
+      "epochs_compared": 30,
+      "n_diffs": 0,
+      "first_diffs": [],
+      "label_set": "orig",
+      "best_shape_model": true,
+      "epoch_times_rows": 30,
+      "pass": true
+    },
+    "ec_varexc_edgegat_N600": {
+      "rc": 0,
+      "wall_s": 152.6,
+      "history_equal_archive": true,
+      "epochs_compared": 30,
+      "n_diffs": 0,
+      "first_diffs": [],
+      "label_set": "orig",
+      "best_shape_model": true,
+      "epoch_times_rows": 30,
+      "pass": true
+    }
+  },
+  "v2_smoke": {
+    "label_set_config": "v2",
+    "label_set_summary": "v2",
+    "resume_state_had_shape_keys": {
+      "best_val_shape": true,
+      "best_shape_epoch": true
+    },
+    "best_epoch": 2,
+    "best_shape_epoch": 2,
+    "val_loss_shape": [
+      0.1566774994134903,
+      0.13394415006041527,
+      0.11780145267645518
+    ],
+    "epoch_times_epochs": [
+      0,
+      1,
+      2
+    ],
+    "files": [
+      "best_model.pt",
+      "best_shape_model.pt",
+      "last_model.pt",
+      "resume.pt"
+    ],
+    "pass": true
+  },
+  "pass": true,
+  "seconds": 171.7
+}

@@ -218,3 +218,25 @@ dimensions with `getattr`) and the sign-invariant loss, `GraphSAGE_Modal_GNN` ga
 - **e, scoring:** T21's scorer re-scores T16's `ec_t16_orient_signinv` and `ec_t16_cohorient_signinv` on all
   three synthetic sets (difference 0.0 in every mean and per structure) and on the nine real bridges (36 rows
   each, difference 0).
+
+**T23, Ng = 2 balcony relabel, and T24, sealed unseen test sets (2026-11-26, WP-A)**, `pipeline/z_*.py`,
+`label_sets.py`, `results/T23_relabel_ng2/`, `results/T24_unseen_test/`. New code and data; no archived number
+moves. Library edits, all additive and opt-in:
+
+- `ref_modes_Ng2_Balcony_v2.npz` (new; the original template is byte-identical). Read only by `z_relabel.py` and
+  `z_gen_unseen.py`; the generator's constants and every real-bridge path still read the original.
+- `EdgeGATConv_Modal_GNN`: `LABEL_SET` / `set_label_set()` and `Phase2AEdgeDataset(..., label_set=None)`; for
+  `"orig"` (the default) the payload is built exactly as before, for `"v2"` `label_sets.override_payload` replaces
+  the label fields of the Ng = 2 balcony structures from `data/labels_v2/`.
+- `fr_train`: `Job.label_set` (default `"orig"`, recorded in `config.json` / `run_summary.json`),
+  `checkpoints/best_shape_model.pt` (lowest validation shape loss), `epoch_times.csv`, shape-best in the resume
+  state (read with `.get`). Bookkeeping only; `best_model.pt` rule unchanged.
+
+Proof that nothing moved (`results/T23_relabel_ng2/trainer_check.json`, `gates.json`): `ec_t16_cohorient_signinv`
+(802-d, sign-invariant, 4 pools) and `ec_varexc_edgegat_N600` (T11) retrained for 30 epochs through
+`tools/verify_training.py --job` with the edited trainer: histories equal the archived runs number for number
+(0 differing values each). `tools/reproduce.py --tasks T16` (`p_train --check`, `p_eval`): both exit 0, no result
+file changed (`compare_results.py`: 0 files). Under `"v2"` the node and edge inputs are identical to `"orig"` and
+the labels of the 4932 unaffected population structures byte-identical; T13/T17/T22 record pools receive the same
+labels per structure (`records.VariantSet` builds). T24's records re-simulate through `h_common.resimulate_payload`
+(the T13 path) within 1.5e-7.
