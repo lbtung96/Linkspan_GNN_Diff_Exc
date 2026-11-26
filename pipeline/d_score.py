@@ -3,6 +3,7 @@
     python tools/run_stage.py pipeline/d_score.py --nets t25_main_N2000_s123 t25_main_N2000_s124 ... \
         --test-set paper_varexc [--ckpts best_model best_shape_model last_model] [--workers 4]
     python tools/run_stage.py pipeline/d_score.py --group sweep --test-set paper_varexc      # every t25_sweep_* run
+    python tools/run_stage.py pipeline/d_score.py --group sweep --split val                   # each run on its OWN validation set
     python tools/run_stage.py pipeline/d_score.py --mock                                      # tiny stand-in run
 
 The TEST SET IS A PARAMETER (d_common.test_sets(): paper_varexc, paper_varexc_T120, the ten T22 sets, and the sealed
@@ -24,6 +25,17 @@ Uncertainty, stated (EC-24):
 Writes results/T25_downstream/score/<test set>/{per_sample.csv.gz, summary.csv, seed_table.csv, group_summary.csv,
 meta.json, preds/<run>__<ckpt>.npz} - the npz hold the per-node predictions and targets (concatenated over structures,
 `node_counts` splits them), so any later metric needs no re-inference.
+
+--split val (the sweep's validation learning curve, EC-27): every network is scored on ITS OWN validation structures
+(the run folder's val_split.txt, read from the folder it trained from, config.json dataset_root; for a mask arm that is
+the pool-0 masked input it validated on), labels --label-set (v2), the three checkpoints.  The validation sets differ
+between seeds (per-seed split draws), so there is no seed-averaged group_summary; instead val_curve.csv: per run and
+checkpoint, N, seed, split draw, mean MAC, frequency MAE (with the structure bootstrap) and, from the run, the best
+validation total / shape loss and their epochs (run_summary.json, training_history.csv).  Output: score/val<tag>/.
+
+Node input: each network's node mode is read from its run folder (d_common.node_mode); a psd_mask network sees the
+measured flag of each sample (all ones on the stored dense test inputs, the sample's mask_sensor_nodes on masked ones).
+Under v2 labels a structure without v2 labels is left out and counted (meta.json dropped_no_label; none in the T25 sets).
 """
 
 from __future__ import annotations
@@ -55,9 +67,13 @@ def score_task(task: tuple) -> dict:
     D.set_mock(mock)
     torch.set_num_threads(D.THREADS)
     rd = D.resolve_run(run)
-    files = D.test_files(test_set, limit)
-    if mock:
-        files = D.spread_files(D.test_files(test_set), limit or 8)
+    if test_set == "val":
+        files = D.label_filter(val_files(rd), label_set, f"val:{run}")
+        files = D.spread_files(files, limit) if (mock and limit) else (files[:limit] if limit else files)
+    elif mock:
+        files = D.spread_files(D.test_files(test_set, label_set=label_set), limit or 8)
+    else:
+        files = D.test_files(test_set, limit, label_set=label_set)
     rows, notes, info = [], [], {}
     ds_cache = {}
     for ck in ckpts:
@@ -66,9 +82,10 @@ def score_task(task: tuple) -> dict:
             continue
         model, fstats, nstats, checkpoint = D.load_net(rd, ck)
         edge = checkpoint["config"]["edge_feature_mode"]
-        if edge not in ds_cache:
-            ds_cache[edge] = D.load_dataset(files, edge, label_set)
-        ds = ds_cache[edge]
+        mode = D.node_mode(rd, ck)
+        if (edge, mode) not in ds_cache:
+            ds_cache[(edge, mode)] = D.load_dataset(files, edge, label_set, mode)
+        ds = ds_cache[(edge, mode)]
         pred_l, tgt_l, nodes, fp_l, ft_l, fwd = [], [], [], [], [], []
         with torch.no_grad():
             for i, f in enumerate(files):
@@ -85,7 +102,7 @@ def score_task(task: tuple) -> dict:
                 fp = gs.denormalize_frequency_predictions(o.pred_freq, fstats).numpy().reshape(-1)
                 ftrue = ft.numpy().reshape(-1)
                 r = {"run": run, "group": D.run_group(run), "seed": D.run_seed(run), "ckpt": ck,
-                     "ckpt_epoch": int(checkpoint.get("epoch", -1)), "edge": edge, "test_set": test_set,
+                     "ckpt_epoch": int(checkpoint.get("epoch", -1)), "edge": edge, "node_mode": mode, "test_set": test_set,
                      "sample": f.name, "Ng": D.sample_ng(f.name), "fwd_ms": fwd[-1]}
                 for j, m in enumerate(MODES):
                     c = float(p[:, j] @ y[:, j] / (np.linalg.norm(p[:, j]) * np.linalg.norm(y[:, j]) + 1e-12))
@@ -103,8 +120,46 @@ def score_task(task: tuple) -> dict:
             np.savez_compressed(Path(out_preds) / f"{run}__{ck}.npz", pred=np.concatenate(pred_l), target=np.concatenate(tgt_l),
                                 node_counts=np.asarray(nodes), names=np.asarray([f.name for f in files]),
                                 freq_pred=np.stack(fp_l), freq_true=np.stack(ft_l), mode_names=np.asarray(MODES))
-        info[ck] = {"epoch": int(checkpoint.get("epoch", -1)), "edge": edge}
-    return {"rows": rows, "notes": notes, "info": info}
+        info[ck] = {"epoch": int(checkpoint.get("epoch", -1)), "edge": edge, "node_mode": mode}
+    return {"rows": rows, "notes": notes, "info": info, "dropped": dict(D.DROPPED_NO_LABEL)}
+
+
+def val_files(rd: Path) -> list[Path]:
+    """A run's own validation structures: val_split.txt in the folder it trained from (config.json dataset_root)."""
+    import json
+    cfg = json.loads((Path(rd) / "config.json").read_text(encoding="utf-8"))
+    root = Path(cfg["dataset_root"])
+    return [root / n for n in D.read_csv_lines(Path(rd) / "val_split.txt")]
+
+
+def val_curve(summ: list[dict]) -> list[dict]:
+    """Per run x checkpoint: the validation-set scores and the run's own best validation losses."""
+    import json
+    out = []
+    for s in summ:
+        rd = D.resolve_run(s["run"])
+        r = {k: s[k] for k in ("run", "group", "seed", "ckpt", "ckpt_epoch", "n", "mac_mean", "mac_mean_lo", "mac_mean_hi",
+                               "freq_mae_hz", "freq_mae_hz_lo", "freq_mae_hz_hi") if k in s}
+        r.update({f"mac_{m}": s[f"mac_{m}"] for m in MODES})
+        try:
+            r["N"] = int(s["group"].split("_N")[1].split("_")[0])
+        except (IndexError, ValueError):
+            r["N"] = None
+        r["split_draw"] = D.SPLIT_DRAW.get(s["seed"]) if s["seed"] is not None else None
+        sj = rd / "run_summary.json"
+        if sj.exists():
+            j = json.loads(sj.read_text(encoding="utf-8"))
+            r.update({"best_epoch": j.get("best_epoch"), "best_val_loss": j.get("best_val_loss"),
+                      "best_shape_epoch": j.get("best_shape_epoch"), "best_val_loss_shape": j.get("best_val_loss_shape"),
+                      "epochs": j.get("epochs")})
+        h = D.read_csv(rd / "training_history.csv")
+        if h:
+            vt, vs = D.num(h, "val_loss_total"), D.num(h, "val_loss_shape")
+            r.update({"hist_min_val_loss_total": float(vt.min()), "hist_min_val_loss_shape": float(vs.min()),
+                      "hist_last_val_loss_total": float(vt[-1]),
+                      "hist_min_val_freq_mae_hz": float(D.num(h, "val_freq_mae_hz").min())})
+        out.append(r)
+    return out
 
 
 def summarise(rows: list[dict]) -> list[dict]:
@@ -169,7 +224,8 @@ def resolve_nets(a) -> list[str]:
         return list(a.nets)
     if a.group:
         root = D.runs_root()
-        pref = {"main": "t25_main_", "sweep": "t25_sweep_", "ec04": "t25_ec04_", "mask": "t25_mask_", "mock": "t25m_"}[a.group]
+        pref = {"main": "t25_main_", "sweep": "t25_sweep_", "ec04": "t25_ec04_", "mask": "t25_mask_",
+                "maskflag": "t25_maskflag_", "mock": "t25m_"}[a.group]
         return sorted(p.name for p in root.glob(pref + "*") if (p / "checkpoints" / "best_model.pt").exists())
     raise SystemExit("give --nets or --group")
 
@@ -177,8 +233,10 @@ def resolve_nets(a) -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--nets", nargs="+", default=None)
-    ap.add_argument("--group", choices=["main", "sweep", "ec04", "mask", "mock"], default=None)
+    ap.add_argument("--group", choices=["main", "sweep", "ec04", "mask", "maskflag", "mock"], default=None)
     ap.add_argument("--test-set", default="paper_varexc", help="d_common.test_sets() name or a folder of samples")
+    ap.add_argument("--split", choices=["test", "val"], default="test",
+                    help="val: score each network on its own validation structures (learning curve; --test-set ignored)")
     ap.add_argument("--ckpts", nargs="+", default=list(D.CKPTS))
     ap.add_argument("--label-set", default="v2", choices=["orig", "v2"],
                     help="labels of the test structures (default v2; orig for archived stand-in networks)")
@@ -196,6 +254,11 @@ def main() -> int:
         a.limit = a.limit or 8
         a.ckpts = ["best_model", "best_shape_model", "last_model"]
     nets = resolve_nets(a)
+    if a.split == "val":
+        out = D.out_dir(f"score/val{a.tag}")
+        rows = run_and_write(nets, "val", out, tuple(a.ckpts), a.label_set, a.limit, a.workers, a.mock)
+        D.write_csv(out / "val_curve.csv", val_curve(summarise(rows)))
+        return 0
     out = D.out_dir(f"score/{a.test_set}{a.tag}")
     run_and_write(nets, a.test_set, out, tuple(a.ckpts), a.label_set, a.limit, a.workers, a.mock)
     return 0
@@ -210,6 +273,7 @@ def score_many(nets: list[str], test_set: str, ckpts: tuple, label_set: str, lim
         for res in ex.map(score_task, tasks):
             rows += res["rows"]
             notes += res["notes"]
+            D.DROPPED_NO_LABEL.update(res.get("dropped", {}))
             for ck in res["info"]:
                 rr = [x for x in res["rows"] if x["ckpt"] == ck]
                 D.log(f"[score] {test_set:<18} {rr[0]['run']:<42} {ck:<17} MAC {np.mean([x['mac_mean'] for x in rr]):.4f} "
@@ -229,10 +293,14 @@ def run_and_write(nets: list[str], test_set: str, out: Path, ckpts: tuple, label
     D.write_csv(out / "per_sample.csv.gz", rows)
     D.write_csv(out / "summary.csv", summ)
     D.write_csv(out / "seed_table.csv", seed_table(summ))
-    D.write_csv(out / "group_summary.csv", group_summary(rows))
+    if test_set != "val":                     # own validation sets differ between seeds: no seed-averaged structure table
+        D.write_csv(out / "group_summary.csv", group_summary(rows))
     D.write_json(out / "meta.json", {
         "test_set": test_set, "nets": nets, "ckpts": list(ckpts), "label_set": label_set,
         "n_structures": len({r["sample"] for r in rows}),
+        "n_dropped_no_label": sum(len(v) for v in D.DROPPED_NO_LABEL.values()),
+        "dropped_no_label": {k: v for k, v in D.DROPPED_NO_LABEL.items() if v},
+        "node_modes": sorted({r["node_mode"] for r in rows}),
         "torch_threads": D.THREADS, "bootstrap": {"unit": "test structure", "stratum": "Ng", "replicates": D.BOOT_N, "seed": D.BOOT_SEED,
                                                   "interval": "percentile 95 %"},
         "seed_spread": "SD ddof 1 over the training seeds of each group (seed_table.csv), separate from the bootstrap",

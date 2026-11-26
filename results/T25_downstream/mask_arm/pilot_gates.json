@@ -10,13 +10,13 @@
     "tol": 1e-05,
     "graph_and_edges_equal": true,
     "worst": {
-      "x_psd_resim_maxdiff": 4.507055895164314e-09,
-      "x_psd_row_scale_resim_relmax": 2.008201627533129e-09,
+      "x_psd_resim_maxdiff": 5.347936371524753e-09,
+      "x_psd_row_scale_resim_relmax": 2.222702537847947e-09,
       "edge_full_resim_maxdiff": 1.1920928955078125e-07,
       "edge_cpsd8_resim_maxdiff": 5.960464477539063e-08,
       "edge_cpsd_res_resim_maxdiff": 5.960464477539063e-08,
-      "label_freq_resim_maxdiff_hz": 1.0768528291293933e-09,
-      "label_shape_abs_resim_maxdiff": 7.551224090462938e-10
+      "label_freq_resim_maxdiff_hz": 1.03403463569407e-09,
+      "label_shape_abs_resim_maxdiff": 6.39611807962126e-10
     }
   },
   "labels_identical_to_T13": {
@@ -35,33 +35,33 @@
   ],
   "edge_absmax": 1.0,
   "unreached_nodes_max": 0,
-  "reach_rms_min_over_sensor_mean_min": 8.55470447001942e-06,
+  "reach_rms_min_over_sensor_mean_min": 3.4051722250758696e-06,
   "sensor_rows_vs_dense_maxdiff": 8.967846321095152e-08,
-  "dense_pool_entries_x_vs_T13_maxdiff": 0.0,
-  "sparse_x_vs_dense_maxdiff_median": 0.9998843377745777,
+  "dense_pool_entries_x_vs_T13_maxdiff": null,
+  "sparse_x_vs_dense_maxdiff_median": 0.9998018405385064,
   "e14_identity": {
-    "n_checked": 75,
+    "n_checked": 80,
     "x_maxdiff": 0.0,
     "edge_maxdiff": 0.0
   },
   "layout_counts_per_pool": {
     "all_n01": [
       0,
-      3,
+      1,
       0,
       0
     ],
     "all_n02": [
       0,
+      2,
       0,
-      1,
-      1
+      0
     ],
     "all_n03": [
       0,
       0,
-      1,
-      1
+      2,
+      2
     ],
     "all_n04": [
       2,
@@ -76,88 +76,82 @@
       4
     ],
     "all_n06": [
-      0,
       1,
-      3,
-      0
+      1,
+      2,
+      1
     ],
     "all_n08": [
-      1,
       0,
-      1,
+      2,
+      0,
       0
     ],
     "all_n10": [
-      0,
-      0,
       1,
+      0,
+      3,
       1
     ],
     "all_n12": [
+      0,
+      2,
       1,
-      1,
-      1,
-      3
+      1
     ],
-    "dense": [
+    "outer_n01": [
       2,
       2,
       1,
       0
     ],
-    "outer_n01": [
-      0,
-      0,
-      1,
-      1
-    ],
     "outer_n02": [
-      2,
       1,
-      2,
+      0,
+      1,
       1
     ],
     "outer_n03": [
       1,
+      2,
       3,
-      1,
-      1
+      0
     ],
     "outer_n04": [
-      1,
-      5,
-      0,
-      3
-    ],
-    "outer_n05": [
+      3,
       2,
       0,
-      3,
       1
     ],
+    "outer_n05": [
+      0,
+      3,
+      2,
+      3
+    ],
     "outer_n06": [
+      2,
+      0,
       1,
-      0,
-      0,
-      0
+      1
     ],
     "outer_n08": [
       1,
-      2,
+      1,
       0,
       0
     ],
     "outer_n10": [
-      4,
-      0,
       3,
+      0,
+      1,
       1
     ],
     "outer_n12": [
-      2,
+      3,
       1,
-      0,
-      2
+      2,
+      4
     ]
   },
   "dropped_menu_entries": [
@@ -172,35 +166,35 @@
     "Ng2:all_n12:same nodes as outer_n12"
   ],
   "timing": {
-    "resim_s_mean": 4.23325,
-    "sparse_layout_feat_s_mean": 1.7584533333333334,
+    "resim_s_mean": 1.6993500000000001,
+    "sparse_layout_feat_s_mean": 0.7082750000000001,
     "sparse_layout_feat_s_by_Ng": {
-      "2": 0.8462777777777778,
-      "3": 1.3424117647058822,
-      "4": 1.9862000000000002,
-      "5": 2.7053000000000003
+      "2": 0.38739999999999997,
+      "3": 0.6060999999999999,
+      "4": 0.80665,
+      "5": 1.03295
     },
-    "write_s_mean": 0.013337500000000002,
-    "worker_s_per_structure_mean": 10.880799999999999,
+    "write_s_mean": 0.0101125,
+    "worker_s_per_structure_mean": 4.5729,
     "worker_s_per_structure_by_Ng": {
-      "2": 5.962999999999999,
-      "3": 8.212,
-      "4": 12.4062,
-      "5": 16.942
+      "2": 2.7122,
+      "3": 3.9338,
+      "4": 5.155200000000001,
+      "5": 6.490399999999999
     },
-    "e14_check_s_mean": 1.0949466666666665,
-    "this_run_wall_s": 69.6,
+    "e14_check_s_mean": 0.4488625,
+    "this_run_wall_s": 30.4,
     "this_run_workers": 6,
     "this_run_structures_done": 20
   },
   "disk": {
     "bytes_per_sample_by_Ng": {
-      "2": 880790.4,
-      "3": 1247701.2,
-      "4": 1584148.0,
-      "5": 2020722.0
+      "2": 880768.0,
+      "3": 1247613.6,
+      "4": 1584177.6,
+      "5": 2020731.6
     },
-    "bytes_mean": 1433340.4
+    "bytes_mean": 1433322.7
   },
   "full_run_extrapolation": {
     "structures": 2000,
@@ -211,8 +205,8 @@
       "5": 500
     },
     "samples": 8000,
-    "worker_cpu_h": 6.04,
-    "wall_h_6_workers_ideal": 1.01,
+    "worker_cpu_h": 2.54,
+    "wall_h_6_workers_ideal": 0.42,
     "disk_GB": 11.47
   },
   "pass": true

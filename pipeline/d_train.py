@@ -6,9 +6,10 @@
     python tools/run_stage.py pipeline/d_train.py --collect                             # train_times.csv
     python tools/run_stage.py pipeline/d_train.py --mock                                # N = 100, 3 epochs, 1 seed, every job type
 
-Jobs (d_common.all_jobs): the main network (N 2000, 5000 epochs, seeds 123-125), the sweep (N 100..5000 x 1000 epochs
-x 3 seeds, data/splits_v2, pool data/T13/trainval_N2000 for N <= 2000 and data/T25_pool5000 for N = 5000), and the
-EC-04 edge-input ablation at N 600 x 1000 epochs x 3 seeds with edge inputs
+Jobs (d_common.all_jobs): the main network (N 2000, 5000 epochs, seeds 123-125, split draw 0 = data/splits_v2, pool
+data/T13/trainval_N2000), the sweep (N 100..5000 x 1000 epochs x 3 seeds, seed s on split draw d_common.SPLIT_DRAW[s]
+(123 -> data/splits_v2, 124 -> draw1, 125 -> draw2), pool data/T25_pool5000 for every N), and the EC-04 edge-input
+ablation at N 600 x 1000 epochs x 3 seeds (the sweep's draws and pool) with edge inputs
     full (802-d)  = the sweep's N 600 networks (reused, never retrained)
     real_orient   cpsd_real_orient  real part of the coherency + orientation   402-d
     mag_orient    cpsd_mag_orient   coherency magnitude + orientation          402-d
@@ -28,14 +29,17 @@ N <= 1000 0.25-0.5) of --slots (default 3, hard rule 5: at most three N = 2000 n
 Label set: every production job trains on label_set "v2" (the Ng = 2 balcony B2/T2 relabel R1) by default;
 `--label-set orig` selects the stored labels (stand-in / history runs).  --job resolves the name on the requested
 --label-set and --seeds (the seed in the name is always accepted); --launch passes --label-set to every subprocess.
-Mock names carry their label set (t25m_..._v2), as the mask names do (t25_mask_v2_...); a main / sweep / ec04 name
+Mock names carry their label set before N (t25m_sweep_v2_N100_s124), as the mask names do (t25_mask_v2_...); a main / sweep / ec04 name
 does NOT, so a run folder is bound to ONE label set: before training (and before --launch starts anything) the
 run folder's config.json is compared with the job (label set, edge mode, shape loss, node features, seed, pool,
 train / val lists, epochs) and a mismatch is refused (check_resume).  A different --epochs on an existing run is
 refused unless --allow-epoch-change (a deliberate extension of a partial run, or a smoke override).
 
 WP-C hook (the launcher's --label-set and --seeds are passed through: job_specs(label_set, seeds)): if pipeline/d_mask_train.py exists and defines job_specs() -> list[d_common.JobSpec] and
-run_job(spec, threads, epochs, run_root) -> int, `--launch mask` schedules its jobs with the same scheduler.
+run_job(spec, threads, epochs, run_root) -> int, `--launch mask` schedules its jobs (both mask arms: t25_mask_* and
+t25_maskflag_*, kinds "mask") with the same scheduler.  A job's node input is spec.extra["node_feature_mode"] (default
+"psd"; the maskflag arm "psd_mask") and is part of the resume check.  Memory: a mask job holds four record pools
+(T17's footprint, weight 1.0); on this machine run at most two at once (--slots 2).
 """
 
 from __future__ import annotations
@@ -60,7 +64,7 @@ C = D.C
 
 def _spec(name: str, label_set: str | None = None, seeds=D.SEEDS) -> D.JobSpec:
     """A --job name resolved on the label set and seeds actually requested (the seed in the name is always accepted).
-    Mock names encode their label set (t25m_..._v2), so they are looked up in both mock registries."""
+    Mock names encode their label set (t25m_<kind>_v2_N..._s<seed>), so they are looked up in both mock registries."""
     label_set = label_set or D.LABEL_SET
     seeds = tuple(dict.fromkeys([*seeds, *([D.run_seed(name)] if D.run_seed(name) is not None else [])]))
     regs = [D.all_jobs(label_set, seeds), _mask_jobs(label_set, seeds), D.mock_jobs("orig"), D.mock_jobs("v2")]
@@ -99,7 +103,7 @@ def check_resume(spec: D.JobSpec, run_root: Path, epochs: int | None = None, all
     checks = [("label_set", po.get("label_set", "orig"), spec.label_set),
               ("edge_feature_mode", cfg.get("edge_feature_mode"), spec.edge),
               ("shape_loss", po.get("shape_loss"), "signinv"),
-              ("node_feature_mode", po.get("node_feature_mode"), "psd"),
+              ("node_feature_mode", po.get("node_feature_mode"), spec.extra.get("node_feature_mode", "psd")),
               ("seed", cfg.get("seed"), spec.seed),
               ("pool", str(Path(cfg.get("dataset_root", "")).resolve()), str(Path(want_pool).resolve())),
               ("record_pools", have_pools, want_pools)]
@@ -138,14 +142,14 @@ def run_job(spec: D.JobSpec, threads: int = D.THREADS, epochs: int | None = None
     import fr_train
 
     fr_edge_modes.install_t25_modes()
-    if spec.kind == "mask":
+    if spec.kind == "mask" or spec.extra.get("pools"):          # the mask arms (and their mocks): record pools
         return importlib.import_module("d_mask_train").run_job(spec, threads, epochs, run_root)
     miss = [s for s in D.read_csv_lines(spec.train_list) + D.read_csv_lines(spec.val_list) if not (spec.pool / s).exists()]
     if miss:
         raise SystemExit(f"{spec.name}: {len(miss)} samples missing from {spec.pool}, e.g. {miss[0]}")
     fields = {f.name for f in dataclasses.fields(fr_train.Job)}
     kw = dict(name=spec.name, arch="edgegat", n=spec.n, edge_feature_mode=spec.edge, epochs=spec.epochs, seed=spec.seed,
-              note=spec.note, shape_loss="signinv", node_feature_mode="psd")
+              note=spec.note, shape_loss="signinv", node_feature_mode=spec.extra.get("node_feature_mode", "psd"))
     if "label_set" in fields:
         kw["label_set"] = spec.label_set
     elif spec.label_set != "orig":

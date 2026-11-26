@@ -22,6 +22,10 @@ Checks per structure (diagnostics.csv): the re-simulated node PSD and edge coher
 test set was built by the same path with the same seed, so they agree to ~1e-6; larger means the base is wrong),
 node / edge identity, and that no node is unreached by the propagation.
 
+Node input: a network trained with the measured flag (node mode psd_mask, the maskflag arm; read from its run folder)
+gets flag 1 at the nodes that are measured in the variant and 0 elsewhere: `full` all ones, `zeros` all zeros, a layout
+1 at its sensor nodes.  Under v2 labels a structure without v2 labels is left out and counted (none in the T25 sets).
+
 Writes results/T25_downstream/sparse/<test set>/{per_sample.csv.gz, summary.csv, group_summary.csv, diagnostics.csv, meta.json,
 preds/<net>.npz} - preds hold every (structure, variant) per-node prediction (float32), so later metrics need no inference.
 """
@@ -68,7 +72,7 @@ def init_worker(nets: list[str], ckpt: str, label_set: str, base: int, t_total: 
     for n in nets:
         rd = D.resolve_run(n)
         model, fstats, nstats, checkpoint = D.load_net(rd, ckpt)
-        _NETS[n] = (model, fstats, nstats, checkpoint["config"]["edge_feature_mode"])
+        _NETS[n] = (model, fstats, nstats, checkpoint["config"]["edge_feature_mode"], D.node_mode(rd, ckpt))
 
 
 def run_structure(path: str) -> dict:
@@ -109,15 +113,16 @@ def run_structure(path: str) -> dict:
 
     zero_x = np.zeros_like(stored["x_psd"])
     zero_e = np.zeros_like(stored["edge_attr_cpsd_full"])
-    variants = {"zeros": ("none", "zeros", zero_x, zero_e, 0), "full": ("none", "full", stored["x_psd"],
-                                                                      stored["edge_attr_cpsd_full"], n)}
+    # variant -> (family, level, x, coherency, n sensors, measured node indices for the psd_mask flag; None = every node)
+    variants = {"zeros": ("none", "zeros", zero_x, zero_e, 0, np.zeros(0, dtype=np.int64)),
+                "full": ("none", "full", stored["x_psd"], stored["edge_attr_cpsd_full"], n, None)}
     unreached = 0
     for fam in _ARGS["families"]:
         for lv in _ARGS["levels"]:
             s = S3.station_nodes(coords, sampled, lv, fam)
             x, ea, _, un = S2.propagated_inputs(a3, fs, s, ei, freq_bins)
             unreached += un
-            variants[f"{fam}_n{lv}"] = (fam, f"n{lv}", x, ea, int(s.size))
+            variants[f"{fam}_n{lv}"] = (fam, f"n{lv}", x, ea, int(s.size), np.asarray(s, dtype=np.int64))
     diag["n_unreached_total"] = int(unreached)
 
     # labels through the label-set loader (the stored signed shapes for "orig")
@@ -127,13 +132,14 @@ def run_structure(path: str) -> dict:
     true_freq = ft.numpy().reshape(-1).astype(np.float64)
 
     rows, preds = [], {}
-    for net, (model, fstats, nstats, edge) in _NETS.items():
-        for vname, (fam, lvl, x, ea, ns) in variants.items():
+    for net, (model, fstats, nstats, edge, nmode) in _NETS.items():
+        for vname, (fam, lvl, x, ea, ns, measured) in variants.items():
             e_in = fr_edge_modes.edge_input(edge, ea, orient)
-            p, f = S5.infer(model, fstats, nstats, ei, x, e_in, n)
+            p, f = S5.infer(model, fstats, nstats, ei, D.node_input(x, nmode, measured), e_in, n)
             preds[f"{net}|{vname}"] = p.astype(np.float32)
             preds[f"{net}|{vname}|freq"] = f.astype(np.float32)
-            r = {"net": net, "group": D.run_group(net), "seed": D.run_seed(net), "edge": edge, "sample": path.name, "Ng": ng,
+            r = {"net": net, "group": D.run_group(net), "seed": D.run_seed(net), "edge": edge, "node_mode": nmode,
+                 "sample": path.name, "Ng": ng,
                  "variant": vname, "family": fam, "level": lvl, "n_sensors": ns, "n_nodes": n}
             for j, m in enumerate(D.MODES):
                 r[f"mac_{m}"] = D.mac(p[:, j], target[:, j])
@@ -188,7 +194,7 @@ def group_summary(rows: list[dict]) -> list[dict]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--nets", nargs="+", default=None)
-    ap.add_argument("--group", choices=["main", "sweep", "ec04", "mask", "mock"], default=None)
+    ap.add_argument("--group", choices=["main", "sweep", "ec04", "mask", "maskflag", "mock"], default=None)
     ap.add_argument("--test-set", default="paper_varexc")
     ap.add_argument("--exc-base", type=int, default=None, help="excitation base of the test set (default: the registry's)")
     ap.add_argument("--ckpt", default="best_model")
@@ -215,7 +221,7 @@ def main() -> int:
     if base is None:
         raise SystemExit(f"test set {a.test_set!r} has no excitation base: pass --exc-base")
     t_total = ts.t_total if ts else 60.0
-    files = D.test_files(a.test_set)
+    files = D.test_files(a.test_set, label_set=a.label_set)
     if a.per_ng:
         files = [f for g in D.C.NG_VALUES for f in [x for x in files if f"_Ng{g}_" in x.name][: a.per_ng]]
     out = D.out_dir(f"sparse/{a.test_set}{a.tag}")
@@ -248,6 +254,9 @@ def main() -> int:
     D.write_json(out / "meta.json", {
         "test_set": a.test_set, "exc_base": base, "t_total": t_total, "nets": a.nets, "ckpt": a.ckpt, "levels": a.levels,
         "families": a.families, "label_set": a.label_set, "n_structures": len(files), "resim_x_psd_maxdiff": worst,
+        "n_dropped_no_label": sum(len(v) for v in D.DROPPED_NO_LABEL.values()),
+        "node_modes": {n: D.node_mode(D.resolve_run(n), a.ckpt) for n in a.nets},
+        "psd_mask_flag": "full: all 1; zeros: all 0; layout: 1 at its sensor nodes",
         "resim_coherency_maxdiff": max(d["coherency_resim_maxdiff"] for d in diags),
         "zeros_reference": "node features and coherency zeroed, orientation kept",
         "bootstrap": f"structures within Ng, {D.BOOT_N} replicates, seed {D.BOOT_SEED}",

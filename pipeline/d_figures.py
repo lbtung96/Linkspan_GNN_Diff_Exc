@@ -15,6 +15,12 @@ PNG (300 dpi; the loss curves 600) and PDF into results/T25_downstream/figures/.
   decomp    simulated -> measured: (a) ceiling vs FE, (b) sensors + propagation vs FE, (c) measured vs SSI; boxes and frequency scatters
   finetune  zero-shot vs fine-tuned MAC vs SSI and frequency; per-bridge paired changes per variant
   robust    change of MAC / frequency MAE against the white 60 s reference, per excitation condition
+  sweepval  the sweep's validation learning curve: each network on its own validation set (d_score --split val) and its
+            best validation losses against N (fig_sweep_validation; also the bottom row of fig_sweep)
+  shapes    the archive's mode-shape grids (s10 fig8 / fig13 / fig15) from the stored per-node predictions:
+            fig_modeshapes (one test deck: Ng 4 with balcony nearest the median mean MAC of the main group's seeds),
+            fig_real_modeshapes (+ real_modeshapes_by_bridge/; the bridge nearest the median in every case and frame),
+            fig_finetune_modeshapes (that bridge before / after fine-tuning, variant full, offset 1)
 
 Where the inputs are: results/T25_downstream/{score/<set>, sparse/<set>, decomp, finetune, robust}; networks' histories in runs/T25.
 """
@@ -85,7 +91,9 @@ def _n_of(group: str) -> int:
 
 
 def fig_sweep(score_dir: Path, groups: list[str], main_group: str | None, ckpt: str = "best_model",
-              stem: str = "fig_sweep") -> None:
+              stem: str = "fig_sweep", val_dir: Path | None = None) -> None:
+    """(a) test MAC per mode, (b) test frequency MAE against N; with val_dir/val_curve.csv also the validation row
+    (c, d: _val_panels)."""
     gs = {r["group"]: r for r in D.read_csv(score_dir / "group_summary.csv") if r["ckpt"] == ckpt}
     st = {r["group"]: r for r in D.read_csv(score_dir / "seed_table.csv") if r["ckpt"] == ckpt}
     groups = sorted([g for g in groups if g in gs], key=_n_of)
@@ -93,16 +101,24 @@ def fig_sweep(score_dir: Path, groups: list[str], main_group: str | None, ckpt: 
         return print(f"skip {stem}: no sweep groups in {score_dir}")
     n = np.array([_n_of(g) for g in groups])
     summ = [r for r in D.read_csv(score_dir / "summary.csv") if r["ckpt"] == ckpt]
+    vrows = [r for r in D.read_csv(Path(val_dir) / "val_curve.csv") if r["ckpt"] == ckpt and r["group"] in groups] if val_dir else []
     with F.default_style(), plt.style.context("default"):
-        fig, (a, b) = plt.subplots(1, 2, figsize=(9.0, 3.6), constrained_layout=True)
+        if vrows:
+            fig, ((a, b), (c, d)) = plt.subplots(2, 2, figsize=(9.0, 7.2), constrained_layout=True)
+            _val_panels(c, d, vrows)
+        else:
+            fig, (a, b) = plt.subplots(1, 2, figsize=(9.0, 3.6), constrained_layout=True)
         for m in M:
             y = np.array([float(gs[g][f"mac_{m}"]) for g in groups])
             e = np.array([float(st[g][f"mac_{m}_sd"]) if st[g][f"mac_{m}_sd"] not in ("", "nan") else 0.0 for g in groups])
             a.errorbar(n, y, yerr=np.nan_to_num(e), color=F.MODE_COLORS[m], marker=F.MODE_MARKERS[m], ms=5, lw=1.4, capsize=2, label=m)
         a.axhline(0.9, color=F.AXIS_COLOR, lw=0.8)
         a.set_xscale("log"); a.set_xticks(n); a.set_xticklabels([str(v) for v in n], rotation=45)
+        from matplotlib.ticker import NullFormatter
+        for ax_ in (a, b):
+            ax_.xaxis.set_minor_formatter(NullFormatter())
         a.set_xlabel("population size N (structures)"); a.set_ylabel("MAC vs FE target")
-        a.set_title("Mode shapes (bars: SD over seeds)", loc="left", fontsize=10); a.set_ylim(top=1.0)
+        a.set_title("(a) Test: mode shapes (bars: SD over seeds)", loc="left", fontsize=10); a.set_ylim(top=1.0)
         y = np.array([float(gs[g]["freq_mae_hz"]) for g in groups])
         lo = np.array([float(gs[g]["freq_mae_hz_lo"]) for g in groups]); hi = np.array([float(gs[g]["freq_mae_hz_hi"]) for g in groups])
         b.fill_between(n, lo, hi, color=F.S1, alpha=0.15, lw=0)
@@ -111,8 +127,9 @@ def fig_sweep(score_dir: Path, groups: list[str], main_group: str | None, ckpt: 
             v = [float(r["freq_mae_hz"]) for r in summ if r["group"] == g]
             b.scatter([_n_of(g)] * len(v), v, s=8, color=F.AXIS_COLOR, alpha=0.6, zorder=4)
         b.set_xscale("log"); b.set_xticks(n); b.set_xticklabels([str(v) for v in n], rotation=45)
+        b.xaxis.set_minor_formatter(NullFormatter())
         b.set_ylim(bottom=0); b.set_xlabel("population size N (structures)"); b.set_ylabel("frequency MAE (Hz)")
-        b.set_title("Frequencies (band: 95 % bootstrap over structures; dots: seeds)", loc="left", fontsize=10)
+        b.set_title("(b) Test: frequencies (band: 95 % bootstrap; dots: seeds)", loc="left", fontsize=10)
         if main_group and main_group in gs:
             nm = _n_of(main_group)
             for m in M:
@@ -320,10 +337,216 @@ def fig_robust(robust_dir: Path, group: str, ckpt: str = "best_model", stem: str
         F.save(fig, _fig_dir(), stem)
 
 
+
+# ---------------------------------------------------------------------------------------------- sweep: validation curve
+def fig_sweep_val(val_dir: Path, groups: list[str], ckpt: str = "best_model", stem: str = "fig_sweep_validation") -> None:
+    """The sweep's validation learning curve: (c) mean MAC of each network on ITS OWN validation structures (d_score
+    --split val; dots: the seeds, line: their mean) and (d) the run's best validation total and shape loss
+    (run_summary.json; dots: seeds), against N.  Drawn as the bottom row of fig_sweep when the test panels exist too."""
+    rows = [r for r in D.read_csv(val_dir / "val_curve.csv") if r["ckpt"] == ckpt and r["group"] in groups]
+    if not rows:
+        return print(f"skip {stem}: no val_curve.csv rows in {val_dir}")
+    with F.default_style(), plt.style.context("default"):
+        fig, (c, d) = plt.subplots(1, 2, figsize=(9.0, 3.6), constrained_layout=True)
+        _val_panels(c, d, rows)
+        F.save(fig, _fig_dir(), stem)
+
+
+def _val_panels(c, d, rows: list[dict]) -> None:
+    ns = sorted({_n_of(r["group"]) for r in rows})
+    for ax, cols, ylab in ((c, (("mac_mean", "mean MAC", F.S1, "o"),), "MAC vs FE target (own validation set)"),
+                           (d, (("best_val_loss", "total", F.S1, "o"), ("best_val_loss_shape", "shape", F.S2, "s")),
+                            "best validation loss")):
+        for col, lab, colr, mk in cols:
+            vals = {n: [float(r[col]) for r in rows if _n_of(r["group"]) == n and r.get(col) not in (None, "")] for n in ns}
+            for n in ns:
+                ax.scatter([n] * len(vals[n]), vals[n], s=12, color=colr, alpha=0.55, marker=mk, zorder=4, linewidths=0)
+            xs = [n for n in ns if vals[n]]
+            ax.plot(xs, [float(np.mean(vals[n])) for n in xs], color=colr, marker=mk, ms=5, lw=1.4, label=lab, zorder=5)
+        ax.set_xscale("log"); ax.set_xticks(ns); ax.set_xticklabels([str(v) for v in ns], rotation=45)
+        ax.set_xlabel("population size N (structures)"); ax.set_ylabel(ylab)
+    from matplotlib.ticker import NullFormatter
+    for ax in (c, d):
+        ax.xaxis.set_minor_formatter(NullFormatter())
+    c.set_title("(c) Validation MAC (dots: seeds = split draws)", loc="left", fontsize=10); c.set_ylim(0.0, 1.0)
+    d.set_yscale("log"); d.set_title("(d) Best validation loss (dots: seeds)", loc="left", fontsize=10)
+    d.legend(fontsize=8, loc="upper right")
+
+
+# ---------------------------------------------------------------------------------------------- mode-shape grids
+# The archive's s10 fig8 / fig13 / fig15, drawn from the per-node predictions the d_* stages store (nothing re-inferred;
+# every MAC is recomputed from the stored prediction and checked against the stage's table).  Predictions are NOT
+# sign-aligned (a flipped mode is a genuine error; noted on stdout); SSI shapes are sign-aligned to the FE target at their
+# nearest FE nodes (an identified mode's global sign is arbitrary), as in the archive.
+def _median_pick(per: dict[str, dict[str, float]], eligible: list[str]) -> str:
+    """s10's representative(): over the runs in `per` (run -> item -> mean MAC), percentiles ranked over ALL items; the
+    eligible item with the smallest largest distance from the 50th percentile, then the smallest summed distance, then
+    the name."""
+    pct = {}
+    for run, d in per.items():
+        order = sorted(d, key=lambda x: (d[x], x))
+        pct[run] = {x: i / max(1, len(order) - 1) for i, x in enumerate(order)}
+    return min(eligible, key=lambda x: (max(abs(pct[r][x] - 0.5) for r in per), sum(abs(pct[r][x] - 0.5) for r in per), x))
+
+
+def _unit(a: np.ndarray) -> np.ndarray:
+    return a / np.maximum(np.max(np.abs(a), axis=0, keepdims=True), 1e-300)
+
+
+def fig_modeshapes(score_dir: Path, test_set: str, run: str, group: str, ckpt: str = "best_model",
+                   stem: str = "fig_modeshapes") -> None:
+    """s10 fig8: signed mode shapes, FE target vs prediction, on one test structure.  Selection (s10's rule, deterministic):
+    the four-girder test decks with a balcony; among them the one nearest the median mean MAC of every seed of `group`
+    at once (percentiles over the whole test set).  Shapes: the prediction `run` stored (score/<set>/preds/<run>__<ckpt>.npz)."""
+    import json
+    pf = score_dir / "preds" / f"{run}__{ckpt}.npz"
+    rows = [r for r in D.read_csv(score_dir / "per_sample.csv.gz") if r["ckpt"] == ckpt and r["group"] == group]
+    if not rows or not pf.exists():
+        return print(f"skip {stem}: no rows for {group} / no {pf.name}")
+    per = {}
+    for r in rows:
+        per.setdefault(r["run"], {})[r["sample"]] = float(r["mac_mean"])
+    ts = D.test_sets().get(test_set)
+    sdir = ts.dir if ts else Path(test_set)
+    names = sorted(per[run])
+
+    def balcony(nm: str) -> bool:
+        with np.load(sdir / nm, allow_pickle=True) as z:
+            return bool(json.loads(str(z["params_json"]))["balcony"]["enable"])
+    elig = [nm for nm in names if "_Ng4_" in nm and balcony(nm)] or [nm for nm in names if "_Ng4_" in nm] or names
+    pick = _median_pick({k: v for k, v in per.items() if sorted(v) == names}, elig)
+    with np.load(pf, allow_pickle=False) as z:
+        nm_list = [str(x) for x in z["names"]]
+        off = np.concatenate([[0], np.cumsum(z["node_counts"])])
+        i = nm_list.index(pick)
+        pred = z["pred"][off[i]:off[i + 1]].astype(float)
+        target = z["target"][off[i]:off[i + 1]].astype(float)
+    with np.load(sdir / pick, allow_pickle=True) as z:
+        xy = np.asarray(z["coords_xy_mm"], float) / 1000.0
+    row = next(r for r in rows if r["run"] == run and r["sample"] == pick)
+    macs = {}
+    for c, m in enumerate(M):
+        macs[m] = D.mac(pred[:, c], target[:, c])
+        if abs(macs[m] - float(row[f"mac_{m}"])) > 1e-5:
+            raise RuntimeError(f"{run} {pick} {m}: MAC {macs[m]:.6f} does not reproduce per_sample.csv ({row[f'mac_{m}']})")
+        if float(np.dot(pred[:, c], target[:, c])) < 0:
+            print(f"  [note] {run} {pick} {m}: prediction is sign-flipped against the target")
+    print(f"  {stem}: {pick} ({len(elig)} eligible) " + "  ".join(f"{m} {macs[m]:.3f}" for m in M))
+    F.modeshapes_2x2(xy, _unit(target), _unit(pred), macs, _fig_dir(), stem,
+                     note=f"{run}, {ckpt}; {test_set} structure {pick} (Ng 4 with balcony, nearest the median mean MAC "
+                          f"of {group}'s seeds)")
+
+
+REAL_CASES = (("ceiling", "(a) Simulated,\nall FE nodes"), ("prop_hybrid", "(b) Simulated,\nsensors + FP"),
+              ("zeroshot_hybrid", "(c) Measured,\nsensors + FP"))
+REAL_REC = "r0"           # the simulated cases' record shown (the decomposition's means are over r0-r2)
+
+
+def _bridge_geometry(s: str) -> dict:
+    """FE coordinates and target (T19 sims), sensor nodes, nearest FE nodes (graph package), SSI shapes (field inputs v2)."""
+    z = np.load(D.DATA / "T19" / "sims" / f"{s}__{REAL_REC}.npz")
+    pkg = np.load(D.REPO / "phase3_real_graphs" / s / "graph_package.npz", allow_pickle=False)
+    d = np.load(D.C.REAL_FEATURES / s / "phase3_dataset_corrected.npz", allow_pickle=False)
+    tgt = z["fe_target"].astype(float)
+    si, nf = pkg["sensor_node_indices"].astype(int), pkg["nearest_fe_node_idx"].astype(int)
+    ssi_raw = d["y_mode_shape_ssi"].astype(float)
+    sign = np.sign(np.sum(ssi_raw * tgt[nf], axis=0))
+    return {"xy": z["fe_coords"] / 1000.0, "xy_sens": pkg["node_coords_xy_mm"][si] / 1000.0, "target_raw": tgt,
+            "target": _unit(tgt), "ssi_raw": ssi_raw, "ssi": _unit(ssi_raw * np.where(sign == 0, 1.0, sign)),
+            "sensor_idx": si, "nearest_fe": nf, "n_fe": tgt.shape[0], "pred": {}, "mac": {}}
+
+
+def _add_case(r: dict, key: str, p: np.ndarray, topo: str, ref: dict | None, tol: float, label: str) -> None:
+    n_fe = r["n_fe"]
+    p_sens = p[r["sensor_idx"]] if topo == "hybrid" else p[r["nearest_fe"]]
+    r["mac"][key] = {}
+    for c, m in enumerate(M):
+        fe, sv = D.mac(p[:n_fe, c], r["target_raw"][:, c]), D.mac(p_sens[:, c], r["ssi_raw"][:, c])
+        if ref is not None and m in ref:
+            ref_fe, ref_sv = ref[m]
+            if (ref_fe is not None and abs(fe - ref_fe) > tol) or abs(sv - ref_sv) > tol:
+                raise RuntimeError(f"{label} {m}: stored prediction does not reproduce the stage's table "
+                                   f"({fe:.6f}/{sv:.6f} vs {ref_fe}/{ref_sv})")
+        r["mac"][key][m] = (fe, sv)
+        if float(np.dot(p[:n_fe, c], r["target_raw"][:, c])) < 0:
+            print(f"  [note] {label} {m}: prediction is sign-flipped against the FE target")
+    r["pred"][key] = _unit(p[:n_fe])
+
+
+def _real_rep(decomp_rows: list[dict], net: str) -> str | None:
+    """s10's real_representative over the bridges present: per case (ceiling, prop_hybrid, zeroshot_hybrid) and frame
+    (FE, SSI), the bridge's mean MAC (over modes and records) ranked; the bridge with the smallest largest distance from
+    the 50th percentile, then the smallest summed distance, then the name."""
+    rr = [r for r in decomp_rows if r["net"] == net]
+    br = sorted({r["structure"] for r in rr}, key=list(D.C.LOOCV).index)
+    if not br:
+        return None
+    dev = {s: [] for s in br}
+    for v, _ in REAL_CASES:
+        for col in ("mac_vs_fe_all_fe_nodes", "mac_vs_ssi_sensor_nodes"):
+            mean = {s: float(np.mean([float(r[col]) for r in rr if r["structure"] == s and r["variant"] == v])) for s in br}
+            for i, s in enumerate(sorted(br, key=lambda s: (mean[s], s))):
+                dev[s].append(abs(i / max(1, len(br) - 1) - 0.5))
+    return min(br, key=lambda s: (max(dev[s]), sum(dev[s]), s))
+
+
+def fig_real_modeshapes(decomp_dir: Path, net: str, stem: str = "fig_real_modeshapes") -> str | None:
+    """s10 fig13: on the representative bridge (_real_rep), FE target, SSI (sensor nodes), and the predictions of the three
+    decomposition cases (record r0 for the two simulated ones), each with MAC vs FE target and vs SSI; every bridge also in
+    figures/real_modeshapes_by_bridge/.  From decomp/preds/<net>.npz; MACs checked against decomposition.csv.gz (1e-6)."""
+    rows = D.read_csv(decomp_dir / "decomposition.csv.gz")
+    pf = decomp_dir / "preds" / f"{net}.npz"
+    rep = _real_rep(rows, net)
+    if rep is None or not pf.exists():
+        return print(f"skip {stem}: no decomposition rows / predictions for {net}")
+    z = np.load(pf)
+    for s in sorted({r["structure"] for r in rows if r["net"] == net}, key=list(D.C.LOOCV).index):
+        r = _bridge_geometry(s)
+        for v, _ in REAL_CASES:
+            rec = "field" if v.startswith("zeroshot") else REAL_REC
+            ref = {x["mode"]: (float(x["mac_vs_fe_all_fe_nodes"]), float(x["mac_vs_ssi_sensor_nodes"])) for x in rows
+                   if x["net"] == net and x["structure"] == s and x["variant"] == v and x["record"] == rec}
+            _add_case(r, v, z[f"{s}|{rec}|{v}"].astype(float), "fe" if v == "ceiling" else "hybrid", ref, 1e-6, f"{net} {s} {v}")
+        note = f"{net}; {s}; simulated cases: record {REAL_REC}; FP = field propagation"
+        if s == rep:
+            print(f"  {stem}: representative bridge {s}  " + "  ".join(
+                f"{v} FE {np.mean([r['mac'][v][m][0] for m in M]):.3f} SSI {np.mean([r['mac'][v][m][1] for m in M]):.3f}"
+                for v, _ in REAL_CASES))
+            F.real_modeshapes(r, list(REAL_CASES), _fig_dir(), stem, note=note + " (representative bridge)")
+        F.real_modeshapes(r, list(REAL_CASES), _fig_dir() / "real_modeshapes_by_bridge", f"{stem}_{s}", note=note)
+    return rep
+
+
+def fig_finetune_modeshapes(ft_dir: Path, net: str, bridge: str | None, variant: str = "full", ckpt: str = "best_model",
+                            offset: int = 1, stem: str = "fig_finetune_modeshapes") -> None:
+    """s10 fig15: the fig_real_modeshapes bridge (else the median rule over the fine-tuning rows) before and after
+    fine-tuning: FE target, SSI, the zero-shot prediction and the prediction of the fold that held the bridge out
+    (finetune/preds/<net>__<variant>__<ckpt>__v<offset>.npz).  MAC vs SSI checked against finetune.csv (1e-5)."""
+    pf = ft_dir / "preds" / f"{net}__{variant}__{ckpt}__v{offset}.npz"
+    rows = [r for r in D.read_csv(ft_dir / "finetune.csv") if r["net"] == net and r["variant"] == variant
+            and r["start_ckpt"] == ckpt and int(r["val_offset"]) == offset]
+    if not rows or not pf.exists():
+        return print(f"skip {stem}: no fine-tuning rows / {pf.name}")
+    held = sorted({r["held_out"] for r in rows}, key=list(D.C.LOOCV).index)
+    if bridge not in held:
+        per = {"ft": {b: float(np.mean([float(r["mac_vs_ssi"]) for r in rows if r["held_out"] == b])) for b in held},
+               "zs": {b: float(np.mean([float(r["mac_vs_ssi_zeroshot"]) for r in rows if r["held_out"] == b])) for b in held}}
+        bridge = _median_pick(per, held)
+    z = np.load(pf)
+    r = _bridge_geometry(bridge)
+    for key, col, lab in (("zs", "mac_vs_ssi_zeroshot", "zero-shot"), ("ft", "mac_vs_ssi", "fine-tuned")):
+        ref = {x["mode"]: (None, float(x[col])) for x in rows if x["held_out"] == bridge}
+        _add_case(r, key, z[f"{bridge}|{key}"].astype(float), "hybrid", ref, 1e-5, f"{net} {bridge} {lab}")
+    print(f"  {stem}: {bridge}  " + "  ".join(f"{k} FE {np.mean([r['mac'][k][m][0] for m in M]):.3f} "
+                                              f"SSI {np.mean([r['mac'][k][m][1] for m in M]):.3f}" for k in ("zs", "ft")))
+    F.real_modeshapes(r, [("zs", "(a) Zero-shot"), ("ft", f"(b) Fine-tuned\n({variant})")], _fig_dir(), stem,
+                      note=f"{net}; {bridge}; fine-tuning {variant}, start {ckpt}, validation offset {offset}")
+
 # ---------------------------------------------------------------------------------------------- driver
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--which", nargs="+", default=["loss", "perf", "sweep", "ec04", "sparse", "layouts", "decomp", "finetune", "robust"])
+    ap.add_argument("--which", nargs="+", default=["loss", "perf", "sweep", "sweepval", "ec04", "sparse", "layouts", "decomp",
+                                                   "finetune", "robust", "shapes"])
     ap.add_argument("--test-set", default="paper_varexc")
     ap.add_argument("--main-run", default="t25_main_N2000_s123")
     ap.add_argument("--main-group", default="t25_main_N2000")
@@ -339,7 +562,15 @@ def main() -> int:
                  "magnitude + orient. (402-d)": "t25_ec04_mag_orient_N600", "orientation (2-d)": "t25_ec04_orient_N600"}
     sparse_group, robust_group, loss_run, perf_run = a.main_group, a.main_group, D.T25_RUNS / a.main_run, a.main_run
     ft_dir, levels = R / "finetune", list(range(1, 13))
-    if a.mock:
+    if a.mock and (D.T25_MOCK_RUNS / "t25m_sweep_v2_N100_s123").exists():      # the T25 mock networks
+        sweep_groups = ["t25m_sweep_v2_N100"]
+        a.main_group = sparse_group = robust_group = "t25m_main_v2_N100"
+        ec04_arms = {"full (802-d)": "t25m_sweep_v2_N100", "real + orient. (402-d)": "t25m_ec04_real_orient_v2_N100",
+                     "magnitude + orient. (402-d)": "t25m_ec04_mag_orient_v2_N100", "orientation (2-d)": "t25m_ec04_orient_v2_N100"}
+        loss_run = D.T25_MOCK_RUNS / "t25m_main_v2_N100_s123"
+        perf_run = a.main_run = "t25m_main_v2_N100_s123"
+        levels = [2, 4]
+    elif a.mock:
         sweep_groups = ["ec_t22_K1_cohorient_signinv_N600", "t25m_ec04_real_orient_N100"]
         a.main_group = sparse_group = robust_group = "ec_t22_K1_cohorient_signinv_N600"
         ec04_arms = {"full (802-d)": "ec_t22_K1_cohorient_signinv_N600", "real + orient. (402-d)": "t25m_ec04_real_orient_N100",
@@ -351,7 +582,9 @@ def main() -> int:
     if "perf" in sel:
         fig_perf(score, perf_run, a.ckpt)
     if "sweep" in sel:
-        fig_sweep(score, sweep_groups, a.main_group, a.ckpt)
+        fig_sweep(score, sweep_groups, a.main_group, a.ckpt, val_dir=R / "score" / "val")
+    if "sweepval" in sel:
+        fig_sweep_val(R / "score" / "val", sweep_groups, a.ckpt)
     if "ec04" in sel:
         fig_ec04(score, ec04_arms, a.ckpt)
     if "sparse" in sel:
@@ -365,6 +598,10 @@ def main() -> int:
         fig_finetune_paired(ft_dir)
     if "robust" in sel:
         fig_robust(R / "robust", robust_group, a.ckpt)
+    if "shapes" in sel:
+        fig_modeshapes(score, a.test_set, a.main_run, a.main_group, a.ckpt)
+        rep = fig_real_modeshapes(R / "decomp", a.main_run)
+        fig_finetune_modeshapes(ft_dir, a.main_run, rep, a.variant, a.ckpt)
     return 0
 
 

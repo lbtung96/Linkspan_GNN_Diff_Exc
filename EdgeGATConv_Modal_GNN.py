@@ -63,8 +63,27 @@ EDGE_FEATURE_MODES = ("cpsd_full", "cpsd_resonance", "geom_orient", "zero", "cps
 # Node input.  "psd": the row-normalised Welch PSD x_psd (every network).  "amp": sqrt of the
 # un-normalised PSD, deck nodes scaled by the deck-wide maximum and support nodes by their own row
 # maximum (EC T16's amplitude arm only; archive: p_common.install_amp).
-NODE_FEATURE_MODES = ("psd", "amp")
+# "psd_mask" (T25 mask arm, 2026-11-26, additive): "psd" plus one 0/1 column, 1 = measured node, 0 = node filled
+# by propagation (401-d).  The measured nodes are the sample's `mask_sensor_nodes` (T25 mask pools); a sample
+# without that key is a dense one: every node measured (all ones).  The "psd" and "amp" paths are unchanged.
+NODE_FEATURE_MODES = ("psd", "amp", "psd_mask")
 NODE_FEATURE_MODE = "psd"   # module default read by build_phase2a_graph_from_payload; set_node_feature_mode()
+
+
+def node_flag_column(n_nodes: int, measured=None) -> np.ndarray:
+    """The psd_mask flag, shape (n_nodes, 1) float32: 1 at `measured` (node indices), 0 elsewhere; measured=None
+    means every node is measured (all ones)."""
+    if measured is None:
+        return np.ones((int(n_nodes), 1), dtype=np.float32)
+    f = np.zeros((int(n_nodes), 1), dtype=np.float32)
+    f[np.asarray(measured, dtype=np.int64).reshape(-1)] = 1.0
+    return f
+
+
+def append_node_flag(x: np.ndarray, measured=None) -> np.ndarray:
+    """x (n, 400) -> (n, 401) float32: the psd_mask node input built from an in-memory feature array."""
+    x = np.asarray(x, dtype=np.float32)
+    return np.hstack([x, node_flag_column(x.shape[0], measured)]).astype(np.float32)
 
 
 def set_node_feature_mode(mode: str) -> None:
@@ -322,11 +341,14 @@ def build_phase2a_graph_from_payload(
     shape_target_mode: str,
     node_feature_mode: str | None = None,
 ) -> tuple[dgl.DGLGraph, torch.Tensor]:
-    """node_feature_mode: "psd" or "amp"; None = the module's NODE_FEATURE_MODE (set_node_feature_mode)."""
+    """node_feature_mode: "psd", "amp" or "psd_mask"; None = the module's NODE_FEATURE_MODE (set_node_feature_mode)."""
     node_feature_mode = NODE_FEATURE_MODE if node_feature_mode is None else node_feature_mode
     if node_feature_mode == "amp":
         payload = dict(payload)
         payload["x_psd"] = amp_node_features(payload["x_psd"], payload["x_psd_row_scale"], payload["edge_index"])
+    elif node_feature_mode == "psd_mask":
+        payload = dict(payload)
+        payload["x_psd"] = append_node_flag(payload["x_psd"], payload.get("mask_sensor_nodes"))
     elif node_feature_mode != "psd":
         raise ValueError(f"Unsupported node_feature_mode={node_feature_mode!r}. Expected one of {NODE_FEATURE_MODES}.")
     graph_node_ids = np.asarray(payload["graph_node_ids"], dtype=np.int64).reshape(-1)
@@ -391,6 +413,8 @@ class Phase2AEdgeDataset(torch.utils.data.Dataset):
                 )
                 graph.graph_data["npz_path"] = str(npz_path)
                 graph.graph_data["sample_identifier"] = npz_path.stem
+                if NODE_FEATURE_MODE == "psd_mask":          # the flag column (the stored x_psd is 400-d)
+                    node_feat_dim = int(graph.ndata["x"].shape[1])
                 self.graphs.append(graph)
                 labels.append(y_freq_hz)
                 self.sample_records.append(graph.graph_data)

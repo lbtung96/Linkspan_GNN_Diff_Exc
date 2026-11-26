@@ -1,0 +1,26 @@
+{
+  "tag": "full",
+  "n_structures": 2000,
+  "pools": [
+    "C:\\MyFolder\\Individual_Study_Syllabus\\GNN_PBSHM\\Linkspan_GNN\\Linkspan_GNN_OMA_Diff_Exc\\data\\T25_mask\\pool0\\samples",
+    "C:\\MyFolder\\Individual_Study_Syllabus\\GNN_PBSHM\\Linkspan_GNN\\Linkspan_GNN_OMA_Diff_Exc\\data\\T25_mask\\pool1\\samples",
+    "C:\\MyFolder\\Individual_Study_Syllabus\\GNN_PBSHM\\Linkspan_GNN\\Linkspan_GNN_OMA_Diff_Exc\\data\\T25_mask\\pool2\\samples",
+    "C:\\MyFolder\\Individual_Study_Syllabus\\GNN_PBSHM\\Linkspan_GNN\\Linkspan_GNN_OMA_Diff_Exc\\data\\T25_mask\\pool3\\samples"
+  ],
+  "dataset": "EdgeGATConv_Modal_GNN.Phase2AEdgeDataset via records.build_variant_set (fr_train's EdgeGAT path)",
+  "edge_feature_mode": "cpsd_full_orient",
+  "node_feat_dim": 400,
+  "edge_feat_dim": 802,
+  "freq_labels_equal_T13": true,
+  "graphs_node_labels_ids_equal_T13_all_pools": true,
+  "orientation_columns_equal_T13_all_pools": true,
+  "dense_entries_inputs_equal_T13": true,
+  "sparse_entries_x_differs_from_T13": "8000/8000",
+  "epoch0_batches": 125,
+  "epoch0_graphs": 2000,
+  "batches_finite": true,
+  "draws_csv": "C:\\MyFolder\\Individual_Study_Syllabus\\GNN_PBSHM\\Linkspan_GNN\\Linkspan_GNN_OMA_Diff_Exc\\data\\T25_mask\\load_check\\variant_draws.csv",
+  "load_s": 95.7,
+  "total_s": 109.4,
+  "pass": true
+}

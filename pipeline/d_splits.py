@@ -20,6 +20,22 @@ train_N and val_N are both nested in N, no structure ever changes role, test.txt
 
 Writes data/splits_v2/ (the lists; data/ is gitignored), a copy of the lists, summary.csv and checks.json
 in results/T25_downstream/splits/ (versioned).
+
+    python tools/run_stage.py pipeline/d_splits.py --draws          # EC-27 option (b): split draws 1 and 2
+
+Per-seed nested split DRAWS (added 2026-11-26).  data/splits_v2 above is draw 0 (training seed 123) and is not
+touched.  Draws d = 1, 2 (seeds 124, 125) re-order each Ng's 1250 pool structures:
+
+    rng   = default_rng(SeedSequence([20261321, d, Ng]))
+    order = U2000_Ng[rng.permutation(500)] + rest_Ng[rng.permutation(750)]     (U2000_Ng in pool order)
+
+U_N = the first N/4 of the order per Ng, the role of position i = is_val(i) (the same rounding rule).  So, within a
+draw, U_N, train_N and val_N are nested in N and no structure is ever both validation and training; U_N for N < 2000
+differs between draws (subset variability), U_2000 and U_5000 are the same SETS in every draw (their roles differ),
+and the per-N sizes equal draw 0's.  Lists are written in draw 0's convention (Ng blocks, ascending sample index)
+to data/splits_v2/draw<d>/ and copied to results/T25_downstream/splits/draw<d>/; checks (sizes, nesting,
+disjointness, overlap with the other draws at every N) to results/T25_downstream/splits/draws_checks.json and
+draws_summary.csv.
 """
 
 from __future__ import annotations
@@ -199,5 +215,119 @@ def main() -> int:
     return 0 if checks["pass"] else 1
 
 
+DRAW_BASE = 20261321                          # seed registry (DATA.md): the draw's order, SeedSequence([base, draw, Ng])
+DRAWS = (1, 2)
+
+
+def draw_lists(draw: int) -> dict[int, tuple[list[str], list[str]]]:
+    """N -> (train_N, val_N) of split draw `draw` (0 = data/splits_v2's rule along pool order)."""
+    pool = read(NEW / "pool.txt")
+    by_ng = {g: [n for n in pool if ng_of(n) == g] for g in C.NG_VALUES}
+    order = {}
+    for g in C.NG_VALUES:
+        lst = by_ng[g]
+        if draw == 0:
+            order[g] = list(lst)
+            continue
+        import numpy as np
+        rng = np.random.default_rng(np.random.SeedSequence([DRAW_BASE, int(draw), int(g)]))
+        u, rest = lst[:500], lst[500:]
+        order[g] = [u[i] for i in rng.permutation(len(u))] + [rest[i] for i in rng.permutation(len(rest))]
+    role = {nm: ("val" if is_val(i) else "train") for g in C.NG_VALUES for i, nm in enumerate(order[g])}
+    key = lambda nm: (ng_of(nm), idx_of(nm))  # noqa: E731
+    out = {}
+    for n in C.SWEEP_N:
+        union = [nm for g in C.NG_VALUES for nm in order[g][: n // 4]]
+        out[n] = (sorted([x for x in union if role[x] == "train"], key=key), sorted([x for x in union if role[x] == "val"], key=key))
+    return out
+
+
+def main_draws() -> int:
+    test = set(read(NEW / "test.txt"))
+    d0 = draw_lists(0)
+    for n in C.SWEEP_N:          # draw 0 recomputed = the stored data/splits_v2 lists
+        if d0[n][0] != read(NEW / f"N{n}_train.txt") or d0[n][1] != read(NEW / f"N{n}_val.txt"):
+            raise SystemExit(f"draw 0 recomputed differs from data/splits_v2 at N {n}")
+    lists = {0: d0}
+    checks: dict = {"base": DRAW_BASE, "rule": "per Ng: permutation of U_2000 members, then of the other pool members, "
+                    "SeedSequence([base, draw, Ng]); U_N = first N/4 per Ng; roles is_val(position)", "draws": {}}
+    rows = []
+    for d in DRAWS:
+        lists[d] = draw_lists(d)
+        dd = NEW / f"draw{d}"
+        od = OUT / f"draw{d}"
+        dd.mkdir(parents=True, exist_ok=True)
+        od.mkdir(parents=True, exist_ok=True)
+        for n, (tr, va) in lists[d].items():
+            for r, lst in (("train", tr), ("val", va)):
+                write_list(dd / f"N{n}_{r}.txt", lst)
+                shutil.copyfile(dd / f"N{n}_{r}.txt", od / f"N{n}_{r}.txt")
+    for d in (0,) + DRAWS:
+        c = {"N": {}}
+        prev = None
+        role_seen: dict[str, str] = {}
+        role_conflicts = 0
+        for n in C.SWEEP_N:
+            tr, va = lists[d][n]
+            st, sv = set(tr), set(va)
+            su = st | sv
+            r = {"n_train": len(tr), "n_val": len(va), "n_union": len(su),
+                 "n_val_per_Ng": {str(g): sum(ng_of(x) == g for x in va) for g in C.NG_VALUES},
+                 "sizes_equal_draw0": (len(tr), len(va)) == (len(d0[n][0]), len(d0[n][1])),
+                 "per_Ng_union_equal": all(sum(ng_of(x) == g for x in su) == n // 4 for g in C.NG_VALUES),
+                 "train_val_disjoint": not (st & sv), "disjoint_from_test": not (su & test),
+                 "union_overlap_with_draw": {}, "val_overlap_with_draw": {}}
+            for e in (0,) + DRAWS:
+                if e != d:
+                    ue = set(lists[e][n][0]) | set(lists[e][n][1])
+                    r["union_overlap_with_draw"][str(e)] = len(su & ue)
+                    r["val_overlap_with_draw"][str(e)] = len(sv & set(lists[e][n][1]))
+            if prev is not None:
+                c["N"][str(prev[0])].update({"union_nested_in_next": prev[1] | prev[2] <= su, "train_nested": prev[1] <= st,
+                                             "val_nested": prev[2] <= sv})
+            for x in tr:
+                role_conflicts += role_seen.setdefault(x, "train") != "train"
+            for x in va:
+                role_conflicts += role_seen.setdefault(x, "val") != "val"
+            c["N"][str(n)] = r
+            prev = (n, st, sv)
+            rows.append({"draw": d, "N": n, "n_train": len(tr), "n_val": len(va),
+                         **{f"union_overlap_draw{e}": r["union_overlap_with_draw"].get(str(e), len(su)) for e in (0,) + DRAWS},
+                         **{f"val_overlap_draw{e}": r["val_overlap_with_draw"].get(str(e), len(sv)) for e in (0,) + DRAWS}})
+        u2000 = set(lists[d][2000][0]) | set(lists[d][2000][1])
+        u5000 = set(lists[d][5000][0]) | set(lists[d][5000][1])
+        u2000_0 = set(d0[2000][0]) | set(d0[2000][1])
+        u5000_0 = set(d0[5000][0]) | set(d0[5000][1])
+        nest = [v for k, v in c["N"].items() if k != str(C.SWEEP_N[-1])]
+        c.update({"role_conflicts_within_draw": role_conflicts,
+                  "nested": all(v["union_nested_in_next"] and v["train_nested"] and v["val_nested"] for v in nest),
+                  "U2000_equals_draw0_U2000": u2000 == u2000_0, "U5000_equals_draw0_U5000": u5000 == u5000_0,
+                  "sizes_equal_draw0": all(v["sizes_equal_draw0"] for v in c["N"].values()),
+                  "disjoint": all(v["train_val_disjoint"] and v["disjoint_from_test"] and v["per_Ng_union_equal"]
+                                  for v in c["N"].values())})
+        c["pass"] = bool(c["role_conflicts_within_draw"] == 0 and c["nested"] and c["U2000_equals_draw0_U2000"]
+                         and c["U5000_equals_draw0_U5000"] and c["sizes_equal_draw0"] and c["disjoint"])
+        if d:
+            c["sha256"] = {f"N{n}_{r}.txt": sha(NEW / f"draw{d}" / f"N{n}_{r}.txt") for n in C.SWEEP_N for r in ("train", "val")}
+            c["copy_in_results_identical"] = all(sha(OUT / f"draw{d}" / k) == v for k, v in c["sha256"].items())
+            c["pass"] &= c["copy_in_results_identical"]
+        checks["draws"][str(d)] = c
+    # the U_2000 members of draws 1-2 are T13's trainval_N2000 files (the mask data cover them)
+    checks["pass"] = all(v["pass"] for v in checks["draws"].values())
+    (OUT / "draws_checks.json").write_text(json.dumps(checks, indent=1), encoding="utf-8")
+    keys = list(rows[0])
+    with (OUT / "draws_summary.csv").open("w", encoding="utf-8", newline="") as fh:
+        fh.write(",".join(keys) + "\n")
+        for r in rows:
+            fh.write(",".join(str(r[k]) for k in keys) + "\n")
+    for r in rows:
+        print(" ".join(f"{k} {v}" for k, v in r.items()))
+    for d, c in checks["draws"].items():
+        print(f"draw {d}: pass {c['pass']}  nested {c['nested']}  role conflicts {c['role_conflicts_within_draw']}  "
+              f"U2000 same {c['U2000_equals_draw0_U2000']}  U5000 same {c['U5000_equals_draw0_U5000']}")
+    print("DRAWS PASS" if checks["pass"] else "DRAWS FAIL")
+    return 0 if checks["pass"] else 1
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main_draws() if "--draws" in sys.argv[1:] else main())

@@ -7,16 +7,32 @@ The decided protocol (2026-11-26): own excitation record per structure, ONE reco
 frequency MSE, EdgeGATConv (hidden 32, 3 layers, 4 heads), edges cpsd_full_orient (802-d) unless an EC-04 arm
 says otherwise, seeds 123-125, relabelled labels (label_set "v2" is the default of every new run; "orig" = the stored labels).
 
-  kind    names                                          N        epochs   seeds
-  main    t25_main_N2000_s<seed>                          2000     5000     123-125
-  sweep   t25_sweep_N<N>_s<seed>                          100..5000 1000    123-125   (data/splits_v2)
-  ec04    t25_ec04_<arm>_N600_s<seed>, arm in             600      1000     123-125   (EC-04 edge-input ablation)
-          real_orient (402-d), mag_orient (402-d), orient (2-d); the 'full' arm (802-d) IS t25_sweep_N600
-  mask    WP-C's sensor-mask arm (d_mask_*.py), scheduled through the hook in d_train.py
+  kind      names                                        N         epochs  seeds    splits (train / val lists)
+  main      t25_main_N2000_s<seed>                        2000      5000    123-125  draw 0 for every seed
+  sweep     t25_sweep_N<N>_s<seed>                        100..5000 1000    123-125  per-seed draw (EC-27 option b)
+  ec04      t25_ec04_<arm>_N600_s<seed>, arm in           600       1000    123-125  per-seed draw (as the sweep's N600)
+            real_orient (402-d), mag_orient (402-d), orient (2-d); the 'full' arm (802-d) IS t25_sweep_N600
+  mask      t25_mask_v2_N2000_s<seed>      (d_mask_*.py)  2000      1000    123-125  per-seed draw (as the sweep's N2000)
+  maskflag  t25_maskflag_v2_N2000_s<seed>  (d_mask_*.py)  2000      1000    123-125  per-seed draw; node input psd_mask (401-d)
+  (the mask arms are scheduled through the hook in d_train.py)
+
+Split draws (EC-27 option b, d_splits.py --draws): draw 0 = data/splits_v2 (unchanged), draws 1 and 2 =
+data/splits_v2/draw1, draw2.  Seed 123 -> draw 0, 124 -> draw 1, 125 -> draw 2 (SPLIT_DRAW).  Within each Ng a draw's
+order is a permutation of the U_2000 members followed by a permutation of the other pool members
+(SeedSequence([20261321, draw, Ng])); U_N = the first N/4 per Ng; roles by draw 0's rounding rule along that order.  So
+U_N (N < 2000) varies between draws; U_2000 and U_5000 are the same sets in every draw.  Sweep and EC-04 jobs read every
+N from data/T25_pool5000 (it holds every pool structure's one record; its U_2000 files are T13's, hard-linked; fr_train
+reads only the listed names); the main network reads data/T13/trainval_N2000 as before (the same files).
 
 Where things live: runs/T25/<name> (mock: runs/T25_mock/<name>), results/T25_downstream/<analysis>/
 (mock: results/T25_downstream/_mock/<analysis>/).  Test sets are a PARAMETER of every scoring stage; the sealed
 T24 sets are never read unless named on the command line.
+
+Node input.  A network's node mode ("psd" 400-d, "psd_mask" 401-d = PSD + measured flag) is read from its run folder
+(config.json pipeline_options.node_feature_mode, cross-checked with the checkpoint's node_feat_dim): node_mode().  Every
+evaluation path builds the flag from what was measured in that case (load_dataset for stored samples, node_input for
+in-memory inputs).  Labels: under v2 a structure without v2 labels is left out and counted (label_filter); no current
+T25 test set holds one (the only one is T5 fresh_test sample_0117, which no T25 stage reads).
 """
 
 from __future__ import annotations
@@ -46,7 +62,9 @@ T25_MOCK_RESULTS = T25_RESULTS / "_mock"
 EC_RUNS = REPO / "runs" / "ec"
 LOGS = REPO / "logs"
 
-SPLITS_V2 = DATA / "splits_v2"           # WP-B: nested sweep splits, fixed roles, same file names as data/splits
+SPLITS_V2 = DATA / "splits_v2"           # WP-B: nested sweep splits, fixed roles, same file names as data/splits (draw 0)
+SPLIT_DRAW_BASE = 20261321               # seed registry: a draw's order within each Ng, SeedSequence([base, draw, Ng])
+SPLIT_DRAW = {123: 0, 124: 1, 125: 2}    # training seed -> split draw (sweep, EC-04, mask arms); main: always draw 0
 SPLITS_V1 = DATA / "splits"
 TEST_LIST = SPLITS_V1 / "test.txt"       # the 500 paper test structures (identical in splits_v2)
 POOL2000 = DATA / "T13" / "trainval_N2000" / "samples"   # own record, base 20261125, N <= 2000 train + val
@@ -112,8 +130,16 @@ class JobSpec:
         return max(0.25, self.n / 2000.0) if self.n >= 1000 else 0.25
 
 
-def _pool_for(n: int) -> Path:
-    return POOL5000 if n > 2000 else POOL2000
+def draw_dir(draw: int) -> Path:
+    """The folder of split draw `draw`: data/splits_v2 itself for draw 0, data/splits_v2/draw<k> otherwise."""
+    return SPLITS_V2 if int(draw) == 0 else SPLITS_V2 / f"draw{int(draw)}"
+
+
+def splits_for_seed(seed: int) -> Path:
+    """The split draw a sweep / EC-04 / mask job of this training seed uses (SPLIT_DRAW)."""
+    if int(seed) not in SPLIT_DRAW:
+        raise KeyError(f"seed {seed} has no split draw (SPLIT_DRAW: {SPLIT_DRAW})")
+    return draw_dir(SPLIT_DRAW[int(seed)])
 
 
 def _lists(n: int, splits: Path) -> tuple[Path, Path]:
@@ -150,25 +176,40 @@ def all_jobs(label_set: str = "v2", seeds=SEEDS) -> dict[str, JobSpec]:
                                      label_set, "T25 main network: N 2000, 5000 epochs, one own record per structure")
     for n in SWEEP_N:
         for s in seeds:
-            tr, va = _lists(n, SPLITS_V2)
-            jobs[sweep_name(n, s)] = JobSpec(sweep_name(n, s), "sweep", n, s, SWEEP_EPOCHS, EDGE_FULL, _pool_for(n),
-                                             tr, va, label_set, f"T25 population-size sweep: N {n}, {SWEEP_EPOCHS} epochs")
+            tr, va = _lists(n, splits_for_seed(s))
+            jobs[sweep_name(n, s)] = JobSpec(sweep_name(n, s), "sweep", n, s, SWEEP_EPOCHS, EDGE_FULL, POOL5000,
+                                             tr, va, label_set, f"T25 population-size sweep: N {n}, {SWEEP_EPOCHS} epochs, "
+                                                                f"split draw {SPLIT_DRAW[s]}")
     for arm, edge in EC04_ARMS.items():
         for s in seeds:
-            tr, va = _lists(EC04_N, SPLITS_V2)
-            jobs[ec04_name(arm, s)] = JobSpec(ec04_name(arm, s), "ec04", EC04_N, s, SWEEP_EPOCHS, edge, POOL2000, tr, va,
-                                              label_set, f"T25 EC-04 edge-input ablation, N {EC04_N}: {EC04_LABEL[arm]}")
+            tr, va = _lists(EC04_N, splits_for_seed(s))
+            jobs[ec04_name(arm, s)] = JobSpec(ec04_name(arm, s), "ec04", EC04_N, s, SWEEP_EPOCHS, edge, POOL5000, tr, va,
+                                              label_set, f"T25 EC-04 edge-input ablation, N {EC04_N}: {EC04_LABEL[arm]}, "
+                                                         f"split draw {SPLIT_DRAW[s]}")
     return jobs
 
 
 def mock_jobs(label_set: str = "orig") -> dict[str, JobSpec]:
-    """One tiny job per job type: N = 100 from data/T13/trainval_N2000 and data/splits (the paper's unions), 3 epochs."""
-    tr, va = _lists(100, SPLITS_V1)
+    """Tiny jobs, 3 epochs, N = 100 of the real lists: the main network (draw 0, data/T13/trainval_N2000), the sweep at
+    every split draw (seeds 123-125 -> draws 0-2, data/T25_pool5000), each EC-04 arm on seed 124's draw, and (WP-C) the
+    two mask arms on the mask pilot's structures (d_mask_train.mock_specs; left out while there is no pilot)."""
+    tag = "" if label_set == "orig" else f"_{label_set}"
     out = {}
-    for kind, edge in (("main", EDGE_FULL), ("sweep", EDGE_FULL), ("ec04_real_orient", "cpsd_real_orient"),
-                       ("ec04_mag_orient", "cpsd_mag_orient"), ("ec04_orient", "geom_orient")):
-        nm = f"t25m_{kind}_N100_s123" + ("" if label_set == "orig" else f"_{label_set}")
-        out[nm] = JobSpec(nm, "mock", 100, 123, 3, edge, POOL2000, tr, va, label_set, f"T25 mock of {kind}")
+    tr, va = _lists(100, SPLITS_V2)
+    nm = f"t25m_main{tag}_N100_s123"
+    out[nm] = JobSpec(nm, "mock", 100, 123, 3, EDGE_FULL, POOL2000, tr, va, label_set, "T25 mock of main (draw 0)")
+    for s in SEEDS:
+        tr, va = _lists(100, splits_for_seed(s))
+        nm = f"t25m_sweep{tag}_N100_s{s}"
+        out[nm] = JobSpec(nm, "mock", 100, s, 3, EDGE_FULL, POOL5000, tr, va, label_set,
+                          f"T25 mock of sweep (draw {SPLIT_DRAW[s]})")
+    for arm, edge in EC04_ARMS.items():
+        tr, va = _lists(100, splits_for_seed(124))
+        nm = f"t25m_ec04_{arm}{tag}_N100_s124"
+        out[nm] = JobSpec(nm, "mock", 100, 124, 3, edge, POOL5000, tr, va, label_set, f"T25 mock of ec04 {arm} (draw 1)")
+    if (HERE / "d_mask_train.py").exists():
+        import d_mask_train
+        out.update({sp.name: sp for sp in d_mask_train.mock_specs(label_set)})
     return out
 
 
@@ -194,6 +235,31 @@ def run_seed(name: str) -> int | None:
     import re
     m = re.search(r"_s(\d+)$", name)
     return int(m.group(1)) if m else None
+
+
+def node_mode(run_dir: Path, ckpt: str | None = None) -> str:
+    """The node input a run was trained on: config.json pipeline_options.node_feature_mode (default "psd"); with
+    `ckpt`, checked against that checkpoint's node_feat_dim (401 <=> psd_mask)."""
+    cj = Path(run_dir) / "config.json"
+    mode = "psd"
+    if cj.exists():
+        mode = (json.loads(cj.read_text(encoding="utf-8")).get("pipeline_options") or {}).get("node_feature_mode") or "psd"
+    if ckpt is not None and (Path(run_dir) / "checkpoints" / f"{ckpt}.pt").exists():
+        dim = ckpt_info(run_dir, ckpt)["node_dim"]
+        if (dim == 401) != (mode == "psd_mask"):
+            raise RuntimeError(f"{run_dir}: node mode {mode!r} but checkpoint node_feat_dim {dim}")
+    return mode
+
+
+def node_input(x: np.ndarray, mode: str, measured=None) -> np.ndarray:
+    """A network's node input from in-memory 400-d features: x itself for "psd"; for "psd_mask" x plus the measured
+    flag (1 at the node indices `measured`, 0 elsewhere; measured=None = every node measured)."""
+    if mode == "psd":
+        return x
+    if mode == "psd_mask":
+        import EdgeGATConv_Modal_GNN as eg
+        return eg.append_node_flag(x, measured)
+    raise ValueError(f"node mode {mode!r} has no in-memory input builder")
 
 
 def ckpt_info(run_dir: Path, ckpt: str = "best_model") -> dict:
@@ -237,9 +303,30 @@ def test_sets() -> dict[str, TestSet]:
     return out
 
 
-def test_files(name_or_dir: str, limit: int | None = None) -> list[Path]:
+DROPPED_NO_LABEL: dict[str, list[str]] = {}     # set name -> samples left out: the label set has no labels for them
+
+
+def label_filter(files: list[Path], label_set: str, set_name: str = "") -> list[Path]:
+    """`files` without the structures `label_set` has no labels for (label_sets.available; under v2 that is only T5
+    fresh_test sample_0117, which no T25 test set holds).  Only Ng = 2 samples can need the v2 override, so only those
+    are opened.  The dropped names are logged and kept in DROPPED_NO_LABEL[set_name]."""
+    if label_set == "orig":
+        return list(files)
+    import label_sets as LS
+    keep, drop = [], []
+    for f in files:
+        (keep if "_Ng2_" not in Path(f).name or LS.available(f, label_set) else drop).append(f)
+    DROPPED_NO_LABEL[set_name or "?"] = [Path(f).name for f in drop]
+    if drop:
+        log(f"[labels] {set_name}: {len(drop)} structure(s) without {label_set} labels left out: "
+            + ", ".join(Path(f).name for f in drop))
+    return keep
+
+
+def test_files(name_or_dir: str, limit: int | None = None, label_set: str | None = None) -> list[Path]:
     """The structures of a test set: the 500 paper test names (data/splits/test.txt) for the paper-structure sets,
-    every *.npz of the folder for the T24 sets and for an explicit directory."""
+    every *.npz of the folder for the T24 sets and for an explicit directory.  With label_set, the structures that
+    label set has no labels for are left out and counted (label_filter)."""
     ts = test_sets().get(name_or_dir)
     if ts is None:
         d = Path(name_or_dir)
@@ -256,6 +343,8 @@ def test_files(name_or_dir: str, limit: int | None = None) -> list[Path]:
         miss = [f for f in files if not f.exists()]
         if miss:
             raise SystemExit(f"{len(miss)} samples of {ts.name} missing, e.g. {miss[0]}")
+    if label_set:
+        files = label_filter(files, label_set, ts.name)
     return files[:limit] if limit else files
 
 
@@ -277,7 +366,21 @@ def sample_index(name: str) -> int:
 
 
 # ------------------------------------------------------------------------------------------ datasets / labels
-def load_dataset(files: list[Path], edge: str, label_set: str = "orig"):
+def load_dataset(files: list[Path], edge: str, label_set: str = "orig", node_mode: str = "psd"):
+    """Evaluation dataset (see _load_dataset) with the node input of a network of node mode `node_mode`: "psd_mask"
+    appends the measured flag from each sample's mask_sensor_nodes - all ones for a sample without them (every stored
+    dense input: every node measured).  The module's node mode is restored afterwards."""
+    import EdgeGATConv_Modal_GNN as eg
+
+    prev = eg.NODE_FEATURE_MODE
+    eg.set_node_feature_mode(node_mode)
+    try:
+        return _load_dataset(files, edge, label_set)
+    finally:
+        eg.set_node_feature_mode(prev)
+
+
+def _load_dataset(files: list[Path], edge: str, label_set: str = "orig"):
     """Evaluation dataset of `files` for a network of edge mode `edge` (T25 edge modes installed).
 
     label_set "orig": the stored labels (EdgeGATConv_Modal_GNN.Phase2AEdgeDataset, signed targets).

@@ -142,18 +142,21 @@ def edges(mode: str, coh: np.ndarray, o: np.ndarray) -> np.ndarray:
 
 def infer_job(net: str, spec: dict | None = None) -> list[dict]:
     """spec (T25, additive; None = T19's own behaviour): {"run_dir", "edge", "arm", "seed", "ckpt" (default best_model),
-    "pred_dir" (optional: per-node predictions of every case are written there as <net>.npz), "bridges" (optional subset)} - any network, no T17 registry."""
+    "pred_dir" (optional: per-node predictions of every case are written there as <net>.npz), "bridges" (optional subset),
+    "node_mode" (optional, default "psd"; "psd_mask" appends the measured flag: ceiling all 1, *_hybrid the sensor nodes,
+    *_fegraph the FE nodes nearest the sensors)} - any network, no T17 registry."""
     import torch
     import fr_edge_modes
     import s6_decomposition as S6
 
     # thread count moves inference in the last float32 bit (CLAUDE.md): each network runs at its reference's
     # count - the paper network at s6's 2, the T17 networks at torch's default, as q_eval's real_zeroshot ran
-    ck_name, sink = "best_model", {}
+    ck_name, sink, node_mode = "best_model", {}, "psd"
     if spec is not None:
         torch.set_num_threads(2)                      # CLAUDE.md rule 4 (new networks have no reference thread count)
         rd, mode, recs = Path(spec["run_dir"]), spec["edge"], OWN
         arm_name, seed, ck_name = spec["arm"], spec["seed"], spec.get("ckpt", "best_model")
+        node_mode = spec.get("node_mode", "psd")
     elif net == PAPER_NET:
         torch.set_num_threads(2)
         rd, mode, recs, arm_name, seed = C.RUNS / C.sweep_run_name(C.MAIN_N), "cpsd_full", ("paper",), "paper", C.SEED
@@ -193,6 +196,12 @@ def infer_job(net: str, spec: dict | None = None) -> list[dict]:
                   ("field", "zeroshot_fegraph", ei_r[:, m_fe], x_r[:n_fe], edges(mode, ea_r[m_fe], o_hyb[m_fe]),
                    n_fe, "fe")]
         for rec, v, ei, x, ea, n, topo in cases:
+            if node_mode == "psd_mask":               # T25 (additive): the measured flag of the case
+                import EdgeGATConv_Modal_GNN as eg
+                measured = None if v == "ceiling" else (sensor_idx if topo == "hybrid" else nearest_fe)
+                x = eg.append_node_flag(x, measured)
+            elif node_mode != "psd":
+                raise ValueError(f"node mode {node_mode!r} not supported here")
             p, f = S6.infer(model, fstats, ei, x, ea, n)
             if spec is not None and spec.get("pred_dir"):
                 sink[f"{s}|{rec}|{v}"] = np.asarray(p, np.float32)

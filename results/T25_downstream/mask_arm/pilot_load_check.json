@@ -15,12 +15,12 @@
   "graphs_node_labels_ids_equal_T13_all_pools": true,
   "orientation_columns_equal_T13_all_pools": true,
   "dense_entries_inputs_equal_T13": true,
-  "sparse_entries_x_differs_from_T13": "75/75",
+  "sparse_entries_x_differs_from_T13": "80/80",
   "epoch0_batches": 2,
   "epoch0_graphs": 20,
   "batches_finite": true,
   "draws_csv": "C:\\MyFolder\\Individual_Study_Syllabus\\GNN_PBSHM\\Linkspan_GNN\\Linkspan_GNN_OMA_Diff_Exc\\data\\T25_mask_pilot\\load_check\\variant_draws.csv",
-  "load_s": 2.3,
-  "total_s": 2.6,
+  "load_s": 0.7,
+  "total_s": 0.9,
   "pass": true
 }

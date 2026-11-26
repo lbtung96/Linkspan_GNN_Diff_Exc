@@ -15,7 +15,8 @@ the three checkpoints on request) - one folder per set under results/T25_downstr
                        (each structure averaged over the seeds, difference per structure, stratified bootstrap 95 %)
   robust_per_mode.csv  the same per mode (EC-05: which modes lose out)
 
-The sealed T24 sets are not robustness sets and are refused here.
+The sealed T24 sets are not robustness sets and are refused here.  Node input (psd_mask networks: every node of a stored
+test input is measured, flag 1) and the v2 label filter are d_score's.
 """
 
 from __future__ import annotations
@@ -84,7 +85,7 @@ def contrasts(per_set: dict[str, list[dict]]) -> tuple[list[dict], list[dict]]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--nets", nargs="+", default=None)
-    ap.add_argument("--group", choices=["main", "sweep", "ec04", "mask", "mock"], default=None)
+    ap.add_argument("--group", choices=["main", "sweep", "ec04", "mask", "maskflag", "mock"], default=None)
     ap.add_argument("--sets", nargs="+", default=["all"])
     ap.add_argument("--ckpts", nargs="+", default=["best_model"])
     ap.add_argument("--label-set", default="v2", choices=["orig", "v2"],

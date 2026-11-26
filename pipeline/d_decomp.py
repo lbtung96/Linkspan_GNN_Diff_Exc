@@ -18,6 +18,12 @@ The three comparisons of the paper (mean over the three records first, per bridg
 (a) -> (b) is what measuring only at the sensors costs, (b) -> (c) what real recordings cost beyond that.  The other T19 cases
 (prop_fegraph, zeroshot_fegraph) and both frames for every case stay in decomposition.csv.gz.
 
+Node input of a psd_mask network (the maskflag arm; the mode is read from the run folder), flag = 1 where the case
+measures, 0 where it propagates (u_decomposition.infer_job, spec["node_mode"]):
+  ceiling                         every FE node simulated and read: all 1
+  prop_hybrid, zeroshot_hybrid    the hybrid graph's sensor nodes 1, every FE node (propagated) 0
+  prop_fegraph, zeroshot_fegraph  the FE subgraph has no sensor node; the FE nodes nearest the sensors
+                                  (nearest_fe_node_idx) are flagged 1 as the measurement locations, the rest 0
 Edge inputs by the network's edge mode (u_decomposition.edges -> fr_edge_modes.edge_input).  Threads: 2 (CLAUDE.md rule 4; the
 T17 networks' T19 rows were made at torch's default count, so --gate tolerates the 2e-7 last-bit difference).
 
@@ -51,7 +57,8 @@ def spec_of(net: str, ckpt: str, bridges, pred_dir: Path | None) -> dict:
     rd = D.resolve_run(net)
     info = D.ckpt_info(rd, ckpt)
     return {"run_dir": str(rd), "edge": info["edge"], "arm": D.run_group(net), "seed": D.run_seed(net), "ckpt": ckpt,
-            "bridges": list(bridges) if bridges else None, "pred_dir": str(pred_dir) if pred_dir else None}
+            "bridges": list(bridges) if bridges else None, "pred_dir": str(pred_dir) if pred_dir else None,
+            "node_mode": D.node_mode(rd, ckpt)}
 
 
 def _job(args):
@@ -121,7 +128,7 @@ def gate_t19(workers: int) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--nets", nargs="+", default=None)
-    ap.add_argument("--group", choices=["main", "sweep", "ec04", "mask", "mock"], default=None)
+    ap.add_argument("--group", choices=["main", "sweep", "ec04", "mask", "maskflag", "mock"], default=None)
     ap.add_argument("--ckpt", default="best_model")
     ap.add_argument("--bridges", nargs="+", default=None)
     ap.add_argument("--workers", type=int, default=4)
@@ -163,6 +170,8 @@ def main() -> int:
     D.write_json(out / "gates.json", gates)
     D.write_json(out / "meta.json", {"nets": a.nets, "ckpt": a.ckpt, "bridges": a.bridges or list(D.C.LOOCV),
                                      "sims": "data/T19/sims (T19, reused)", "records": list(U.OWN), "threads": 2,
+                                     "node_modes": {n: s["node_mode"] for n, s in specs},
+                                     "psd_mask_flag": "ceiling all 1; *_hybrid sensor nodes 1; *_fegraph nearest-FE nodes 1",
                                      "panels": {t: f"{v} vs {c}" for t, v, c, _ in PANELS}, "mock": a.mock,
                                      "wall_s": round(time.time() - t0, 1)})
     for s in summ:

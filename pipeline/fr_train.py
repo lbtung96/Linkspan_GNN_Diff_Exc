@@ -68,7 +68,7 @@ class Job:
     note: str = ""
     extra: dict = field(default_factory=dict, compare=False, hash=False)
     shape_loss: str = "mse"       # "mse" | "signinv" (GraphSAGE_Modal_GNN.signinv_shape_loss)
-    node_feature_mode: str = "psd"  # "psd" | "amp" (EdgeGATConv_Modal_GNN.NODE_FEATURE_MODES)
+    node_feature_mode: str = "psd"  # "psd" | "amp" | "psd_mask" (EdgeGATConv_Modal_GNN.NODE_FEATURE_MODES)
     label_set: str = "orig"       # "orig" | "v2" (label_sets.py, T23): the labels training and validation read
 
 

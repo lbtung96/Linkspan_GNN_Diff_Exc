@@ -12,17 +12,18 @@ the masking (not by extra excitation records).
 Layouts (analysis 3 / E14 stage 3, `stage3_sensor_sweep.station_nodes`, imported unchanged): n stations per
 girder line at x = L(1 - k/n), k = 0..n-1, snapped to nodes; front beam always measured, hinge line never;
 family `outer` (the two outermost girders, 2n sensors) or `all` (every girder, Ng*n sensors), n in LEVELS.
-Plus `dense` (every node measured: the stored T13 features, byte for byte).
+Sparse only (user decision 2026-11-26): no `dense` entry - the dense end of the comparison is the main / sweep
+network's, so EC-30's contrast is dense-trained vs mask-trained.  (DENSE_IN_MENU = True restores the earlier menu.)
 
 Assignment.  For structure idx the menu is MENU_ORDER resolved to sensor sets, with layouts that resolve
-to the same node set as an earlier entry (Ng = 2: outer == all) or that cannot be built (two stations on
-one node) dropped; then
+to the same node set as an earlier entry (Ng = 2: outer == all, so 9 entries; 18 otherwise) or that cannot be
+built (two stations on one node) dropped; then
 
     pick = np.random.default_rng(np.random.SeedSequence([MASK_LAYOUT_BASE, idx])).choice(len(menu), K, replace=False)
 
-and pool k holds layout menu[pick[k]].  Pool 0 also serves as the validation input (fr_train reads the
-validation files from pools[0]), so the validation set is one fixed draw per structure from the training
-distribution.  Every structure of the N = 2000 union is written to every pool, whatever its train/val role.
+and pool k holds layout menu[pick[k]].  Pool 0 also serves as the validation input (fr_train builds the
+validation set once, from pools[0]; only the training set is a records.VariantSet), so the validation input is one
+fixed masked draw per structure, the same in every epoch and for every seed.  Every structure of the N = 2000 union is written to every pool, whatever its train/val role.
 
 Masked inputs: E14 stage 2 `propagated_inputs` (E5 order 'A'), line for line, extended to also return the
 row scale and the two matched-frequency CPSD arrays, so every excitation-dependent key of the sample is
@@ -52,7 +53,7 @@ REC_BASE = H.TRAIN_EXC_BASE          # 20261125: the structures' own record (T13
 K = 4                                # pools = layouts per structure (memory: as T17's four record pools)
 LEVELS = (1, 2, 3, 4, 5, 6, 8, 10, 12)
 FAMILIES = ("outer", "all")
-DENSE_IN_MENU = True                 # `dense` is one menu entry, drawn like any other
+DENSE_IN_MENU = False                # sparse layouts only (2026-11-26); True = `dense` as one more menu entry
 MENU_ORDER = (("dense", "dense", 0),) + tuple((f"{fam}_n{n:02d}", fam, n) for fam in FAMILIES for n in LEVELS)
 if not DENSE_IN_MENU:
     MENU_ORDER = MENU_ORDER[1:]

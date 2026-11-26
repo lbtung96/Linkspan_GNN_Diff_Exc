@@ -180,3 +180,140 @@ def loss_curves(h: dict, out_dir: Path, stem: str, mark_best: dict | None = None
                             handletextpad=0.5, borderpad=0.35, labelspacing=0.25, borderaxespad=0.3)
             leg.get_frame().set_edgecolor("#d4d4d0"); leg.get_frame().set_linewidth(0.5)
         save(fig, out_dir, stem, dpi=600)
+
+
+# ---------------------------------------------------------------- mode-shape grids (the archive's s10 fig8 / fig13 / fig15)
+# Ported from the archive's Final_results_for_paper/pipeline/s10_figures.py (draw_modeshapes_2x2, draw_real_modeshapes) and
+# the previous paper's experiments/E2_training_distribution/figures/{figstyle.mode_shape_cmap, plot_representative_modeshapes
+# (_style, NODE_EDGE, fonts)} - the same geometry, colormap and labelling, without importing the archive.
+from matplotlib.cm import ScalarMappable  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap, Normalize  # noqa: E402
+from matplotlib.ticker import MultipleLocator  # noqa: E402
+
+MODE_SHAPE_CMAP = LinearSegmentedColormap.from_list("mode_shape_bwr", ["#3B4CC0", "#FFFFFF", "#B40426"], N=256)
+NODE_EDGE = "#333333"
+FONT_HEAD, FONT_ROW, HOLLOW = 8.0, 8.5, "#e1e0d9"
+
+
+def _shape_style(ax, show_x: bool, show_y: bool) -> None:
+    ax.set_aspect("equal", adjustable="box")
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    for side in ("left", "bottom"):
+        ax.spines[side].set_color(AXIS_COLOR); ax.spines[side].set_linewidth(0.6)
+    ax.xaxis.set_major_locator(MultipleLocator(5)); ax.yaxis.set_major_locator(MultipleLocator(5))
+    ax.tick_params(colors=AXIS_COLOR, labelcolor=INK_PRIMARY, labelsize=FONT_TICK, width=0.6, length=2.2, pad=1.5,
+                   labelbottom=show_x, labelleft=show_y)
+    if show_x:
+        ax.set_xlabel("$x$ (m)", fontsize=FONT_LABEL, color=INK_PRIMARY, labelpad=1.5)
+    if show_y:
+        ax.set_ylabel("$y$ (m)", fontsize=FONT_LABEL, color=INK_PRIMARY, labelpad=1.5)
+
+
+def _node_size(xy: np.ndarray, ax_w: float, span: float) -> float:
+    dist = np.sqrt(((xy[:, None, :] - xy[None, :, :]) ** 2).sum(-1))
+    np.fill_diagonal(dist, np.inf)
+    return float(np.clip(0.88 * float(np.median(dist.min(axis=1))) * ax_w / span * 72.0, 2.5, 9.0)) ** 2
+
+
+def _colorbar(fig, x: float, y: float, w: float, h: float) -> None:
+    cax = fig.add_axes([x, y, w, h])
+    cb = fig.colorbar(ScalarMappable(Normalize(-1.0, 1.0), MODE_SHAPE_CMAP), cax=cax, ticks=[-1.0, -0.5, 0.0, 0.5, 1.0])
+    cb.outline.set_linewidth(0.5); cb.outline.set_edgecolor(AXIS_COLOR)
+    cb.ax.tick_params(labelsize=FONT_TICK, colors=AXIS_COLOR, labelcolor=INK_PRIMARY, width=0.6, length=2.2)
+    cb.set_label("Normalised amplitude", fontsize=FONT_LABEL, color=INK_PRIMARY, labelpad=3)
+
+
+def modeshapes_2x2(xy: np.ndarray, target: np.ndarray, pred: np.ndarray, macs: dict, out_dir: Path, stem: str,
+                   note: str | None = None) -> None:
+    """s10's draw_modeshapes_2x2: (FE target, GNN prediction) pairs, the modes as a 2 x 2 grid of blocks (B1 T1 / B2 T2),
+    170 mm wide; fields max-abs normalised by the caller; the MAC printed above each prediction."""
+    pad = 0.6
+    u0, u1 = xy[:, 0].min() - pad, xy[:, 0].max() + pad
+    v0, v1 = xy[:, 1].min() - pad, xy[:, 1].max() + pad
+    left, cbar_gap, cbar_w, right = 0.40, 0.14, 0.08, 0.64
+    in_gap, pair_gap, row_gap, top, bottom = 0.10, 0.30, 0.26, 0.36, 0.40 + (0.22 if note else 0.0)
+    width = A4_TEXT_WIDTH_IN
+    ax_w = (width - left - cbar_gap - cbar_w - right - 2 * in_gap - pair_gap) / 4
+    ax_h = ax_w * (v1 - v0) / (u1 - u0)
+    grid_h = 2 * ax_h + row_gap
+    height = top + grid_h + bottom
+    size = _node_size(xy, ax_w, u1 - u0)
+    with default_style(), plt.style.context("default"):
+        fig = plt.figure(figsize=(width, height))
+        for k, mode in enumerate(MODE_NAMES):
+            r, g = divmod(k, 2)
+            y_in = height - top - (r + 1) * ax_h - r * row_gap
+            for c, (head, field) in enumerate((("FE target", target), ("GNN prediction", pred))):
+                x_in = left + g * (2 * ax_w + in_gap + pair_gap) + c * (ax_w + in_gap)
+                ax = fig.add_axes([x_in / width, y_in / height, ax_w / width, ax_h / height])
+                ax.scatter(xy[:, 0], xy[:, 1], c=field[:, k], cmap=MODE_SHAPE_CMAP, vmin=-1.0, vmax=1.0, s=size,
+                           edgecolors=NODE_EDGE, linewidths=0.25, zorder=2)
+                ax.set_xlim(u0, u1); ax.set_ylim(v0, v1)
+                _shape_style(ax, show_x=(r == 1), show_y=(g == 0 and c == 0))
+                if r == 0:
+                    ax.text(0.5, 1.0 + 0.18 / ax_h, head, transform=ax.transAxes, ha="center", va="bottom",
+                            fontsize=FONT_HEAD, color=INK_PRIMARY, fontweight="bold")
+                if c == 0:
+                    ax.text(0.0, 1.0 + 0.035 / ax_h, mode, transform=ax.transAxes, ha="left", va="bottom",
+                            fontsize=FONT_ROW, fontweight="bold", color=INK_PRIMARY)
+                else:
+                    ax.text(1.0, 1.0 + 0.035 / ax_h, "MAC = %.3f" % macs[mode], transform=ax.transAxes, ha="right",
+                            va="bottom", fontsize=FONT_TICK, color=INK_PRIMARY)
+        _colorbar(fig, (width - right - cbar_w) / width, (height - top - grid_h) / height, cbar_w / width, grid_h / height)
+        if note:
+            fig.text(left / width, 0.04 / height, note, ha="left", va="bottom", fontsize=6.5, color=AXIS_COLOR)
+        save(fig, out_dir, stem, dpi=600)
+
+
+def real_modeshapes(r: dict, cases: list, out_dir: Path, stem: str, note: str | None = None) -> None:
+    """s10's draw_real_modeshapes for one bridge: rows B1..T2; columns FE target, SSI at the sensor nodes (the FE nodes
+    hollow), then one prediction per case over the FE nodes with its MAC vs SSI (sensor nodes) and vs the FE target.
+    r: {"xy", "xy_sens", "target", "ssi", "pred": {case: (n_fe, 4)}, "mac": {case: {mode: (fe, ssi)}}};
+    cases: [(key, column head)]."""
+    xy, xs = r["xy"], r["xy_sens"]
+    both = np.vstack([xy, xs])
+    pad = 0.6
+    u0, u1 = both[:, 0].min() - pad, both[:, 0].max() + pad
+    v0, v1 = both[:, 1].min() - pad, both[:, 1].max() + pad
+    cols = [("FE target", "target", None), ("SSI\n(sensor nodes)", "ssi", None)] + [(h, "pred", v) for v, h in cases]
+    left, cbar_gap, cbar_w, right = 0.58, 0.14, 0.08, 0.64
+    in_gap, group_gap, row_gap, bottom = 0.10, 0.16, 0.36, 0.40 + (0.22 if note else 0.0)
+    top = 0.30 + 0.25
+    width = A4_TEXT_WIDTH_IN
+    ax_w = (width - left - cbar_gap - cbar_w - right - (len(cols) - 1) * in_gap - group_gap) / len(cols)
+    ax_h = ax_w * (v1 - v0) / (u1 - u0)
+    grid_h = len(MODE_NAMES) * ax_h + (len(MODE_NAMES) - 1) * row_gap
+    height = top + grid_h + bottom
+    size = _node_size(xy, ax_w, u1 - u0)
+    kw = dict(cmap=MODE_SHAPE_CMAP, vmin=-1.0, vmax=1.0, s=size, edgecolors=NODE_EDGE, linewidths=0.25, zorder=2)
+    with default_style(), plt.style.context("default"):
+        fig = plt.figure(figsize=(width, height))
+        for i, mode in enumerate(MODE_NAMES):
+            y_in = height - top - (i + 1) * ax_h - i * row_gap
+            for c, (head, key, v) in enumerate(cols):
+                x_in = left + c * (ax_w + in_gap) + (group_gap if c >= 2 else 0.0)
+                ax = fig.add_axes([x_in / width, y_in / height, ax_w / width, ax_h / height])
+                if key == "ssi":
+                    ax.scatter(xy[:, 0], xy[:, 1], s=size * 0.5, facecolors="none", edgecolors=HOLLOW, linewidths=0.5, zorder=1)
+                    ax.scatter(xs[:, 0], xs[:, 1], c=r["ssi"][:, i], **kw)
+                else:
+                    field = r["target"] if key == "target" else r["pred"][v]
+                    ax.scatter(xy[:, 0], xy[:, 1], c=field[:, i], **kw)
+                ax.set_xlim(u0, u1); ax.set_ylim(v0, v1)
+                _shape_style(ax, show_x=(i == len(MODE_NAMES) - 1), show_y=(c == 0))
+                if i == 0:
+                    ax.text(0.5, 1.0 + 0.32 / ax_h, head, transform=ax.transAxes, ha="center", va="bottom", fontsize=7.0,
+                            color=INK_PRIMARY, fontweight="bold")
+                if v is not None:
+                    fe, sv = r["mac"][v][mode]
+                    ax.text(1.0, 1.0 + 0.035 / ax_h, "MAC$_{\\mathrm{SSI}}$ = %.3f" % sv, transform=ax.transAxes,
+                            ha="right", va="bottom", fontsize=FONT_TICK, color=INK_PRIMARY)
+                    ax.text(1.0, 1.0 + 0.165 / ax_h, "MAC$_{\\mathrm{FE}}$ = %.3f" % fe, transform=ax.transAxes,
+                            ha="right", va="bottom", fontsize=FONT_TICK, color=INK_PRIMARY)
+            fig.text(0.02 / width, (y_in + ax_h / 2) / height, mode, ha="left", va="center", fontsize=FONT_ROW,
+                     fontweight="bold", color=INK_PRIMARY)
+        _colorbar(fig, (width - right - cbar_w) / width, (height - top - grid_h) / height, cbar_w / width, grid_h / height)
+        if note:
+            fig.text(left / width, 0.04 / height, note, ha="left", va="bottom", fontsize=6.5, color=AXIS_COLOR)
+        save(fig, out_dir, stem, dpi=600)

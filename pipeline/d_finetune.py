@@ -1,8 +1,14 @@
 """T25 - leak-free leave-one-bridge-out fine-tuning on the nine real bridges (archive s7_finetune, own-record networks).
 
-    python tools/run_stage.py pipeline/d_finetune.py --nets t25_main_N2000_s123 ... \
-        --variants full head_only frozen_processor [--start-ckpt best_model] [--val-offsets 1] [--workers 4]
-    python tools/run_stage.py pipeline/d_finetune.py --mock          # 2 folds, 3 epochs, one stand-in network
+    python tools/run_stage.py pipeline/d_finetune.py --nets t25_main_N2000_s123 ... [--start-ckpt best_model] [--workers 4]
+        # the default plan: full x validation offsets 1-8, head_only and frozen_processor at offset 1
+    python tools/run_stage.py pipeline/d_finetune.py --nets ... --variants full head_only --val-offsets 1 2   # a custom plan
+    python tools/run_stage.py pipeline/d_finetune.py --mock          # 2 folds, 3 epochs, the default plan reduced
+
+Plan.  With neither --variants nor --val-offsets the DEFAULT plan runs (PLAN_DEFAULT): variant `full` at every
+validation-bridge offset 1-8 (each fold once per validation bridge: the rotation), `head_only` and `frozen_processor`
+at offset 1 only (s7's "next bridge").  Giving --variants and/or --val-offsets runs their cross product instead
+(missing one defaults to full / 1).
 
 Protocol (s7, unchanged unless listed): nested leave-one-out over the nine bridges (fr_common.LOOCV); for held-out bridge
 t the validation bridge is LOOCV[(i + offset) % 9] (offset 1 = "the next one", the archive), the other seven train, t is
@@ -31,6 +37,9 @@ predictions of the zero-shot and the fine-tuned network (hybrid graph, every nod
 Writes results/T25_downstream/finetune/{finetune.csv, paired_changes.csv (per bridge), paired_summary.csv (mean change, bootstrap
 over the nine bridges, bridges improved), meta.json, preds/}.
 Torch threads: 2 per process.
+
+Node input: a network trained with the measured flag (psd_mask, read from its run folder) gets 1 at the hybrid graph's
+sensor nodes (the recordings) and 0 at every FE node (propagated) - in training folds and scoring alike.
 """
 
 from __future__ import annotations
@@ -58,18 +67,21 @@ TRAINABLE = {"full": None,
              "head_only": ("node_decoder", "freq_head"),
              "frozen_processor": ("node_encoder", "edge_encoder", "node_decoder", "freq_head")}
 GRAPH_ROOT = D.REPO / "phase3_real_graphs"
+PLAN_DEFAULT = (("full", tuple(range(1, 9))), ("head_only", (1,)), ("frozen_processor", (1,)))
+PLAN_MOCK = (("full", (1, 2)), ("head_only", (1,)), ("frozen_processor", (1,)))
 
 _DATA: dict = {}
 
 
-def load_bridges(edge: str) -> dict:
-    """The nine bridges' graphs with the network's edge input (data/field_inputs_v2, hybrid graphs)."""
+def load_bridges(edge: str, node_mode: str = "psd") -> dict:
+    """The nine bridges' graphs with the network's edge and node input (data/field_inputs_v2, hybrid graphs; psd_mask:
+    flag 1 at the sensor nodes, 0 at the FE nodes)."""
     import dgl
     import torch
     import fr_edge_modes
     import s5_zeroshot as S5
 
-    key = ("data", edge)
+    key = ("data", edge, node_mode)
     if key in _DATA:
         return _DATA[key]
     raw = S5.load_structures(D.C.REAL_FEATURES)
@@ -80,7 +92,7 @@ def load_bridges(edge: str) -> dict:
             raise RuntimeError(f"{s}: graph_package edge_index differs from the field inputs")
         e_in = fr_edge_modes.edge_input(edge, d["ea"], fr_edge_modes.orientation({"edge_attr_geom": pkg["edge_attr_geom"]}))
         g = dgl.graph((d["ei"][0], d["ei"][1]), num_nodes=d["n"])
-        g.ndata["x"] = torch.tensor(np.asarray(d["x"], np.float32))
+        g.ndata["x"] = torch.tensor(np.asarray(D.node_input(np.asarray(d["x"], np.float32), node_mode, d["sensor_idx"]), np.float32))
         g.edata["edge_x"] = torch.tensor(e_in, dtype=torch.float32)
         out[s] = {"graph": g, "sensor_idx": d["sensor_idx"], "y_ssi": torch.tensor(d["y_ssi"], dtype=torch.float32),
                   "y_ssi_np": d["y_ssi"], "ssi_freq": d["ssi_freq"], "fe_t": d["fe_t_det"], "fe_freq": d["fe_freq"],
@@ -118,13 +130,14 @@ def _set_trainable(model, variant: str):
 
 def fold(task: tuple) -> dict:
     (net, run_dir, edge, variant, start_ckpt, held, offset, epoch0, shape_loss, max_epochs, patience) = task
+    node_mode = D.node_mode(Path(run_dir), start_ckpt)
     import torch
     import torch.nn.functional as F
     import GraphSAGE_Modal_GNN as gs
 
     torch.set_num_threads(D.THREADS)
     t0 = time.time()
-    data = load_bridges(edge)
+    data = load_bridges(edge, node_mode)
     model, fstats, _, checkpoint = D.load_net(Path(run_dir), start_ckpt)
     torch.manual_seed(FOLD_SEED)
     np.random.seed(FOLD_SEED)
@@ -180,7 +193,8 @@ def fold(task: tuple) -> dict:
     n_fe = d["n_fe"]
     rows = []
     for m, name in enumerate(D.MODES):
-        rows.append({"net": net, "group": D.run_group(net), "seed": D.run_seed(net), "edge": edge, "variant": variant,
+        rows.append({"net": net, "group": D.run_group(net), "seed": D.run_seed(net), "edge": edge, "node_mode": node_mode,
+                     "variant": variant,
                      "start_ckpt": start_ckpt, "epoch0_eligible": int(epoch0), "shape_loss": shape_loss, "val_offset": offset,
                      "held_out": held, "val_struct": val, "n_train": len(train_s), "mode": name,
                      "mac_vs_ssi": D.mac(p[d["sensor_idx"], m], d["y_ssi_np"][:, m]),
@@ -238,10 +252,11 @@ def paired(rows: list[dict]) -> tuple[list[dict], list[dict]]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--nets", nargs="+", default=None)
-    ap.add_argument("--group", choices=["main", "sweep", "ec04", "mask", "mock"], default=None)
-    ap.add_argument("--variants", nargs="+", default=["full"], choices=list(TRAINABLE))
+    ap.add_argument("--group", choices=["main", "sweep", "ec04", "mask", "maskflag", "mock"], default=None)
+    ap.add_argument("--variants", nargs="+", default=None, choices=list(TRAINABLE),
+                    help="custom plan (with --val-offsets): their cross product; default: PLAN_DEFAULT")
     ap.add_argument("--start-ckpt", default="best_model", choices=list(D.CKPTS))
-    ap.add_argument("--val-offsets", type=int, nargs="+", default=[1])
+    ap.add_argument("--val-offsets", type=int, nargs="+", default=None)
     ap.add_argument("--no-epoch0", action="store_true")
     ap.add_argument("--shape-loss", choices=["signinv", "mse"], default="signinv")
     ap.add_argument("--bridges", nargs="+", default=None, help="held-out bridges (default all nine; smoke only)")
@@ -252,19 +267,27 @@ def main() -> int:
     ap.add_argument("--mock", action="store_true")
     a = ap.parse_args()
     D.set_mock(a.mock)
+    if a.variants is None and a.val_offsets is None:
+        plan = PLAN_MOCK if a.mock else PLAN_DEFAULT
+        plan_name = "mock (default reduced)" if a.mock else "default"
+    else:
+        plan = tuple((v, tuple(a.val_offsets or [1])) for v in (a.variants or ["full"]))
+        plan_name = "custom"
     if a.mock:
         a.nets = a.nets or ["ec_t22_K1_cohorient_signinv_N600_s123"]
-        a.bridges, a.epochs, a.variants, a.workers = a.bridges or BRIDGES[:2], 3, a.variants if a.variants != ["full"] else ["full", "head_only"], 2
+        a.bridges, a.epochs, a.workers = a.bridges or BRIDGES[:2], 3, min(a.workers, 4)
     if a.nets is None:
         import d_score as S
         a.nets = S.resolve_nets(a)
+    a.variants = sorted({v for v, _ in plan}, key=list(TRAINABLE).index)
+    a.val_offsets = sorted({o for _, offs in plan for o in offs})
     out = D.out_dir(f"finetune{a.tag}")
     tasks = []
     for n in a.nets:
         rd = D.resolve_run(n)
         edge = D.ckpt_info(rd, a.start_ckpt)["edge"]
-        for v in a.variants:
-            for off in a.val_offsets:
+        for v, offs in plan:
+            for off in offs:
                 for b in (a.bridges or BRIDGES):
                     tasks.append((n, str(rd), edge, v, a.start_ckpt, b, off, not a.no_epoch0, a.shape_loss, a.epochs, a.patience))
     t0 = time.time()
@@ -288,7 +311,9 @@ def main() -> int:
     D.write_csv(out / "paired_changes.csv", per)
     D.write_csv(out / "paired_summary.csv", summ)
     D.write_json(out / "meta.json", {
-        "nets": a.nets, "variants": a.variants, "start_ckpt": a.start_ckpt, "val_offsets": a.val_offsets, "epoch0_eligible": not a.no_epoch0,
+        "nets": a.nets, "plan": plan_name, "plan_detail": {v: list(o) for v, o in plan}, "variants": a.variants,
+        "start_ckpt": a.start_ckpt, "val_offsets": a.val_offsets, "epoch0_eligible": not a.no_epoch0,
+        "node_modes": {n: D.node_mode(D.resolve_run(n), a.start_ckpt) for n in a.nets},
         "shape_loss": a.shape_loss, "max_epochs": a.epochs, "patience": a.patience, "fold_seed": FOLD_SEED,
         "inputs": "data/field_inputs_v2", "lr": {"encoder": ENCODER_LR, "head": HEAD_LR}, "threads": D.THREADS, "mock": a.mock,
         "trainable": {k: (v if v else "all") for k, v in TRAINABLE.items()}, "wall_s": round(time.time() - t0, 1)})
