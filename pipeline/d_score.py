@@ -180,7 +180,8 @@ def main() -> int:
     ap.add_argument("--group", choices=["main", "sweep", "ec04", "mask", "mock"], default=None)
     ap.add_argument("--test-set", default="paper_varexc", help="d_common.test_sets() name or a folder of samples")
     ap.add_argument("--ckpts", nargs="+", default=list(D.CKPTS))
-    ap.add_argument("--label-set", default="orig")
+    ap.add_argument("--label-set", default="v2", choices=["orig", "v2"],
+                    help="labels of the test structures (default v2; orig for archived stand-in networks)")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--limit", type=int, default=None, help="first K structures (smoke only)")
     ap.add_argument("--tag", default="", help="suffix of the output folder (several network lists on one set)")

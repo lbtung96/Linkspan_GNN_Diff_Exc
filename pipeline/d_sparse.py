@@ -194,7 +194,8 @@ def main() -> int:
     ap.add_argument("--ckpt", default="best_model")
     ap.add_argument("--levels", type=int, nargs="+", default=list(LEVELS))
     ap.add_argument("--families", nargs="+", default=list(FAMILIES), choices=list(FAMILIES))
-    ap.add_argument("--label-set", default="orig")
+    ap.add_argument("--label-set", default="v2", choices=["orig", "v2"],
+                    help="labels of the test structures (default v2; orig for archived stand-in networks)")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--per-ng", type=int, default=None, help="first K structures per Ng (smoke / pilot)")
     ap.add_argument("--tag", default="")

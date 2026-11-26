@@ -25,6 +25,15 @@ Scheduler: heaviest first; a job occupies d_common.JobSpec.weight "slots" (an N 
 N <= 1000 0.25-0.5) of --slots (default 3, hard rule 5: at most three N = 2000 networks at once) and one of
 --max-parallel processes.  Finished runs are skipped; a failed run is reported, not retried (re-launch resumes it).
 
+Label set: every production job trains on label_set "v2" (the Ng = 2 balcony B2/T2 relabel R1) by default;
+`--label-set orig` selects the stored labels (stand-in / history runs).  --job resolves the name on the requested
+--label-set and --seeds (the seed in the name is always accepted); --launch passes --label-set to every subprocess.
+Mock names carry their label set (t25m_..._v2), as the mask names do (t25_mask_v2_...); a main / sweep / ec04 name
+does NOT, so a run folder is bound to ONE label set: before training (and before --launch starts anything) the
+run folder's config.json is compared with the job (label set, edge mode, shape loss, node features, seed, pool,
+train / val lists, epochs) and a mismatch is refused (check_resume).  A different --epochs on an existing run is
+refused unless --allow-epoch-change (a deliberate extension of a partial run, or a smoke override).
+
 WP-C hook (the launcher's --label-set and --seeds are passed through: job_specs(label_set, seeds)): if pipeline/d_mask_train.py exists and defines job_specs() -> list[d_common.JobSpec] and
 run_job(spec, threads, epochs, run_root) -> int, `--launch mask` schedules its jobs with the same scheduler.
 """
@@ -49,11 +58,18 @@ import d_common as D  # noqa: E402
 C = D.C
 
 
-def _spec(name: str) -> D.JobSpec:
-    for reg in (D.all_jobs(), D.mock_jobs(), D.mock_jobs("v2"), _mask_jobs("all")):
+def _spec(name: str, label_set: str | None = None, seeds=D.SEEDS) -> D.JobSpec:
+    """A --job name resolved on the label set and seeds actually requested (the seed in the name is always accepted).
+    Mock names encode their label set (t25m_..._v2), so they are looked up in both mock registries."""
+    label_set = label_set or D.LABEL_SET
+    seeds = tuple(dict.fromkeys([*seeds, *([D.run_seed(name)] if D.run_seed(name) is not None else [])]))
+    regs = [D.all_jobs(label_set, seeds), _mask_jobs(label_set, seeds), D.mock_jobs("orig"), D.mock_jobs("v2")]
+    for reg in regs:
         if name in reg:
             return reg[name]
-    raise SystemExit(f"unknown job {name!r}")
+    other = [ls for ls in ("orig", "v2") if ls != label_set and (name in D.all_jobs(ls, seeds) or name in _mask_jobs(ls, seeds))]
+    hint = f" (it exists under --label-set {other[0]})" if other else ""
+    raise SystemExit(f"unknown job {name!r} for --label-set {label_set}{hint}")
 
 
 def _mask_jobs(label_set: str | None = None, seeds=D.SEEDS) -> dict[str, D.JobSpec]:
@@ -65,13 +81,59 @@ def _mask_jobs(label_set: str | None = None, seeds=D.SEEDS) -> dict[str, D.JobSp
     return {s.name: s for s in mod.job_specs(label_set or D.LABEL_SET, seeds)}
 
 
-def run_job(spec: D.JobSpec, threads: int = D.THREADS, epochs: int | None = None, run_root: Path | None = None) -> int:
+def check_resume(spec: D.JobSpec, run_root: Path, epochs: int | None = None, allow_epoch_change: bool = False) -> list[str]:
+    """Differences between an existing run folder (config.json, train/val_split.txt) and the job; [] = none / no folder.
+    Compared: label set (a config without one is "orig"), edge mode, shape loss, node features, seed, pool, record pools,
+    train / val lists and epochs (epochs only unless allow_epoch_change, and not on a complete run)."""
+    import json
+    rd = Path(run_root) / spec.name
+    cj = rd / "config.json"
+    if not cj.exists():
+        return []
+    cfg = json.loads(cj.read_text(encoding="utf-8"))
+    po = cfg.get("pipeline_options", {})
+    pools = spec.extra.get("pools")
+    want_pools = [str(Path(p)) for p in pools] if pools else None
+    have_pools = [str(Path(p)) for p in po["record_pools"]] if po.get("record_pools") else None
+    want_pool = want_pools[0] if want_pools else spec.pool
+    checks = [("label_set", po.get("label_set", "orig"), spec.label_set),
+              ("edge_feature_mode", cfg.get("edge_feature_mode"), spec.edge),
+              ("shape_loss", po.get("shape_loss"), "signinv"),
+              ("node_feature_mode", po.get("node_feature_mode"), "psd"),
+              ("seed", cfg.get("seed"), spec.seed),
+              ("pool", str(Path(cfg.get("dataset_root", "")).resolve()), str(Path(want_pool).resolve())),
+              ("record_pools", have_pools, want_pools)]
+    for key, f, lst in (("train", "train_split.txt", spec.train_list), ("val", "val_split.txt", spec.val_list)):
+        if (rd / f).exists():
+            checks.append((f"{key} list ({Path(lst).name})", D.read_csv_lines(rd / f), D.read_csv_lines(lst)))
+    if not allow_epoch_change and not (rd / "run_summary.json").exists():
+        checks.append(("epochs", cfg.get("epochs"), int(epochs or spec.epochs)))
+    out = []
+    for k, have, want in checks:
+        if have != want:
+            def sh(v):
+                return f"<{len(v)} names>" if isinstance(v, list) and len(v) > 4 else v
+            out.append(f"{k}: run folder has {sh(have)!r}, job wants {sh(want)!r}")
+    return out
+
+
+def _refuse_if_mismatch(spec: D.JobSpec, run_root: Path, epochs: int | None, allow_epoch_change: bool) -> None:
+    bad = check_resume(spec, run_root, epochs, allow_epoch_change)
+    if bad:
+        raise SystemExit(f"{spec.name}: refusing to resume / reuse {Path(run_root) / spec.name} - it was not trained as this job:\n  "
+                         + "\n  ".join(bad) + "\n  (use another --run-root, or move the folder away; --allow-epoch-change only "
+                         "permits a different epoch count)")
+
+
+def run_job(spec: D.JobSpec, threads: int = D.THREADS, epochs: int | None = None, run_root: Path | None = None,
+            allow_epoch_change: bool = False) -> int:
     """One EdgeGAT run through fr_train.train (what k_train.run_one does, plus label_set and pools=None)."""
     os.environ.setdefault("OMP_NUM_THREADS", str(threads))
     os.environ.setdefault("MKL_NUM_THREADS", str(threads))
     run_root = Path(run_root) if run_root else (D.T25_MOCK_RUNS if spec.kind == "mock" else D.T25_RUNS)
     if run_root.resolve() == C.RUNS.resolve():
         raise SystemExit("refusing to train into the paper's runs/")
+    _refuse_if_mismatch(spec, run_root, epochs, allow_epoch_change)
     import fr_edge_modes
     import fr_train
 
@@ -103,9 +165,14 @@ def status(spec: D.JobSpec, root: Path) -> str:
 
 
 def schedule(specs: list[D.JobSpec], max_parallel: int, slots: float, epochs: int | None, run_root: Path,
-             log_dir: Path) -> dict:
+             log_dir: Path, allow_epoch_change: bool = False) -> dict:
     """Run the jobs as subprocesses, heaviest first, within the process and memory-slot budgets."""
     log_dir.mkdir(parents=True, exist_ok=True)
+    bad = {s.name: check_resume(s, run_root, epochs, allow_epoch_change) for s in specs}
+    bad = {k: v for k, v in bad.items() if v}
+    if bad:                                   # also catches a complete run of another label set that would be skipped
+        raise SystemExit("refusing to launch - run folders not trained as these jobs:\n" + "\n".join(
+            f"  {k}: " + "; ".join(v) for k, v in bad.items()))
     env = {**os.environ, "OMP_NUM_THREADS": str(D.THREADS), "MKL_NUM_THREADS": str(D.THREADS),
            "OPENBLAS_NUM_THREADS": str(D.THREADS), "PYTHONIOENCODING": "utf-8"}
     todo = sorted([s for s in specs if status(s, run_root) != "done"], key=lambda s: (-(s.n * s.epochs), s.name))
@@ -121,9 +188,11 @@ def schedule(specs: list[D.JobSpec], max_parallel: int, slots: float, epochs: in
             s = todo[i]
             if used + s.weight <= slots + 1e-9 or not running:        # a job heavier than the budget runs alone
                 cmd = [sys.executable, "-u", str(Path(__file__).resolve()), "--job", s.name, "--threads", str(D.THREADS),
-                       "--run-root", str(run_root)]
+                       "--run-root", str(run_root), "--label-set", s.label_set, "--seeds", str(s.seed)]
                 if epochs:
                     cmd += ["--epochs", str(epochs)]
+                if allow_epoch_change:
+                    cmd += ["--allow-epoch-change"]
                 fh = (log_dir / f"T25_train_{s.name}.log").open("a", encoding="utf-8")
                 p = subprocess.Popen(cmd, cwd=str(C.REPO), env=env, stdout=fh, stderr=subprocess.STDOUT)
                 running[s.name] = (p, fh, time.time(), s)
@@ -182,7 +251,10 @@ def main() -> int:
     ap.add_argument("--seeds", type=int, nargs="+", default=list(D.SEEDS))
     ap.add_argument("--names", nargs="+", default=None, help="only these job names")
     ap.add_argument("--kind", nargs="+", default=None)
-    ap.add_argument("--label-set", default="orig")
+    ap.add_argument("--label-set", default="v2", choices=["orig", "v2"],
+                    help="labels the networks train on (default v2 = the Ng = 2 balcony relabel R1; orig = stored labels)")
+    ap.add_argument("--allow-epoch-change", action="store_true",
+                    help="resume a run whose stored epoch count differs from --epochs / the job (deliberate extension)")
     ap.add_argument("--threads", type=int, default=D.THREADS)
     ap.add_argument("--epochs", type=int, default=None, help="override (mock / smoke only)")
     ap.add_argument("--run-root", type=Path, default=None)
@@ -193,7 +265,7 @@ def main() -> int:
     root = a.run_root or D.runs_root()
 
     if a.job:
-        return run_job(_spec(a.job), a.threads, a.epochs, root)
+        return run_job(_spec(a.job, a.label_set, a.seeds), a.threads, a.epochs, root, a.allow_epoch_change)
     if a.collect:
         rows = collect(root, D.out_dir("train"))
         for r in rows:
@@ -206,13 +278,13 @@ def main() -> int:
         for nm, s in reg.items():
             if a.kind and s.kind not in a.kind:
                 continue
-            D.log(f"{s.kind:<6} {nm:<34} N {s.n:>5} ep {s.epochs:>5} edge {s.edge:<17} w {s.weight:.2f} {status(s, root)}")
+            D.log(f"{s.kind:<6} {nm:<34} N {s.n:>5} ep {s.epochs:>5} edge {s.edge:<17} labels {s.label_set:<4} w {s.weight:.2f} {status(s, root)}")
             tot += s.n * s.epochs
         D.log(f"graph-epochs total {tot:.3g}")
         return 0
     if a.mock:
         specs = list(D.mock_jobs(a.label_set).values())
-        res = schedule(specs, min(a.max_parallel, 4), a.slots, a.epochs, D.T25_MOCK_RUNS, D.LOGS)
+        res = schedule(specs, min(a.max_parallel, 4), a.slots, a.epochs, D.T25_MOCK_RUNS, D.LOGS, a.allow_epoch_change)
         D.write_json(D.out_dir("train") / "mock_launch.json", res)
         collect(D.T25_MOCK_RUNS, D.out_dir("train"))
         return 0 if all(v["rc"] == 0 for v in res.values()) else 1
@@ -225,7 +297,7 @@ def main() -> int:
                                                                         if not p.exists()})
     if miss:
         raise SystemExit(f"missing inputs: {miss}")
-    res = schedule(specs, a.max_parallel, a.slots, a.epochs, root, D.LOGS)
+    res = schedule(specs, a.max_parallel, a.slots, a.epochs, root, D.LOGS, a.allow_epoch_change)
     path = D.out_dir("train") / "train_launch.json"
     import json
     old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}

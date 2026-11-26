@@ -87,7 +87,8 @@ def main() -> int:
     ap.add_argument("--group", choices=["main", "sweep", "ec04", "mask", "mock"], default=None)
     ap.add_argument("--sets", nargs="+", default=["all"])
     ap.add_argument("--ckpts", nargs="+", default=["best_model"])
-    ap.add_argument("--label-set", default="orig")
+    ap.add_argument("--label-set", default="v2", choices=["orig", "v2"],
+                    help="labels of the test structures (default v2; orig for archived stand-in networks)")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--mock", action="store_true")

@@ -5,7 +5,7 @@ Every d_*.py stage imports this.  Run from the repository root through tools/run
 The decided protocol (2026-11-26): own excitation record per structure, ONE record per training structure
 (60 s white uncorrelated support excitation, fr_train.train(pools=None)), sign-invariant shape loss + 0.25 x
 frequency MSE, EdgeGATConv (hidden 32, 3 layers, 4 heads), edges cpsd_full_orient (802-d) unless an EC-04 arm
-says otherwise, seeds 123-125, relabelled labels (label_set "v2"; "orig" until WP-A's label sets land).
+says otherwise, seeds 123-125, relabelled labels (label_set "v2" is the default of every new run; "orig" = the stored labels).
 
   kind    names                                          N        epochs   seeds
   main    t25_main_N2000_s<seed>                          2000     5000     123-125
@@ -53,7 +53,7 @@ POOL2000 = DATA / "T13" / "trainval_N2000" / "samples"   # own record, base 2026
 POOL5000 = DATA / "T25_pool5000" / "samples"             # WP-B: one own record for the 5000 pool structures
 
 SEEDS = (123, 124, 125)
-LABEL_SET = "orig"      # the launcher sets it (d_train --label-set); d_mask_train reads it
+LABEL_SET = "v2"        # default label set of every new T25 run (R1 relabel); the launcher sets it (d_train --label-set)
 SWEEP_N = (100, 200, 400, 600, 800, 1000, 2000, 5000)
 MAIN_N, MAIN_EPOCHS, SWEEP_EPOCHS = 2000, 5000, 1000
 EC04_N = 600
@@ -142,7 +142,7 @@ def ec04_run_of(arm: str, seed: int) -> str:
     return sweep_name(EC04_N, seed) if arm == "full" else ec04_name(arm, seed)
 
 
-def all_jobs(label_set: str = "orig", seeds=SEEDS) -> dict[str, JobSpec]:
+def all_jobs(label_set: str = "v2", seeds=SEEDS) -> dict[str, JobSpec]:
     jobs: dict[str, JobSpec] = {}
     for s in seeds:
         tr, va = _lists(MAIN_N, SPLITS_V2)
