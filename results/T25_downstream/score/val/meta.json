@@ -1,6 +1,15 @@
 {
   "test_set": "val",
   "nets": [
+    "t25_ec04_mag_orient_N600_s123",
+    "t25_ec04_mag_orient_N600_s124",
+    "t25_ec04_mag_orient_N600_s125",
+    "t25_ec04_orient_N600_s123",
+    "t25_ec04_orient_N600_s124",
+    "t25_ec04_orient_N600_s125",
+    "t25_ec04_real_orient_N600_s123",
+    "t25_ec04_real_orient_N600_s124",
+    "t25_ec04_real_orient_N600_s125",
     "t25_main_N2000_s123",
     "t25_main_N2000_s124",
     "t25_main_N2000_s125",
@@ -52,5 +61,5 @@
   "seed_spread": "SD ddof 1 over the training seeds of each group (seed_table.csv), separate from the bootstrap",
   "notes": [],
   "mock": false,
-  "wall_s": 89.7
+  "wall_s": 108.8
 }

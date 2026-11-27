@@ -106,5 +106,41 @@
   "t25_sweep_N5000_s125": {
     "rc": 0,
     "wall_s": 9592.6
+  },
+  "t25_ec04_orient_N600_s123": {
+    "rc": 0,
+    "wall_s": 2732.6
+  },
+  "t25_ec04_mag_orient_N600_s125": {
+    "rc": 0,
+    "wall_s": 4066.9
+  },
+  "t25_ec04_orient_N600_s124": {
+    "rc": 0,
+    "wall_s": 2936.7
+  },
+  "t25_ec04_mag_orient_N600_s124": {
+    "rc": 0,
+    "wall_s": 6537.5
+  },
+  "t25_ec04_orient_N600_s125": {
+    "rc": 0,
+    "wall_s": 2604.6
+  },
+  "t25_ec04_real_orient_N600_s123": {
+    "rc": 0,
+    "wall_s": 2138.5
+  },
+  "t25_ec04_real_orient_N600_s124": {
+    "rc": 0,
+    "wall_s": 2088.5
+  },
+  "t25_ec04_real_orient_N600_s125": {
+    "rc": 0,
+    "wall_s": 2070.5
+  },
+  "t25_ec04_mag_orient_N600_s123": {
+    "rc": 0,
+    "wall_s": 9766.4
   }
 }
