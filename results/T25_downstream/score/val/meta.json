@@ -13,6 +13,12 @@
     "t25_main_N2000_s123",
     "t25_main_N2000_s124",
     "t25_main_N2000_s125",
+    "t25_mask_v2_N2000_s123",
+    "t25_mask_v2_N2000_s124",
+    "t25_mask_v2_N2000_s125",
+    "t25_maskflag_v2_N2000_s123",
+    "t25_maskflag_v2_N2000_s124",
+    "t25_maskflag_v2_N2000_s125",
     "t25_sweep_N1000_s123",
     "t25_sweep_N1000_s124",
     "t25_sweep_N1000_s125",
@@ -48,7 +54,8 @@
   "n_dropped_no_label": 0,
   "dropped_no_label": {},
   "node_modes": [
-    "psd"
+    "psd",
+    "psd_mask"
   ],
   "torch_threads": 2,
   "bootstrap": {
@@ -61,5 +68,5 @@
   "seed_spread": "SD ddof 1 over the training seeds of each group (seed_table.csv), separate from the bootstrap",
   "notes": [],
   "mock": false,
-  "wall_s": 108.8
+  "wall_s": 97.3
 }
