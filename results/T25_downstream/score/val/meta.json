@@ -3,7 +3,31 @@
   "nets": [
     "t25_main_N2000_s123",
     "t25_main_N2000_s124",
-    "t25_main_N2000_s125"
+    "t25_main_N2000_s125",
+    "t25_sweep_N1000_s123",
+    "t25_sweep_N1000_s124",
+    "t25_sweep_N1000_s125",
+    "t25_sweep_N100_s123",
+    "t25_sweep_N100_s124",
+    "t25_sweep_N100_s125",
+    "t25_sweep_N2000_s123",
+    "t25_sweep_N2000_s124",
+    "t25_sweep_N2000_s125",
+    "t25_sweep_N200_s123",
+    "t25_sweep_N200_s124",
+    "t25_sweep_N200_s125",
+    "t25_sweep_N400_s123",
+    "t25_sweep_N400_s124",
+    "t25_sweep_N400_s125",
+    "t25_sweep_N5000_s123",
+    "t25_sweep_N5000_s124",
+    "t25_sweep_N5000_s125",
+    "t25_sweep_N600_s123",
+    "t25_sweep_N600_s124",
+    "t25_sweep_N600_s125",
+    "t25_sweep_N800_s123",
+    "t25_sweep_N800_s124",
+    "t25_sweep_N800_s125"
   ],
   "ckpts": [
     "best_model",
@@ -11,7 +35,7 @@
     "last_model"
   ],
   "label_set": "v2",
-  "n_structures": 300,
+  "n_structures": 1932,
   "n_dropped_no_label": 0,
   "dropped_no_label": {},
   "node_modes": [
@@ -28,5 +52,5 @@
   "seed_spread": "SD ddof 1 over the training seeds of each group (seed_table.csv), separate from the bootstrap",
   "notes": [],
   "mock": false,
-  "wall_s": 15.3
+  "wall_s": 89.7
 }
