@@ -1,0 +1,37 @@
+{
+  "reference": "paper_varexc",
+  "sets": [
+    "test_T30",
+    "paper_varexc_T120",
+    "test_noise_a020",
+    "test_noise_a050",
+    "test_noise_a100",
+    "test_col1",
+    "test_col2",
+    "test_nb",
+    "test_rho05",
+    "test_rho09",
+    "test_rho10"
+  ],
+  "nets": [
+    "t25_main_N2000_s123",
+    "t25_main_N2000_s124",
+    "t25_main_N2000_s125",
+    "t25_mask_v2_N2000_s123",
+    "t25_mask_v2_N2000_s124",
+    "t25_mask_v2_N2000_s125",
+    "t25_maskflag_v2_N2000_s123",
+    "t25_maskflag_v2_N2000_s124",
+    "t25_maskflag_v2_N2000_s125",
+    "t25_sweep_N2000_s123",
+    "t25_sweep_N2000_s124",
+    "t25_sweep_N2000_s125"
+  ],
+  "ckpts": [
+    "best_model"
+  ],
+  "label_set": "v2",
+  "contrast": "per structure: seed-averaged metric(set) - seed-averaged metric(paper_varexc); stratified (Ng) bootstrap of the mean, 2000 replicates, seed 20261226",
+  "mock": false,
+  "wall_s": 706.6
+}

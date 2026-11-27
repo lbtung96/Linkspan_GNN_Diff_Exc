@@ -1,0 +1,91 @@
+{
+  "nets": [
+    "t25_main_N2000_s123",
+    "t25_main_N2000_s124",
+    "t25_main_N2000_s125",
+    "t25_mask_v2_N2000_s123",
+    "t25_mask_v2_N2000_s124",
+    "t25_mask_v2_N2000_s125",
+    "t25_maskflag_v2_N2000_s123",
+    "t25_maskflag_v2_N2000_s124",
+    "t25_maskflag_v2_N2000_s125",
+    "t25_sweep_N2000_s123",
+    "t25_sweep_N2000_s124",
+    "t25_sweep_N2000_s125"
+  ],
+  "plan": "default",
+  "plan_detail": {
+    "full": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "head_only": [
+      1
+    ],
+    "frozen_processor": [
+      1
+    ]
+  },
+  "variants": [
+    "full",
+    "head_only",
+    "frozen_processor"
+  ],
+  "start_ckpt": "best_model",
+  "val_offsets": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "epoch0_eligible": true,
+  "node_modes": {
+    "t25_main_N2000_s123": "psd",
+    "t25_main_N2000_s124": "psd",
+    "t25_main_N2000_s125": "psd",
+    "t25_mask_v2_N2000_s123": "psd",
+    "t25_mask_v2_N2000_s124": "psd",
+    "t25_mask_v2_N2000_s125": "psd",
+    "t25_maskflag_v2_N2000_s123": "psd_mask",
+    "t25_maskflag_v2_N2000_s124": "psd_mask",
+    "t25_maskflag_v2_N2000_s125": "psd_mask",
+    "t25_sweep_N2000_s123": "psd",
+    "t25_sweep_N2000_s124": "psd",
+    "t25_sweep_N2000_s125": "psd"
+  },
+  "shape_loss": "signinv",
+  "max_epochs": 500,
+  "patience": 50,
+  "fold_seed": 123,
+  "inputs": "data/field_inputs_v2",
+  "lr": {
+    "encoder": 1e-05,
+    "head": 0.0001
+  },
+  "threads": 2,
+  "mock": false,
+  "trainable": {
+    "full": "all",
+    "head_only": [
+      "node_decoder",
+      "freq_head"
+    ],
+    "frozen_processor": [
+      "node_encoder",
+      "edge_encoder",
+      "node_decoder",
+      "freq_head"
+    ]
+  },
+  "wall_s": 19172.7
+}

@@ -1,0 +1,40 @@
+{
+  "test_set": "test_T30",
+  "nets": [
+    "t25_main_N2000_s123",
+    "t25_main_N2000_s124",
+    "t25_main_N2000_s125",
+    "t25_mask_v2_N2000_s123",
+    "t25_mask_v2_N2000_s124",
+    "t25_mask_v2_N2000_s125",
+    "t25_maskflag_v2_N2000_s123",
+    "t25_maskflag_v2_N2000_s124",
+    "t25_maskflag_v2_N2000_s125",
+    "t25_sweep_N2000_s123",
+    "t25_sweep_N2000_s124",
+    "t25_sweep_N2000_s125"
+  ],
+  "ckpts": [
+    "best_model"
+  ],
+  "label_set": "v2",
+  "n_structures": 500,
+  "n_dropped_no_label": 0,
+  "dropped_no_label": {},
+  "node_modes": [
+    "psd",
+    "psd_mask"
+  ],
+  "torch_threads": 2,
+  "bootstrap": {
+    "unit": "test structure",
+    "stratum": "Ng",
+    "replicates": 2000,
+    "seed": 20261226,
+    "interval": "percentile 95 %"
+  },
+  "seed_spread": "SD ddof 1 over the training seeds of each group (seed_table.csv), separate from the bootstrap",
+  "notes": [],
+  "mock": false,
+  "wall_s": 58.8
+}
