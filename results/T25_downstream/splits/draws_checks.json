@@ -20,11 +20,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "1": 5,
-      "2": 7
+      "2": 7,
+      "3": 2,
+      "4": 7,
+      "5": 3,
+      "6": 6,
+      "7": 3
      },
      "val_overlap_with_draw": {
       "1": 0,
-      "2": 0
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 1
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -46,11 +56,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "1": 21,
-      "2": 24
+      "2": 24,
+      "3": 20,
+      "4": 24,
+      "5": 18,
+      "6": 11,
+      "7": 19
      },
      "val_overlap_with_draw": {
       "1": 0,
-      "2": 0
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 1,
+      "6": 0,
+      "7": 1
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -72,11 +92,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "1": 93,
-      "2": 86
+      "2": 86,
+      "3": 88,
+      "4": 96,
+      "5": 72,
+      "6": 79,
+      "7": 87
      },
      "val_overlap_with_draw": {
       "1": 2,
-      "2": 3
+      "2": 3,
+      "3": 2,
+      "4": 1,
+      "5": 2,
+      "6": 1,
+      "7": 4
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -98,11 +128,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "1": 189,
-      "2": 186
+      "2": 186,
+      "3": 174,
+      "4": 192,
+      "5": 173,
+      "6": 165,
+      "7": 185
      },
      "val_overlap_with_draw": {
       "1": 6,
-      "2": 8
+      "2": 8,
+      "3": 4,
+      "4": 4,
+      "5": 6,
+      "6": 2,
+      "7": 8
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -124,11 +164,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "1": 326,
-      "2": 337
+      "2": 337,
+      "3": 312,
+      "4": 313,
+      "5": 326,
+      "6": 309,
+      "7": 326
      },
      "val_overlap_with_draw": {
       "1": 8,
-      "2": 11
+      "2": 11,
+      "3": 7,
+      "4": 8,
+      "5": 8,
+      "6": 5,
+      "7": 13
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -150,11 +200,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "1": 505,
-      "2": 510
+      "2": 510,
+      "3": 501,
+      "4": 488,
+      "5": 505,
+      "6": 496,
+      "7": 500
      },
      "val_overlap_with_draw": {
       "1": 13,
-      "2": 14
+      "2": 14,
+      "3": 9,
+      "4": 11,
+      "5": 12,
+      "6": 6,
+      "7": 22
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -176,11 +236,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "1": 2000,
-      "2": 2000
+      "2": 2000,
+      "3": 2000,
+      "4": 2000,
+      "5": 2000,
+      "6": 2000,
+      "7": 2000
      },
      "val_overlap_with_draw": {
       "1": 41,
-      "2": 47
+      "2": 47,
+      "3": 45,
+      "4": 43,
+      "5": 45,
+      "6": 43,
+      "7": 46
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -202,11 +272,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "1": 5000,
-      "2": 5000
+      "2": 5000,
+      "3": 5000,
+      "4": 5000,
+      "5": 5000,
+      "6": 5000,
+      "7": 5000
      },
      "val_overlap_with_draw": {
       "1": 114,
-      "2": 108
+      "2": 108,
+      "3": 108,
+      "4": 114,
+      "5": 119,
+      "6": 107,
+      "7": 119
      }
     }
    },
@@ -236,11 +316,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "0": 5,
-      "2": 5
+      "2": 5,
+      "3": 7,
+      "4": 2,
+      "5": 4,
+      "6": 9,
+      "7": 2
      },
      "val_overlap_with_draw": {
       "0": 0,
-      "2": 0
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -262,11 +352,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "0": 21,
-      "2": 25
+      "2": 25,
+      "3": 25,
+      "4": 16,
+      "5": 21,
+      "6": 25,
+      "7": 17
      },
      "val_overlap_with_draw": {
       "0": 0,
-      "2": 0
+      "2": 0,
+      "3": 1,
+      "4": 0,
+      "5": 1,
+      "6": 0,
+      "7": 3
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -288,11 +388,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "0": 93,
-      "2": 86
+      "2": 86,
+      "3": 77,
+      "4": 67,
+      "5": 85,
+      "6": 92,
+      "7": 77
      },
      "val_overlap_with_draw": {
       "0": 2,
-      "2": 3
+      "2": 3,
+      "3": 1,
+      "4": 3,
+      "5": 3,
+      "6": 6,
+      "7": 4
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -314,11 +424,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "0": 189,
-      "2": 188
+      "2": 188,
+      "3": 166,
+      "4": 158,
+      "5": 188,
+      "6": 184,
+      "7": 183
      },
      "val_overlap_with_draw": {
       "0": 6,
-      "2": 6
+      "2": 6,
+      "3": 3,
+      "4": 5,
+      "5": 4,
+      "6": 7,
+      "7": 6
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -340,11 +460,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "0": 326,
-      "2": 320
+      "2": 320,
+      "3": 307,
+      "4": 308,
+      "5": 335,
+      "6": 325,
+      "7": 315
      },
      "val_overlap_with_draw": {
       "0": 8,
-      "2": 10
+      "2": 10,
+      "3": 5,
+      "4": 7,
+      "5": 10,
+      "6": 12,
+      "7": 8
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -366,11 +496,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "0": 505,
-      "2": 491
+      "2": 491,
+      "3": 497,
+      "4": 501,
+      "5": 510,
+      "6": 495,
+      "7": 505
      },
      "val_overlap_with_draw": {
       "0": 13,
-      "2": 14
+      "2": 14,
+      "3": 6,
+      "4": 15,
+      "5": 13,
+      "6": 14,
+      "7": 12
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -392,11 +532,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "0": 2000,
-      "2": 2000
+      "2": 2000,
+      "3": 2000,
+      "4": 2000,
+      "5": 2000,
+      "6": 2000,
+      "7": 2000
      },
      "val_overlap_with_draw": {
       "0": 41,
-      "2": 50
+      "2": 50,
+      "3": 36,
+      "4": 39,
+      "5": 46,
+      "6": 42,
+      "7": 42
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -418,11 +568,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "0": 5000,
-      "2": 5000
+      "2": 5000,
+      "3": 5000,
+      "4": 5000,
+      "5": 5000,
+      "6": 5000,
+      "7": 5000
      },
      "val_overlap_with_draw": {
       "0": 114,
-      "2": 116
+      "2": 116,
+      "3": 104,
+      "4": 98,
+      "5": 111,
+      "6": 109,
+      "7": 106
      }
     }
    },
@@ -471,11 +631,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "0": 7,
-      "1": 5
+      "1": 5,
+      "3": 7,
+      "4": 3,
+      "5": 1,
+      "6": 8,
+      "7": 5
      },
      "val_overlap_with_draw": {
       "0": 0,
-      "1": 0
+      "1": 0,
+      "3": 2,
+      "4": 1,
+      "5": 0,
+      "6": 0,
+      "7": 0
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -497,11 +667,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "0": 24,
-      "1": 25
+      "1": 25,
+      "3": 19,
+      "4": 18,
+      "5": 14,
+      "6": 20,
+      "7": 20
      },
      "val_overlap_with_draw": {
       "0": 0,
-      "1": 0
+      "1": 0,
+      "3": 2,
+      "4": 1,
+      "5": 1,
+      "6": 1,
+      "7": 1
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -523,11 +703,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "0": 86,
-      "1": 86
+      "1": 86,
+      "3": 85,
+      "4": 71,
+      "5": 70,
+      "6": 72,
+      "7": 74
      },
      "val_overlap_with_draw": {
       "0": 3,
-      "1": 3
+      "1": 3,
+      "3": 3,
+      "4": 1,
+      "5": 2,
+      "6": 1,
+      "7": 2
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -549,11 +739,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "0": 186,
-      "1": 188
+      "1": 188,
+      "3": 179,
+      "4": 162,
+      "5": 162,
+      "6": 178,
+      "7": 186
      },
      "val_overlap_with_draw": {
       "0": 8,
-      "1": 6
+      "1": 6,
+      "3": 7,
+      "4": 4,
+      "5": 3,
+      "6": 3,
+      "7": 4
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -575,11 +775,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "0": 337,
-      "1": 320
+      "1": 320,
+      "3": 313,
+      "4": 307,
+      "5": 318,
+      "6": 319,
+      "7": 326
      },
      "val_overlap_with_draw": {
       "0": 11,
-      "1": 10
+      "1": 10,
+      "3": 9,
+      "4": 7,
+      "5": 6,
+      "6": 6,
+      "7": 9
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -601,11 +811,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "0": 510,
-      "1": 491
+      "1": 491,
+      "3": 491,
+      "4": 495,
+      "5": 505,
+      "6": 504,
+      "7": 504
      },
      "val_overlap_with_draw": {
       "0": 14,
-      "1": 14
+      "1": 14,
+      "3": 15,
+      "4": 15,
+      "5": 11,
+      "6": 11,
+      "7": 12
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -627,11 +847,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "0": 2000,
-      "1": 2000
+      "1": 2000,
+      "3": 2000,
+      "4": 2000,
+      "5": 2000,
+      "6": 2000,
+      "7": 2000
      },
      "val_overlap_with_draw": {
       "0": 47,
-      "1": 50
+      "1": 50,
+      "3": 47,
+      "4": 51,
+      "5": 49,
+      "6": 40,
+      "7": 42
      },
      "union_nested_in_next": true,
      "train_nested": true,
@@ -653,11 +883,21 @@
      "disjoint_from_test": true,
      "union_overlap_with_draw": {
       "0": 5000,
-      "1": 5000
+      "1": 5000,
+      "3": 5000,
+      "4": 5000,
+      "5": 5000,
+      "6": 5000,
+      "7": 5000
      },
      "val_overlap_with_draw": {
       "0": 108,
-      "1": 116
+      "1": 116,
+      "3": 107,
+      "4": 120,
+      "5": 110,
+      "6": 100,
+      "7": 110
      }
     }
    },
@@ -685,6 +925,1581 @@
     "N2000_val.txt": "ba4fa9c2a534283c827ef0eac890d1b23a07fbd68f87e7ac03f838a0bbb9a1a6",
     "N5000_train.txt": "6c65c081c5c9772bf8a25a82f2d57a9b6a0958a42271f036378f07de89821941",
     "N5000_val.txt": "dcc82846f24d11bd065ee9c65c819f65868969c8ce8f3d87ac5048da25ddbf9a"
+   },
+   "copy_in_results_identical": true
+  },
+  "3": {
+   "N": {
+    "100": {
+     "n_train": 84,
+     "n_val": 16,
+     "n_union": 100,
+     "n_val_per_Ng": {
+      "2": 4,
+      "3": 4,
+      "4": 4,
+      "5": 4
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 2,
+      "1": 7,
+      "2": 7,
+      "4": 2,
+      "5": 4,
+      "6": 6,
+      "7": 2
+     },
+     "val_overlap_with_draw": {
+      "0": 0,
+      "1": 0,
+      "2": 2,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "200": {
+     "n_train": 168,
+     "n_val": 32,
+     "n_union": 200,
+     "n_val_per_Ng": {
+      "2": 8,
+      "3": 8,
+      "4": 8,
+      "5": 8
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 20,
+      "1": 25,
+      "2": 19,
+      "4": 19,
+      "5": 20,
+      "6": 23,
+      "7": 21
+     },
+     "val_overlap_with_draw": {
+      "0": 0,
+      "1": 1,
+      "2": 2,
+      "4": 0,
+      "5": 1,
+      "6": 0,
+      "7": 1
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "400": {
+     "n_train": 340,
+     "n_val": 60,
+     "n_union": 400,
+     "n_val_per_Ng": {
+      "2": 15,
+      "3": 15,
+      "4": 15,
+      "5": 15
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 88,
+      "1": 77,
+      "2": 85,
+      "4": 82,
+      "5": 78,
+      "6": 84,
+      "7": 78
+     },
+     "val_overlap_with_draw": {
+      "0": 2,
+      "1": 1,
+      "2": 3,
+      "4": 0,
+      "5": 2,
+      "6": 1,
+      "7": 1
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "600": {
+     "n_train": 508,
+     "n_val": 92,
+     "n_union": 600,
+     "n_val_per_Ng": {
+      "2": 23,
+      "3": 23,
+      "4": 23,
+      "5": 23
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 174,
+      "1": 166,
+      "2": 179,
+      "4": 169,
+      "5": 179,
+      "6": 187,
+      "7": 172
+     },
+     "val_overlap_with_draw": {
+      "0": 4,
+      "1": 3,
+      "2": 7,
+      "4": 3,
+      "5": 6,
+      "6": 3,
+      "7": 4
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "800": {
+     "n_train": 680,
+     "n_val": 120,
+     "n_union": 800,
+     "n_val_per_Ng": {
+      "2": 30,
+      "3": 30,
+      "4": 30,
+      "5": 30
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 312,
+      "1": 307,
+      "2": 313,
+      "4": 299,
+      "5": 319,
+      "6": 329,
+      "7": 312
+     },
+     "val_overlap_with_draw": {
+      "0": 7,
+      "1": 5,
+      "2": 9,
+      "4": 5,
+      "5": 7,
+      "6": 5,
+      "7": 8
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "1000": {
+     "n_train": 848,
+     "n_val": 152,
+     "n_union": 1000,
+     "n_val_per_Ng": {
+      "2": 38,
+      "3": 38,
+      "4": 38,
+      "5": 38
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 501,
+      "1": 497,
+      "2": 491,
+      "4": 491,
+      "5": 500,
+      "6": 495,
+      "7": 491
+     },
+     "val_overlap_with_draw": {
+      "0": 9,
+      "1": 6,
+      "2": 15,
+      "4": 8,
+      "5": 13,
+      "6": 12,
+      "7": 12
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "2000": {
+     "n_train": 1700,
+     "n_val": 300,
+     "n_union": 2000,
+     "n_val_per_Ng": {
+      "2": 75,
+      "3": 75,
+      "4": 75,
+      "5": 75
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 2000,
+      "1": 2000,
+      "2": 2000,
+      "4": 2000,
+      "5": 2000,
+      "6": 2000,
+      "7": 2000
+     },
+     "val_overlap_with_draw": {
+      "0": 45,
+      "1": 36,
+      "2": 47,
+      "4": 45,
+      "5": 47,
+      "6": 46,
+      "7": 57
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "5000": {
+     "n_train": 4248,
+     "n_val": 752,
+     "n_union": 5000,
+     "n_val_per_Ng": {
+      "2": 188,
+      "3": 188,
+      "4": 188,
+      "5": 188
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 5000,
+      "1": 5000,
+      "2": 5000,
+      "4": 5000,
+      "5": 5000,
+      "6": 5000,
+      "7": 5000
+     },
+     "val_overlap_with_draw": {
+      "0": 108,
+      "1": 104,
+      "2": 107,
+      "4": 108,
+      "5": 111,
+      "6": 112,
+      "7": 124
+     }
+    }
+   },
+   "role_conflicts_within_draw": 0,
+   "nested": true,
+   "U2000_equals_draw0_U2000": true,
+   "U5000_equals_draw0_U5000": true,
+   "sizes_equal_draw0": true,
+   "disjoint": true,
+   "pass": true,
+   "sha256": {
+    "N100_train.txt": "611c432babc9b5ff614ee2a02ed709514ecfd70db097ed9dfec1d31887d4652e",
+    "N100_val.txt": "b9dea4d7dca5ac916e51eec8372b469ff3ea4206e4bc1ccaa95fdbc7c8ed28a6",
+    "N200_train.txt": "d9ac458b0ba73ed02b8a8bc3623fd1dd1c19f67ca89911308681f0d33665b6ce",
+    "N200_val.txt": "4ddb809e340dabf7b30b8d1c85ec44af96df15dbff611187ed4527e8b240bd75",
+    "N400_train.txt": "275b3735d07e3f1a5fbf673c5d38fb3de2eda200ca142fd5f543e08938859956",
+    "N400_val.txt": "27ed76b7b3f8564c84b5f8f99bbd8d69cef27a71b86dfbb1dcbaa90344aec6f6",
+    "N600_train.txt": "08914966051009b3f4d93c1e75c4ecc7329559e4490bf5b5476e35b094d89718",
+    "N600_val.txt": "2a50ba4415d8a3ccb47b5ab2ef70585a4d667a9da26131b30a8eb1d2e4df738f",
+    "N800_train.txt": "c5fcf6a17a4bd57f308d67e8ca6faddd6914099fc1bc6f8f1dffe89547e58269",
+    "N800_val.txt": "22c9c11b5ca88252fd8ad3902b7dfb4aa15f38f48105c1b7a1d38ae5e51a6035",
+    "N1000_train.txt": "f6c8a1ff4b215fc9166bbeecb03c7f615d26d491578795045128c331fb0b5335",
+    "N1000_val.txt": "7d7f0e7fe6958d1095593672fce7db259f7ff6102c1354213c110117db0aceb9",
+    "N2000_train.txt": "9b6a2a68f05c061d7d10184ec31562bad0631e11b5a078ec4f1763aa69b1ecf3",
+    "N2000_val.txt": "940e23dca13b69f4a7acea54a2bc5ffe464bca95e88fb7e324860d908698e377",
+    "N5000_train.txt": "abff1f304990941a9fcf53cbe13a7aea1432e5876e27570776c72ccb98a3c5c5",
+    "N5000_val.txt": "f6e4c4c824ab4cfa4bd9ad45509eaab63b94066a8b5716351ac9a7c5f32e7e18"
+   },
+   "copy_in_results_identical": true
+  },
+  "4": {
+   "N": {
+    "100": {
+     "n_train": 84,
+     "n_val": 16,
+     "n_union": 100,
+     "n_val_per_Ng": {
+      "2": 4,
+      "3": 4,
+      "4": 4,
+      "5": 4
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 7,
+      "1": 2,
+      "2": 3,
+      "3": 2,
+      "5": 3,
+      "6": 6,
+      "7": 8
+     },
+     "val_overlap_with_draw": {
+      "0": 0,
+      "1": 0,
+      "2": 1,
+      "3": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "200": {
+     "n_train": 168,
+     "n_val": 32,
+     "n_union": 200,
+     "n_val_per_Ng": {
+      "2": 8,
+      "3": 8,
+      "4": 8,
+      "5": 8
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 24,
+      "1": 16,
+      "2": 18,
+      "3": 19,
+      "5": 18,
+      "6": 21,
+      "7": 25
+     },
+     "val_overlap_with_draw": {
+      "0": 0,
+      "1": 0,
+      "2": 1,
+      "3": 0,
+      "5": 1,
+      "6": 0,
+      "7": 0
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "400": {
+     "n_train": 340,
+     "n_val": 60,
+     "n_union": 400,
+     "n_val_per_Ng": {
+      "2": 15,
+      "3": 15,
+      "4": 15,
+      "5": 15
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 96,
+      "1": 67,
+      "2": 71,
+      "3": 82,
+      "5": 89,
+      "6": 71,
+      "7": 76
+     },
+     "val_overlap_with_draw": {
+      "0": 1,
+      "1": 3,
+      "2": 1,
+      "3": 0,
+      "5": 5,
+      "6": 1,
+      "7": 1
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "600": {
+     "n_train": 508,
+     "n_val": 92,
+     "n_union": 600,
+     "n_val_per_Ng": {
+      "2": 23,
+      "3": 23,
+      "4": 23,
+      "5": 23
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 192,
+      "1": 158,
+      "2": 162,
+      "3": 169,
+      "5": 178,
+      "6": 175,
+      "7": 184
+     },
+     "val_overlap_with_draw": {
+      "0": 4,
+      "1": 5,
+      "2": 4,
+      "3": 3,
+      "5": 8,
+      "6": 5,
+      "7": 3
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "800": {
+     "n_train": 680,
+     "n_val": 120,
+     "n_union": 800,
+     "n_val_per_Ng": {
+      "2": 30,
+      "3": 30,
+      "4": 30,
+      "5": 30
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 313,
+      "1": 308,
+      "2": 307,
+      "3": 299,
+      "5": 313,
+      "6": 324,
+      "7": 319
+     },
+     "val_overlap_with_draw": {
+      "0": 8,
+      "1": 7,
+      "2": 7,
+      "3": 5,
+      "5": 12,
+      "6": 6,
+      "7": 4
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "1000": {
+     "n_train": 848,
+     "n_val": 152,
+     "n_union": 1000,
+     "n_val_per_Ng": {
+      "2": 38,
+      "3": 38,
+      "4": 38,
+      "5": 38
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 488,
+      "1": 501,
+      "2": 495,
+      "3": 491,
+      "5": 482,
+      "6": 503,
+      "7": 497
+     },
+     "val_overlap_with_draw": {
+      "0": 11,
+      "1": 15,
+      "2": 15,
+      "3": 8,
+      "5": 16,
+      "6": 12,
+      "7": 6
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "2000": {
+     "n_train": 1700,
+     "n_val": 300,
+     "n_union": 2000,
+     "n_val_per_Ng": {
+      "2": 75,
+      "3": 75,
+      "4": 75,
+      "5": 75
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 2000,
+      "1": 2000,
+      "2": 2000,
+      "3": 2000,
+      "5": 2000,
+      "6": 2000,
+      "7": 2000
+     },
+     "val_overlap_with_draw": {
+      "0": 43,
+      "1": 39,
+      "2": 51,
+      "3": 45,
+      "5": 40,
+      "6": 35,
+      "7": 45
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "5000": {
+     "n_train": 4248,
+     "n_val": 752,
+     "n_union": 5000,
+     "n_val_per_Ng": {
+      "2": 188,
+      "3": 188,
+      "4": 188,
+      "5": 188
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 5000,
+      "1": 5000,
+      "2": 5000,
+      "3": 5000,
+      "5": 5000,
+      "6": 5000,
+      "7": 5000
+     },
+     "val_overlap_with_draw": {
+      "0": 114,
+      "1": 98,
+      "2": 120,
+      "3": 108,
+      "5": 106,
+      "6": 93,
+      "7": 113
+     }
+    }
+   },
+   "role_conflicts_within_draw": 0,
+   "nested": true,
+   "U2000_equals_draw0_U2000": true,
+   "U5000_equals_draw0_U5000": true,
+   "sizes_equal_draw0": true,
+   "disjoint": true,
+   "pass": true,
+   "sha256": {
+    "N100_train.txt": "95baccd304a25de69ec9e0058463e2adecc1c00cb8c9486efb1ae4250b8c689d",
+    "N100_val.txt": "3bc4a68ed0a872d0cddbff3528204af1b6e824488dd9087e14bf136e4fde03aa",
+    "N200_train.txt": "e590a2252d23b8a4ae8bcd34c053fdf113afc532a8c4df9cbaadf2997c739f03",
+    "N200_val.txt": "4a2328ec5f53bbdbff1ed3bfe1fb88c066577471befba17668d69a38f73e2261",
+    "N400_train.txt": "07edeed7e9f88bfda5c9bbb7b2d0f8471dfb093de2dbdd5874b7473e5bb1f9e7",
+    "N400_val.txt": "2994e63bbff49f07f0a4e864d10c569cafad114d82a230331d7794959300fcad",
+    "N600_train.txt": "4ad41244ffa7a8e73dd0ccc75a45a3d279faab592447c123ba2ef290be6c2f42",
+    "N600_val.txt": "05e96760cba1b4c0e562b722b6a8691c96aeba3b5499396efe8bc4464dc64a10",
+    "N800_train.txt": "60c08e681a4c303d7779c037423f4af7f01f6f195f3eb55d162b4b0f4871a72c",
+    "N800_val.txt": "16e67680303c2d969969ec06fee3dc5b4c6ec3011aa841b7f5e00ba8111d88ee",
+    "N1000_train.txt": "11e8223199107c23df661d829777435bcc26def838323b1d12dc4e31f4a97da1",
+    "N1000_val.txt": "c34875bab9590a15e5f3ebf29cf297b4103756efac615cb0f4c3db9c0efd91ec",
+    "N2000_train.txt": "91e34ce9be14eea0f3b6dbf2188c00d42ed5f71512089adb8ce4fdd85e889870",
+    "N2000_val.txt": "1ee84fc64987d8ce3fea176d9cc93bd16078ee47180ec2c35ad9b9df6a5e5b36",
+    "N5000_train.txt": "a52a9263d807e3ea49daeacff47201c3962b2b3c5071819bc2b880bac3db733f",
+    "N5000_val.txt": "a798d5df28734e6c4ca07a5ad03c31eb73716df360a410cfe1db30aca302595c"
+   },
+   "copy_in_results_identical": true
+  },
+  "5": {
+   "N": {
+    "100": {
+     "n_train": 84,
+     "n_val": 16,
+     "n_union": 100,
+     "n_val_per_Ng": {
+      "2": 4,
+      "3": 4,
+      "4": 4,
+      "5": 4
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 3,
+      "1": 4,
+      "2": 1,
+      "3": 4,
+      "4": 3,
+      "6": 3,
+      "7": 2
+     },
+     "val_overlap_with_draw": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "6": 0,
+      "7": 0
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "200": {
+     "n_train": 168,
+     "n_val": 32,
+     "n_union": 200,
+     "n_val_per_Ng": {
+      "2": 8,
+      "3": 8,
+      "4": 8,
+      "5": 8
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 18,
+      "1": 21,
+      "2": 14,
+      "3": 20,
+      "4": 18,
+      "6": 24,
+      "7": 13
+     },
+     "val_overlap_with_draw": {
+      "0": 1,
+      "1": 1,
+      "2": 1,
+      "3": 1,
+      "4": 1,
+      "6": 0,
+      "7": 1
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "400": {
+     "n_train": 340,
+     "n_val": 60,
+     "n_union": 400,
+     "n_val_per_Ng": {
+      "2": 15,
+      "3": 15,
+      "4": 15,
+      "5": 15
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 72,
+      "1": 85,
+      "2": 70,
+      "3": 78,
+      "4": 89,
+      "6": 86,
+      "7": 65
+     },
+     "val_overlap_with_draw": {
+      "0": 2,
+      "1": 3,
+      "2": 2,
+      "3": 2,
+      "4": 5,
+      "6": 1,
+      "7": 1
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "600": {
+     "n_train": 508,
+     "n_val": 92,
+     "n_union": 600,
+     "n_val_per_Ng": {
+      "2": 23,
+      "3": 23,
+      "4": 23,
+      "5": 23
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 173,
+      "1": 188,
+      "2": 162,
+      "3": 179,
+      "4": 178,
+      "6": 185,
+      "7": 176
+     },
+     "val_overlap_with_draw": {
+      "0": 6,
+      "1": 4,
+      "2": 3,
+      "3": 6,
+      "4": 8,
+      "6": 3,
+      "7": 4
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "800": {
+     "n_train": 680,
+     "n_val": 120,
+     "n_union": 800,
+     "n_val_per_Ng": {
+      "2": 30,
+      "3": 30,
+      "4": 30,
+      "5": 30
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 326,
+      "1": 335,
+      "2": 318,
+      "3": 319,
+      "4": 313,
+      "6": 321,
+      "7": 329
+     },
+     "val_overlap_with_draw": {
+      "0": 8,
+      "1": 10,
+      "2": 6,
+      "3": 7,
+      "4": 12,
+      "6": 3,
+      "7": 9
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "1000": {
+     "n_train": 848,
+     "n_val": 152,
+     "n_union": 1000,
+     "n_val_per_Ng": {
+      "2": 38,
+      "3": 38,
+      "4": 38,
+      "5": 38
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 505,
+      "1": 510,
+      "2": 505,
+      "3": 500,
+      "4": 482,
+      "6": 492,
+      "7": 507
+     },
+     "val_overlap_with_draw": {
+      "0": 12,
+      "1": 13,
+      "2": 11,
+      "3": 13,
+      "4": 16,
+      "6": 4,
+      "7": 13
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "2000": {
+     "n_train": 1700,
+     "n_val": 300,
+     "n_union": 2000,
+     "n_val_per_Ng": {
+      "2": 75,
+      "3": 75,
+      "4": 75,
+      "5": 75
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 2000,
+      "1": 2000,
+      "2": 2000,
+      "3": 2000,
+      "4": 2000,
+      "6": 2000,
+      "7": 2000
+     },
+     "val_overlap_with_draw": {
+      "0": 45,
+      "1": 46,
+      "2": 49,
+      "3": 47,
+      "4": 40,
+      "6": 47,
+      "7": 44
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "5000": {
+     "n_train": 4248,
+     "n_val": 752,
+     "n_union": 5000,
+     "n_val_per_Ng": {
+      "2": 188,
+      "3": 188,
+      "4": 188,
+      "5": 188
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 5000,
+      "1": 5000,
+      "2": 5000,
+      "3": 5000,
+      "4": 5000,
+      "6": 5000,
+      "7": 5000
+     },
+     "val_overlap_with_draw": {
+      "0": 119,
+      "1": 111,
+      "2": 110,
+      "3": 111,
+      "4": 106,
+      "6": 129,
+      "7": 116
+     }
+    }
+   },
+   "role_conflicts_within_draw": 0,
+   "nested": true,
+   "U2000_equals_draw0_U2000": true,
+   "U5000_equals_draw0_U5000": true,
+   "sizes_equal_draw0": true,
+   "disjoint": true,
+   "pass": true,
+   "sha256": {
+    "N100_train.txt": "b8984223e5bd3c51f494538c3345d7eaa65ba2b23ac5da929946d80f9be2a672",
+    "N100_val.txt": "61c27cfdc371c344e03d51ec31617edb641cee66b1d1a291edce1c17d2997fb3",
+    "N200_train.txt": "693a21ddcbdd4effa807c813f089e6759ff61cbb4dd1866a2e6073c5ff11d0ab",
+    "N200_val.txt": "2b10b9a7d215784294c386b419b74b7c94d2f24a324c4dc515c5691dbdba3b68",
+    "N400_train.txt": "250d83c3a142e37b42dcec76e5abad1a11a56c8b3e813e8ea4aa2415c12210fa",
+    "N400_val.txt": "2973a16aad82fc108b2b6d6d6e810d6e131692174c2fe34d21466f00f3901e9b",
+    "N600_train.txt": "9e8ef6908ba0c5e3fc76fd3a389b13020c23e6e48cd6cb1a65057986e3d2dbe1",
+    "N600_val.txt": "d42e643bea97a4dec5bbfa1069bece410a11cc727928d899b84965444514b9a8",
+    "N800_train.txt": "7e88462f56a9b2c5f43e2bef6a7f0edbaf3b0f3aef785ed25adc5c5028372724",
+    "N800_val.txt": "3d8c1702e033bb91edbee58f375dcca3c9240f1aedbbe8c15e1e90b0d4f676f8",
+    "N1000_train.txt": "997549f30d86b5834f030ecc51b6eb7374a441323b7785d457175ea26b4ab6a1",
+    "N1000_val.txt": "3a556b9d23468d0df3c966d14377f6e3be9415ccb8fba731c5ee4b4f1bd110a1",
+    "N2000_train.txt": "2d57f9bd5dd038bd7169b5d947429a8308e36fcd37729569383241f092b12f97",
+    "N2000_val.txt": "fb9666412e52834e6b6fa3c1b5da332b538c834bd341a13b1dcb2aee6de6dd2e",
+    "N5000_train.txt": "31d703825c706de293ef12aa0c9791e2f1fc2dd0f2dc5deecf154f1e335d76f0",
+    "N5000_val.txt": "2fabd546301063bf554f4bfde965e47020e919ae63dcad9e908e5c7db335983d"
+   },
+   "copy_in_results_identical": true
+  },
+  "6": {
+   "N": {
+    "100": {
+     "n_train": 84,
+     "n_val": 16,
+     "n_union": 100,
+     "n_val_per_Ng": {
+      "2": 4,
+      "3": 4,
+      "4": 4,
+      "5": 4
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 6,
+      "1": 9,
+      "2": 8,
+      "3": 6,
+      "4": 6,
+      "5": 3,
+      "7": 6
+     },
+     "val_overlap_with_draw": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "7": 0
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "200": {
+     "n_train": 168,
+     "n_val": 32,
+     "n_union": 200,
+     "n_val_per_Ng": {
+      "2": 8,
+      "3": 8,
+      "4": 8,
+      "5": 8
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 11,
+      "1": 25,
+      "2": 20,
+      "3": 23,
+      "4": 21,
+      "5": 24,
+      "7": 16
+     },
+     "val_overlap_with_draw": {
+      "0": 0,
+      "1": 0,
+      "2": 1,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "7": 0
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "400": {
+     "n_train": 340,
+     "n_val": 60,
+     "n_union": 400,
+     "n_val_per_Ng": {
+      "2": 15,
+      "3": 15,
+      "4": 15,
+      "5": 15
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 79,
+      "1": 92,
+      "2": 72,
+      "3": 84,
+      "4": 71,
+      "5": 86,
+      "7": 78
+     },
+     "val_overlap_with_draw": {
+      "0": 1,
+      "1": 6,
+      "2": 1,
+      "3": 1,
+      "4": 1,
+      "5": 1,
+      "7": 2
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "600": {
+     "n_train": 508,
+     "n_val": 92,
+     "n_union": 600,
+     "n_val_per_Ng": {
+      "2": 23,
+      "3": 23,
+      "4": 23,
+      "5": 23
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 165,
+      "1": 184,
+      "2": 178,
+      "3": 187,
+      "4": 175,
+      "5": 185,
+      "7": 178
+     },
+     "val_overlap_with_draw": {
+      "0": 2,
+      "1": 7,
+      "2": 3,
+      "3": 3,
+      "4": 5,
+      "5": 3,
+      "7": 5
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "800": {
+     "n_train": 680,
+     "n_val": 120,
+     "n_union": 800,
+     "n_val_per_Ng": {
+      "2": 30,
+      "3": 30,
+      "4": 30,
+      "5": 30
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 309,
+      "1": 325,
+      "2": 319,
+      "3": 329,
+      "4": 324,
+      "5": 321,
+      "7": 317
+     },
+     "val_overlap_with_draw": {
+      "0": 5,
+      "1": 12,
+      "2": 6,
+      "3": 5,
+      "4": 6,
+      "5": 3,
+      "7": 6
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "1000": {
+     "n_train": 848,
+     "n_val": 152,
+     "n_union": 1000,
+     "n_val_per_Ng": {
+      "2": 38,
+      "3": 38,
+      "4": 38,
+      "5": 38
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 496,
+      "1": 495,
+      "2": 504,
+      "3": 495,
+      "4": 503,
+      "5": 492,
+      "7": 499
+     },
+     "val_overlap_with_draw": {
+      "0": 6,
+      "1": 14,
+      "2": 11,
+      "3": 12,
+      "4": 12,
+      "5": 4,
+      "7": 13
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "2000": {
+     "n_train": 1700,
+     "n_val": 300,
+     "n_union": 2000,
+     "n_val_per_Ng": {
+      "2": 75,
+      "3": 75,
+      "4": 75,
+      "5": 75
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 2000,
+      "1": 2000,
+      "2": 2000,
+      "3": 2000,
+      "4": 2000,
+      "5": 2000,
+      "7": 2000
+     },
+     "val_overlap_with_draw": {
+      "0": 43,
+      "1": 42,
+      "2": 40,
+      "3": 46,
+      "4": 35,
+      "5": 47,
+      "7": 49
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "5000": {
+     "n_train": 4248,
+     "n_val": 752,
+     "n_union": 5000,
+     "n_val_per_Ng": {
+      "2": 188,
+      "3": 188,
+      "4": 188,
+      "5": 188
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 5000,
+      "1": 5000,
+      "2": 5000,
+      "3": 5000,
+      "4": 5000,
+      "5": 5000,
+      "7": 5000
+     },
+     "val_overlap_with_draw": {
+      "0": 107,
+      "1": 109,
+      "2": 100,
+      "3": 112,
+      "4": 93,
+      "5": 129,
+      "7": 118
+     }
+    }
+   },
+   "role_conflicts_within_draw": 0,
+   "nested": true,
+   "U2000_equals_draw0_U2000": true,
+   "U5000_equals_draw0_U5000": true,
+   "sizes_equal_draw0": true,
+   "disjoint": true,
+   "pass": true,
+   "sha256": {
+    "N100_train.txt": "467eef582640572db6bfc5861da8f6f20e90126a4fd545abad7fdd168fd03074",
+    "N100_val.txt": "f410ba729b92143c311ee14ba0d615a2b203a24e60931d56856e0ab6e3e57b2b",
+    "N200_train.txt": "b2fc3bd16fbbe17408f3209b92eea3315394227a1a45e083b753af3de5c0b576",
+    "N200_val.txt": "edec553775dc32d3f9603ff6c9fef3c5868b559e37f610896e3e115781a9f2c1",
+    "N400_train.txt": "736339a178f60f2fb962ab05c85a0d2ee03612657a34e6b27b87ef2dbc024eae",
+    "N400_val.txt": "178b8015c7f1aea35c7aa1eea532b558339f0a45d99501b2be2d9e1374d5b442",
+    "N600_train.txt": "6ab9081c437d9d76095ead82a481a84c4e5af13c89e698777c8aee6cce16114c",
+    "N600_val.txt": "7e4297d61915044650f093bbcd87e95b2d570e98fd781461a607fb5a835672f9",
+    "N800_train.txt": "5cc89a1a6f4fff18c1c07f6e2c33c61e40b390fa6b4bc0498f834db7d92d983d",
+    "N800_val.txt": "9a7cb439f263cb48c91eb852f18983889deb152e5fd30f5b572f0ddf5c24aeed",
+    "N1000_train.txt": "6c5f81c8ec3364cc842b0abf1897917192731cfb0bdca75ea65f275a7c72bebd",
+    "N1000_val.txt": "ee88426d4360c58b5a09f1bda7fd09858da5c96ecb08b20aa04f8e96e564fae8",
+    "N2000_train.txt": "d1ab916928762c239bdf48626332c3095a18b29f8cd8f320419182e4f671dbc7",
+    "N2000_val.txt": "0fc445f8bb5c2594bb5c762b3eff178ff33ca5486475e51d48a03d6af9486e13",
+    "N5000_train.txt": "464fdcd338fa4851779c6d2089b67a94b735b84c8bdfd98dab784e471fa54848",
+    "N5000_val.txt": "547b71e895b444ca35e3b277a01f1e3536198eacd3b2b5733e094222023d8712"
+   },
+   "copy_in_results_identical": true
+  },
+  "7": {
+   "N": {
+    "100": {
+     "n_train": 84,
+     "n_val": 16,
+     "n_union": 100,
+     "n_val_per_Ng": {
+      "2": 4,
+      "3": 4,
+      "4": 4,
+      "5": 4
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 3,
+      "1": 2,
+      "2": 5,
+      "3": 2,
+      "4": 8,
+      "5": 2,
+      "6": 6
+     },
+     "val_overlap_with_draw": {
+      "0": 1,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "200": {
+     "n_train": 168,
+     "n_val": 32,
+     "n_union": 200,
+     "n_val_per_Ng": {
+      "2": 8,
+      "3": 8,
+      "4": 8,
+      "5": 8
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 19,
+      "1": 17,
+      "2": 20,
+      "3": 21,
+      "4": 25,
+      "5": 13,
+      "6": 16
+     },
+     "val_overlap_with_draw": {
+      "0": 1,
+      "1": 3,
+      "2": 1,
+      "3": 1,
+      "4": 0,
+      "5": 1,
+      "6": 0
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "400": {
+     "n_train": 340,
+     "n_val": 60,
+     "n_union": 400,
+     "n_val_per_Ng": {
+      "2": 15,
+      "3": 15,
+      "4": 15,
+      "5": 15
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 87,
+      "1": 77,
+      "2": 74,
+      "3": 78,
+      "4": 76,
+      "5": 65,
+      "6": 78
+     },
+     "val_overlap_with_draw": {
+      "0": 4,
+      "1": 4,
+      "2": 2,
+      "3": 1,
+      "4": 1,
+      "5": 1,
+      "6": 2
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "600": {
+     "n_train": 508,
+     "n_val": 92,
+     "n_union": 600,
+     "n_val_per_Ng": {
+      "2": 23,
+      "3": 23,
+      "4": 23,
+      "5": 23
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 185,
+      "1": 183,
+      "2": 186,
+      "3": 172,
+      "4": 184,
+      "5": 176,
+      "6": 178
+     },
+     "val_overlap_with_draw": {
+      "0": 8,
+      "1": 6,
+      "2": 4,
+      "3": 4,
+      "4": 3,
+      "5": 4,
+      "6": 5
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "800": {
+     "n_train": 680,
+     "n_val": 120,
+     "n_union": 800,
+     "n_val_per_Ng": {
+      "2": 30,
+      "3": 30,
+      "4": 30,
+      "5": 30
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 326,
+      "1": 315,
+      "2": 326,
+      "3": 312,
+      "4": 319,
+      "5": 329,
+      "6": 317
+     },
+     "val_overlap_with_draw": {
+      "0": 13,
+      "1": 8,
+      "2": 9,
+      "3": 8,
+      "4": 4,
+      "5": 9,
+      "6": 6
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "1000": {
+     "n_train": 848,
+     "n_val": 152,
+     "n_union": 1000,
+     "n_val_per_Ng": {
+      "2": 38,
+      "3": 38,
+      "4": 38,
+      "5": 38
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 500,
+      "1": 505,
+      "2": 504,
+      "3": 491,
+      "4": 497,
+      "5": 507,
+      "6": 499
+     },
+     "val_overlap_with_draw": {
+      "0": 22,
+      "1": 12,
+      "2": 12,
+      "3": 12,
+      "4": 6,
+      "5": 13,
+      "6": 13
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "2000": {
+     "n_train": 1700,
+     "n_val": 300,
+     "n_union": 2000,
+     "n_val_per_Ng": {
+      "2": 75,
+      "3": 75,
+      "4": 75,
+      "5": 75
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 2000,
+      "1": 2000,
+      "2": 2000,
+      "3": 2000,
+      "4": 2000,
+      "5": 2000,
+      "6": 2000
+     },
+     "val_overlap_with_draw": {
+      "0": 46,
+      "1": 42,
+      "2": 42,
+      "3": 57,
+      "4": 45,
+      "5": 44,
+      "6": 49
+     },
+     "union_nested_in_next": true,
+     "train_nested": true,
+     "val_nested": true
+    },
+    "5000": {
+     "n_train": 4248,
+     "n_val": 752,
+     "n_union": 5000,
+     "n_val_per_Ng": {
+      "2": 188,
+      "3": 188,
+      "4": 188,
+      "5": 188
+     },
+     "sizes_equal_draw0": true,
+     "per_Ng_union_equal": true,
+     "train_val_disjoint": true,
+     "disjoint_from_test": true,
+     "union_overlap_with_draw": {
+      "0": 5000,
+      "1": 5000,
+      "2": 5000,
+      "3": 5000,
+      "4": 5000,
+      "5": 5000,
+      "6": 5000
+     },
+     "val_overlap_with_draw": {
+      "0": 119,
+      "1": 106,
+      "2": 110,
+      "3": 124,
+      "4": 113,
+      "5": 116,
+      "6": 118
+     }
+    }
+   },
+   "role_conflicts_within_draw": 0,
+   "nested": true,
+   "U2000_equals_draw0_U2000": true,
+   "U5000_equals_draw0_U5000": true,
+   "sizes_equal_draw0": true,
+   "disjoint": true,
+   "pass": true,
+   "sha256": {
+    "N100_train.txt": "fb94faaa0371c26cac3b36cff3fba6a641a8b174f90f07e841658e39138b6c3e",
+    "N100_val.txt": "af4fd8f4180c2daa5e848b4d93085782d0c09f2ecb66a6c847f2d5e2a09349d7",
+    "N200_train.txt": "b0cd291edf142aaa0e52754d2bc43511b798d220135ea67a2ff40ccef71ed7c7",
+    "N200_val.txt": "0ab195349e722cb1019598bda2af161db4952243a2775df0dfa12af44c9e614c",
+    "N400_train.txt": "e1612be4b25b1408f4158a85c6008013010abead101e2e9e32b40fd5f0d1f01e",
+    "N400_val.txt": "750d88a9915a7e5a8647ca69798dd4eaf302cabb6c2f130a32f0b7d51441ba01",
+    "N600_train.txt": "fb1c5ae8edd8606521fee12adc8bedac1627bb66d8640e0212c92e71dea75e6e",
+    "N600_val.txt": "a91d23b2b2e07290b64552720713617b3f515569878a140ea759b0e2668c3d0a",
+    "N800_train.txt": "c7f1ec75b071c9536a3ba26e5c254c4be59212090c1674824e4cc53533533025",
+    "N800_val.txt": "f3907a2b9a0b8f3dacdf0c1dd51b936772ad4dd53698229d42215028d0f1da31",
+    "N1000_train.txt": "5bb99939b727751b9329b4b5af3afae33f69b637ea2ab3f53f8a0299a7cd200f",
+    "N1000_val.txt": "c592d823ae45744af71c3997b45c6c442f42d7fe64e49d25f34684a900bd1968",
+    "N2000_train.txt": "c1f0977a0b27b285737364a55352a80928dcf1be67532b928c4949d1ef43418f",
+    "N2000_val.txt": "f84a7399f664e905d7f4e60107fa1dbe4ba02a06d7017a6312251a45c24c40fe",
+    "N5000_train.txt": "9bf16c112ae17998945dd5217c30d91b22b80b0f210d6e8f6060af86435c23f3",
+    "N5000_val.txt": "50f99416096470ad13029a5f62a2f91c645b38249eaecb9c6d2b4ec4c623c20f"
    },
    "copy_in_results_identical": true
   }

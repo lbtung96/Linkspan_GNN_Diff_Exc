@@ -38,6 +38,14 @@ training arithmetic - tools/verify_training.py still reproduces the archived his
     total loss, unchanged) and last_model.pt; its value and epoch are in the resume state (read with .get, so
     older resume states load) and in run_summary.json (best_shape_epoch, best_val_loss_shape).
   * epoch_times.csv (epoch, epoch_time_s, wall_s) beside training_history.csv, one row per epoch as it ends.
+
+Addition of 2026-11-27 (T25 zero-amplitude diagnostic; "signinv" and "mse" runs are bit-identical to before):
+  * Job.shape_loss "signinv_amp": plain sign-invariant shape loss + lambda x mean over graphs and modes of
+    relu(tau - ||p|| / ||y||)^2 (GraphSAGE_Modal_GNN.amp_penalty).  The run TRAINS and VALIDATES on the composite
+    (history train/val_loss_total, best_model.pt), while train/val_loss_shape stay the plain sign-invariant loss, so
+    best_shape_model.pt and run_summary best_val_loss_shape are comparable with every other run.  Extra history columns
+    train_loss_amp / val_loss_amp hold the lambda-weighted penalty (total = shape + amp + 0.25 x freq); config.json
+    pipeline_options records amp_lambda, amp_tau, amp_form.
 """
 
 from __future__ import annotations
@@ -67,7 +75,8 @@ class Job:
     seed: int = C.SEED
     note: str = ""
     extra: dict = field(default_factory=dict, compare=False, hash=False)
-    shape_loss: str = "mse"       # "mse" | "signinv" (GraphSAGE_Modal_GNN.signinv_shape_loss)
+    shape_loss: str = "mse"       # "mse" | "signinv" (GraphSAGE_Modal_GNN.signinv_shape_loss) | "signinv_amp" (T25 diagnostic:
+                                  # + amp_lambda x amplitude hinge; Job.extra["amp_lambda"/"amp_tau"], default gs.AMP_LAMBDA/AMP_TAU)
     node_feature_mode: str = "psd"  # "psd" | "amp" | "psd_mask" (EdgeGATConv_Modal_GNN.NODE_FEATURE_MODES)
     label_set: str = "orig"       # "orig" | "v2" (label_sets.py, T23): the labels training and validation read
 
@@ -303,6 +312,19 @@ def train(job: Job, *, threads: int | None = None, resume_every: int = 25, epoch
                "record_pools": [str(p) for p in pools] if pools is not None else None,
                "epoch_seed": epoch_seed if pools is not None else None,
                "label_set": job.label_set}
+    # signinv_amp (T25 diagnostic): lambda / tau from Job.extra (default the module's), recorded; amp_out collects the
+    # weighted penalty of each batch.  For every other shape loss amp_out is None and amp_kw() adds no keyword.
+    amp_out = None
+    amp_cfg: dict = {}
+    if job.shape_loss == "signinv_amp":
+        amp_cfg = {"amp_lambda": float((job.extra or {}).get("amp_lambda", gs.AMP_LAMBDA)),
+                   "amp_tau": float((job.extra or {}).get("amp_tau", gs.AMP_TAU))}
+        options.update({**amp_cfg, "amp_form": "signinv + lambda * mean_{graphs,modes} relu(tau - ||p||/||y||)^2"})
+        amp_out = {}
+
+    def amp_kw(out):
+        return {} if out is None else {"amp_out": out, **amp_cfg}
+
     cfg_path = run_dir / "config.json"
     cfg_json = json.loads(cfg_path.read_text(encoding="utf-8")) if cfg_path.exists() else {}
     cfg_path.write_text(json.dumps({**cfg_json, "pipeline_options": options}, indent=2, sort_keys=True),
@@ -378,7 +400,7 @@ def train(job: Job, *, threads: int | None = None, resume_every: int = 25, epoch
     for epoch in range(start_epoch, epochs):
         t_epoch = time.time()
         model.train()
-        tr_tot = tr_shape = tr_freq = tr_mae = 0.0
+        tr_tot = tr_shape = tr_freq = tr_mae = tr_amp = 0.0
         for g_batch, freq_target_hz in train_loader:
             if move_batch:
                 g_batch = g_batch.to(DEVICE)
@@ -387,20 +409,22 @@ def train(job: Job, *, threads: int | None = None, resume_every: int = 25, epoch
             loss_total, loss_shape, loss_freq, pred_freq_hz = gs._compute_multitask_loss(
                 outputs, g_batch.ndata["y"], freq_target_hz, loss_fn=loss_fn,
                 enable_freq_multitask=True, freq_loss_weight=cfg.freq_loss_weight, freq_stats=freq_stats,
-                shape_loss=job.shape_loss, batch_num_nodes=g_batch.batch_num_nodes())
+                shape_loss=job.shape_loss, batch_num_nodes=g_batch.batch_num_nodes(), **amp_kw(amp_out))
             opt.zero_grad()
             loss_total.backward()
             opt.step()
             tr_tot += float(loss_total.detach().item())
             tr_shape += float(loss_shape.detach().item())
             tr_freq += float(loss_freq.detach().item())
+            if amp_out is not None:
+                tr_amp += float(amp_out["amp"].item())
             if pred_freq_hz is not None:
                 tr_mae += float(torch.mean(torch.abs(pred_freq_hz - freq_target_hz)).detach().item())
         nb = max(1, len(train_loader))
         tr_tot, tr_shape, tr_freq, tr_mae = tr_tot / nb, tr_shape / nb, tr_freq / nb, tr_mae / nb
 
         model.eval()
-        va_tot = va_shape = va_freq = va_mae = 0.0
+        va_tot = va_shape = va_freq = va_mae = va_amp = 0.0
         with torch.no_grad():
             for g_batch, freq_target_hz in val_loader:
                 if move_batch:
@@ -410,10 +434,12 @@ def train(job: Job, *, threads: int | None = None, resume_every: int = 25, epoch
                 loss_total, loss_shape, loss_freq, pred_freq_hz = gs._compute_multitask_loss(
                     outputs, g_batch.ndata["y"], freq_target_hz, loss_fn=loss_fn,
                     enable_freq_multitask=True, freq_loss_weight=cfg.freq_loss_weight, freq_stats=freq_stats,
-                    shape_loss=job.shape_loss, batch_num_nodes=g_batch.batch_num_nodes())
+                    shape_loss=job.shape_loss, batch_num_nodes=g_batch.batch_num_nodes(), **amp_kw(amp_out))
                 va_tot += float(loss_total.detach().item())
                 va_shape += float(loss_shape.detach().item())
                 va_freq += float(loss_freq.detach().item())
+                if amp_out is not None:
+                    va_amp += float(amp_out["amp"].item())
                 if pred_freq_hz is not None:
                     va_mae += float(torch.mean(torch.abs(pred_freq_hz - freq_target_hz)).detach().item())
         nv = max(1, len(val_loader))
@@ -425,6 +451,8 @@ def train(job: Job, *, threads: int | None = None, resume_every: int = 25, epoch
                         "val_freq_mae_hz": va_mae, "n_train_samples": len(train_set),
                         "n_val_samples": len(val_set), "batch_size": cfg.batch_size, "seed": seed_field,
                         "learning_rate": cfg.lr, "n_epochs": n_epoch_field})
+        if amp_out is not None:
+            history[-1].update({"train_loss_amp": tr_amp / nb, "val_loss_amp": va_amp / nv})
         if epoch % 25 == 0 or epoch == epochs - 1:
             print(f"epoch {epoch:4d} | train total {tr_tot:.6e} shape {tr_shape:.6e} freq {tr_freq:.6e} "
                   f"freq_mae_hz {tr_mae:.6e} | valid total {va_tot:.6e} shape {va_shape:.6e} "
@@ -469,6 +497,9 @@ def train(job: Job, *, threads: int | None = None, resume_every: int = 25, epoch
         "freq_mean_hz": freq_stats.freq_mean_hz.tolist(), "freq_std_hz": freq_stats.freq_std_hz.tolist(),
         "checkpoint_rule": "best_model.pt = lowest validation total loss (strict <), as in train_one_run",
         "checkpoint_rule_shape": "best_shape_model.pt = lowest validation shape loss (strict <)",
+        **({"checkpoint_rule_note": "signinv_amp: best_model.pt = lowest validation COMPOSITE total (shape + amp + 0.25 freq); "
+                                    "best_shape_model.pt / best_val_loss_shape use the plain sign-invariant shape loss"}
+           if amp_out is not None else {}),
         **options,
     }
     (run_dir / "run_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")

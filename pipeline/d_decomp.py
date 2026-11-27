@@ -3,6 +3,7 @@
     python tools/run_stage.py pipeline/d_decomp.py --nets t25_main_N2000_s123 t25_main_N2000_s124 ... [--workers 4]
     python tools/run_stage.py pipeline/d_decomp.py --gate        # a T17 network through this path == T19's rows (1e-5)
     python tools/run_stage.py pipeline/d_decomp.py --mock        # 2 bridges, 2 stand-in networks
+    python tools/run_stage.py pipeline/d_decomp.py --nets ... --ckpt best_shape_model --tag _shape   # -> results/T25_downstream/decomp_shape/
 
 T19's analysis (pipeline/u_decomposition.py), whose simulations are reused: data/T19/sims/<bridge>__r{0,1,2}.npz, the
 bridges' FE twins under three own records each (SeedSequence([20261150, bridge, k]), 60 s) with the response read at every
@@ -133,10 +134,11 @@ def main() -> int:
     ap.add_argument("--bridges", nargs="+", default=None)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--gate", action="store_true")
+    ap.add_argument("--tag", default="", help="suffix of the output folder (decomp<tag>), so several checkpoints / network lists can be kept")
     ap.add_argument("--mock", action="store_true")
     a = ap.parse_args()
     D.set_mock(a.mock)
-    out = D.out_dir("decomp")
+    out = D.out_dir(f"decomp{a.tag}")
     t0 = time.time()
     if a.gate:
         g = gate_t19(a.workers)

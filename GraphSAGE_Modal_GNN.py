@@ -90,7 +90,12 @@ DEFAULT_RUNS_DIR = Path("runs_phase2")
 # EdgeGAT's 802-d mode: the 800-d coherency followed by the 2-d orientation.
 EDGE_FEATURE_MODES = ("geom", "zero", "cpsd", "cpsd_full", "geom_orient", "cpsd_full_orient")
 SHAPE_TARGET_MODES = ("abs", "signed")
-SHAPE_LOSSES = ("mse", "signinv")
+SHAPE_LOSSES = ("mse", "signinv", "signinv_amp")
+# "signinv_amp" (T25 diagnostic, 2026-11-27): the sign-invariant shape loss + AMP_LAMBDA x amp_penalty, a one-sided hinge on
+# the predicted / target norm ratio per graph and mode (amp_penalty); it exists to test whether a network that collapses a
+# torsion mode towards zero amplitude under "signinv" is helped by an explicit amplitude term.  Additive: "mse" and "signinv" untouched.
+AMP_LAMBDA = 1.0
+AMP_TAU = 0.9
 CPSD_EDGE_FEATURE_DIM = 8
 CPSD_FULL_EDGE_FEATURE_DIM = 800
 ORIENT_EDGE_FEATURE_DIM = 2
@@ -757,6 +762,8 @@ def _save_training_history_csv(run_context: RunContext, history_rows: list[dict[
         "learning_rate",
         "n_epochs",
     ]
+    # signinv_amp runs (T25 diagnostic) carry the weighted amplitude penalty per epoch; no other run has these keys
+    fieldnames += [k for k in ("train_loss_amp", "val_loss_amp") if history_rows and k in history_rows[0]]
     with (run_context.run_dir / "training_history.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=fieldnames)
         writer.writeheader()
@@ -894,6 +901,21 @@ def signinv_shape_loss(pred: torch.Tensor, target: torch.Tensor, batch_num_nodes
     return torch.minimum(sp, sm).sum() / pred.numel()
 
 
+def amp_penalty(pred: torch.Tensor, target: torch.Tensor, batch_num_nodes, tau: float = AMP_TAU) -> torch.Tensor:
+    """Zero-amplitude penalty: mean over graphs and modes of relu(tau - ||p|| / ||y||)^2, with ||.|| over the graph's own nodes
+    per mode (the same per-graph segmentation as signinv_shape_loss).  Sign-free by construction (norms), zero once every
+    graph-mode's predicted amplitude is at least tau x the target's, so a healthy network is not touched by it."""
+    bnn = torch.as_tensor(batch_num_nodes, dtype=torch.int64, device=pred.device)
+    if int(bnn.sum()) != pred.shape[0]:
+        raise RuntimeError(f"batch has {pred.shape[0]} nodes, batch_num_nodes sums to {int(bnn.sum())}")
+    seg = torch.repeat_interleave(torch.arange(bnn.numel(), device=pred.device), bnn)
+    sp = torch.zeros(bnn.numel(), pred.shape[1], dtype=pred.dtype, device=pred.device).index_add_(0, seg, pred ** 2)
+    sy = torch.zeros(bnn.numel(), pred.shape[1], dtype=pred.dtype, device=pred.device).index_add_(0, seg, target ** 2)
+    eps = 1e-12                                   # keeps the norm differentiable at p = 0
+    ratio = torch.sqrt((sp + eps) / (sy + eps))
+    return torch.relu(float(tau) - ratio).pow(2).mean()
+
+
 def _compute_multitask_loss(
     outputs: ModalGNNOutput,
     shape_target: torch.Tensor,
@@ -905,25 +927,43 @@ def _compute_multitask_loss(
     freq_stats: FrequencyNormalizationStats | None,
     shape_loss: str = "mse",
     batch_num_nodes=None,
+    amp_lambda: float = AMP_LAMBDA,
+    amp_tau: float = AMP_TAU,
+    amp_out: dict | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor | None]:
     """Shape loss (loss_fn, or the sign-invariant loss when shape_loss == "signinv", which needs the
-    batch's batch_num_nodes) plus freq_loss_weight x loss_fn on z-scored frequencies."""
+    batch's batch_num_nodes) plus freq_loss_weight x loss_fn on z-scored frequencies.
+
+    shape_loss == "signinv_amp": the returned loss_shape is the PLAIN sign-invariant loss (comparable with every other run);
+    loss_total additionally carries amp_lambda x amp_penalty (the composite the run trains and validates on), and the
+    weighted penalty is put in amp_out["amp"] (detached) when a dict is given."""
+    amp_term = None
     if shape_loss == "signinv":
         if batch_num_nodes is None:
             raise ValueError("shape_loss='signinv' needs batch_num_nodes (graph.batch_num_nodes())")
         loss_shape = signinv_shape_loss(outputs.pred_mode_shape_abs, shape_target, batch_num_nodes)
+    elif shape_loss == "signinv_amp":
+        if batch_num_nodes is None:
+            raise ValueError("shape_loss='signinv_amp' needs batch_num_nodes (graph.batch_num_nodes())")
+        loss_shape = signinv_shape_loss(outputs.pred_mode_shape_abs, shape_target, batch_num_nodes)
+        amp_term = float(amp_lambda) * amp_penalty(outputs.pred_mode_shape_abs, shape_target, batch_num_nodes, amp_tau)
+        if amp_out is not None:
+            amp_out["amp"] = amp_term.detach()
     elif shape_loss == "mse":
         loss_shape = loss_fn(outputs.pred_mode_shape_abs, shape_target)
     else:
         raise ValueError(f"Unsupported shape_loss={shape_loss!r}. Expected one of {SHAPE_LOSSES}.")
     zero = torch.zeros((), dtype=loss_shape.dtype, device=loss_shape.device)
     if not enable_freq_multitask:
-        return loss_shape, loss_shape, zero, None
+        return (loss_shape if amp_term is None else loss_shape + amp_term), loss_shape, zero, None
     if freq_stats is None:
         raise ValueError("Frequency multitask loss requires normalization stats.")
     freq_target_z = normalize_frequency_targets(freq_target_hz, freq_stats)
     loss_freq = loss_fn(outputs.pred_freq, freq_target_z)
-    loss_total = loss_shape + float(freq_loss_weight) * loss_freq
+    if amp_term is None:
+        loss_total = loss_shape + float(freq_loss_weight) * loss_freq
+    else:
+        loss_total = loss_shape + amp_term + float(freq_loss_weight) * loss_freq
     pred_freq_hz = denormalize_frequency_predictions(outputs.pred_freq, freq_stats)
     return loss_total, loss_shape, loss_freq, pred_freq_hz
 

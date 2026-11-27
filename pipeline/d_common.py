@@ -16,8 +16,16 @@ says otherwise, seeds 123-125, relabelled labels (label_set "v2" is the default 
   maskflag  t25_maskflag_v2_N2000_s<seed>  (d_mask_*.py)  2000      1000    123-125  per-seed draw; node input psd_mask (401-d)
   (the mask arms are scheduled through the hook in d_train.py)
 
-Split draws (EC-27 option b, d_splits.py --draws): draw 0 = data/splits_v2 (unchanged), draws 1 and 2 =
-data/splits_v2/draw1, draw2.  Seed 123 -> draw 0, 124 -> draw 1, 125 -> draw 2 (SPLIT_DRAW).  Within each Ng a draw's
+Added 2026-11-27 (the small-N torsion-collapse follow-up; every name above is unchanged):
+  sweep     t25_sweep_N<N>_s<seed>, N 100/200/400/600/800/1000, seeds 126-130 (EXTRA_SEEDS; draws 3-7), 1000 epochs: 30 jobs
+  ec04      t25_ec04_<arm>_N1000_s<seed>, the three arms x seeds 123-125 at N = 1000 (the full arm is t25_sweep_N1000): 9 jobs
+  diag      t25_diag_amp_<name>  kind "diag": a collapsed run's job (DIAG_SOURCES: the 3 EC-04 mag_orient N600 runs and the 5
+            partly collapsed sweep runs) re-run with ONLY the shape loss changed to "signinv_amp" (sign-invariant loss + a
+            one-sided hinge on the predicted / target norm ratio, GraphSAGE_Modal_GNN.amp_penalty; lambda DIAG_AMP_LAMBDA, tau
+            DIAG_AMP_TAU, recorded in spec.extra and the run's config.json): 8 jobs
+
+Split draws (EC-27 option b, d_splits.py --draws): draw 0 = data/splits_v2 (unchanged), draws 1-7 =
+data/splits_v2/draw1 ... draw7.  Seed 123 -> draw 0, 124 -> draw 1, ... 130 -> draw 7 (SPLIT_DRAW).  Within each Ng a draw's
 order is a permutation of the U_2000 members followed by a permutation of the other pool members
 (SeedSequence([20261321, draw, Ng])); U_N = the first N/4 per Ng; roles by draw 0's rounding rule along that order.  So
 U_N (N < 2000) varies between draws; U_2000 and U_5000 are the same sets in every draw.  Sweep and EC-04 jobs read every
@@ -64,13 +72,17 @@ LOGS = REPO / "logs"
 
 SPLITS_V2 = DATA / "splits_v2"           # WP-B: nested sweep splits, fixed roles, same file names as data/splits (draw 0)
 SPLIT_DRAW_BASE = 20261321               # seed registry: a draw's order within each Ng, SeedSequence([base, draw, Ng])
-SPLIT_DRAW = {123: 0, 124: 1, 125: 2}    # training seed -> split draw (sweep, EC-04, mask arms); main: always draw 0
+SPLIT_DRAW = {123: 0, 124: 1, 125: 2,    # training seed -> split draw (sweep, EC-04, mask arms); main: always draw 0
+              126: 3, 127: 4, 128: 5, 129: 6, 130: 7}      # 126-130: the extra small-N sweep seeds (2026-11-27)
 SPLITS_V1 = DATA / "splits"
 TEST_LIST = SPLITS_V1 / "test.txt"       # the 500 paper test structures (identical in splits_v2)
 POOL2000 = DATA / "T13" / "trainval_N2000" / "samples"   # own record, base 20261125, N <= 2000 train + val
 POOL5000 = DATA / "T25_pool5000" / "samples"             # WP-B: one own record for the 5000 pool structures
 
 SEEDS = (123, 124, 125)
+EXTRA_SEEDS = (126, 127, 128, 129, 130)      # extra sweep seeds, N <= 1000 only (each on its own split draw 3-7)
+EXTRA_SWEEP_N = (100, 200, 400, 600, 800, 1000)
+EC04_EXTRA_N = (1000,)                       # EC-04 arms are also trained at N = 1000 (same pool, per-seed draw, 1000 epochs)
 LABEL_SET = "v2"        # default label set of every new T25 run (R1 relabel); the launcher sets it (d_train --label-set)
 SWEEP_N = (100, 200, 400, 600, 800, 1000, 2000, 5000)
 MAIN_N, MAIN_EPOCHS, SWEEP_EPOCHS = 2000, 5000, 1000
@@ -112,7 +124,7 @@ def out_dir(analysis: str) -> Path:
 @dataclass(frozen=True)
 class JobSpec:
     name: str
-    kind: str                    # main | sweep | ec04 | mask | mock
+    kind: str                    # main | sweep | ec04 | mask | mock | diag
     n: int
     seed: int
     epochs: int
@@ -159,33 +171,72 @@ EC04_LABEL = {"full": "complex coherency + orientation (802-d)", "real_orient": 
               "mag_orient": "magnitude + orientation (402-d)", "orient": "orientation only (2-d)"}
 
 
-def ec04_name(arm: str, seed: int) -> str:
-    return f"t25_ec04_{arm}_N{EC04_N}_s{seed}"
+def ec04_name(arm: str, seed: int, n: int = EC04_N) -> str:
+    return f"t25_ec04_{arm}_N{n}_s{seed}"
 
 
-def ec04_run_of(arm: str, seed: int) -> str:
-    """The run name of an EC-04 arm; the full-coherency arm is the sweep's N = 600 network (reused, not retrained)."""
-    return sweep_name(EC04_N, seed) if arm == "full" else ec04_name(arm, seed)
+def ec04_run_of(arm: str, seed: int, n: int = EC04_N) -> str:
+    """The run name of an EC-04 arm; the full-coherency arm is the sweep's N network (reused, not retrained)."""
+    return sweep_name(n, seed) if arm == "full" else ec04_name(arm, seed, n)
+
+
+# The zero-amplitude diagnostic (2026-11-27): the runs whose torsion modes collapsed towards zero amplitude under the
+# sign-invariant loss (predicted / target norm ratio 0.04-0.08 in the three EC-04 mag_orient N600 runs, 0.44-0.74 in the five
+# sweep runs).  lambda / tau equal GraphSAGE_Modal_GNN.AMP_LAMBDA / AMP_TAU (the trainer takes them from the job's extra).
+DIAG_SOURCES = ("t25_ec04_mag_orient_N600_s123", "t25_ec04_mag_orient_N600_s124", "t25_ec04_mag_orient_N600_s125",
+                "t25_sweep_N100_s125", "t25_sweep_N200_s124", "t25_sweep_N200_s125", "t25_sweep_N400_s124",
+                "t25_sweep_N600_s123")
+DIAG_AMP_LAMBDA, DIAG_AMP_TAU = 1.0, 0.9
+
+
+def diag_name(source: str) -> str:
+    return f"t25_diag_amp_{source}"
 
 
 def all_jobs(label_set: str = "v2", seeds=SEEDS) -> dict[str, JobSpec]:
+    """Every job whose training seed is in `seeds`: main, the sweep (N 100..5000), EC-04 (N 600) for seeds 123-125, then
+    (2026-11-27) the extra sweep seeds 126-130 at N <= 1000, the EC-04 N = 1000 arms and the diagnostics (seeds 123-125
+    sources).  The first block is what the function returned before the additions, unchanged."""
     jobs: dict[str, JobSpec] = {}
-    for s in seeds:
+    base = [s for s in seeds if s in SEEDS]
+    for s in base:
         tr, va = _lists(MAIN_N, SPLITS_V2)
         jobs[main_name(s)] = JobSpec(main_name(s), "main", MAIN_N, s, MAIN_EPOCHS, EDGE_FULL, POOL2000, tr, va,
                                      label_set, "T25 main network: N 2000, 5000 epochs, one own record per structure")
     for n in SWEEP_N:
-        for s in seeds:
+        for s in base:
             tr, va = _lists(n, splits_for_seed(s))
             jobs[sweep_name(n, s)] = JobSpec(sweep_name(n, s), "sweep", n, s, SWEEP_EPOCHS, EDGE_FULL, POOL5000,
                                              tr, va, label_set, f"T25 population-size sweep: N {n}, {SWEEP_EPOCHS} epochs, "
                                                                 f"split draw {SPLIT_DRAW[s]}")
     for arm, edge in EC04_ARMS.items():
-        for s in seeds:
+        for s in base:
             tr, va = _lists(EC04_N, splits_for_seed(s))
             jobs[ec04_name(arm, s)] = JobSpec(ec04_name(arm, s), "ec04", EC04_N, s, SWEEP_EPOCHS, edge, POOL5000, tr, va,
                                               label_set, f"T25 EC-04 edge-input ablation, N {EC04_N}: {EC04_LABEL[arm]}, "
                                                          f"split draw {SPLIT_DRAW[s]}")
+    # ---- added 2026-11-27: extra small-N sweep seeds, EC-04 at N = 1000, zero-amplitude diagnostics
+    for n in EXTRA_SWEEP_N:
+        for s in [s for s in seeds if s in EXTRA_SEEDS]:
+            tr, va = _lists(n, splits_for_seed(s))
+            jobs[sweep_name(n, s)] = JobSpec(sweep_name(n, s), "sweep", n, s, SWEEP_EPOCHS, EDGE_FULL, POOL5000,
+                                             tr, va, label_set, f"T25 population-size sweep: N {n}, {SWEEP_EPOCHS} epochs, "
+                                                                f"split draw {SPLIT_DRAW[s]} (extra seed)")
+    for n in EC04_EXTRA_N:
+        for arm, edge in EC04_ARMS.items():
+            for s in base:
+                tr, va = _lists(n, splits_for_seed(s))
+                jobs[ec04_name(arm, s, n)] = JobSpec(ec04_name(arm, s, n), "ec04", n, s, SWEEP_EPOCHS, edge, POOL5000, tr, va,
+                                                     label_set, f"T25 EC-04 edge-input ablation, N {n}: {EC04_LABEL[arm]}, "
+                                                                f"split draw {SPLIT_DRAW[s]}")
+    for src in DIAG_SOURCES:
+        if src in jobs:
+            o = jobs[src]
+            jobs[diag_name(src)] = JobSpec(diag_name(src), "diag", o.n, o.seed, o.epochs, o.edge, o.pool, o.train_list, o.val_list,
+                                           label_set, f"T25 zero-amplitude diagnostic: {src} with shape loss signinv_amp "
+                                                      f"(lambda {DIAG_AMP_LAMBDA}, tau {DIAG_AMP_TAU}); only the loss differs",
+                                           extra={"shape_loss": "signinv_amp", "amp_lambda": DIAG_AMP_LAMBDA,
+                                                  "amp_tau": DIAG_AMP_TAU, "diag_of": src})
     return jobs
 
 

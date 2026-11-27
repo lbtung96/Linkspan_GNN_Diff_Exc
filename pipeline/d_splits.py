@@ -21,10 +21,11 @@ train_N and val_N are both nested in N, no structure ever changes role, test.txt
 Writes data/splits_v2/ (the lists; data/ is gitignored), a copy of the lists, summary.csv and checks.json
 in results/T25_downstream/splits/ (versioned).
 
-    python tools/run_stage.py pipeline/d_splits.py --draws          # EC-27 option (b): split draws 1 and 2
+    python tools/run_stage.py pipeline/d_splits.py --draws          # EC-27 option (b): split draws 1-7 (2026-11-27: 3-7 added)
 
-Per-seed nested split DRAWS (added 2026-11-26).  data/splits_v2 above is draw 0 (training seed 123) and is not
-touched.  Draws d = 1, 2 (seeds 124, 125) re-order each Ng's 1250 pool structures:
+Per-seed nested split DRAWS (added 2026-11-26; draws 3-7 for the extra sweep seeds 126-130 added 2026-11-27, same base and
+construction, so draws 0-2 are byte-identical to before and are only rewritten if their bytes would change).  data/splits_v2
+above is draw 0 (training seed 123) and is not touched.  Draws d = 1..7 (seed 123 + d) re-order each Ng's 1250 pool structures:
 
     rng   = default_rng(SeedSequence([20261321, d, Ng]))
     order = U2000_Ng[rng.permutation(500)] + rest_Ng[rng.permutation(750)]     (U2000_Ng in pool order)
@@ -216,7 +217,21 @@ def main() -> int:
 
 
 DRAW_BASE = 20261321                          # seed registry (DATA.md): the draw's order, SeedSequence([base, draw, Ng])
-DRAWS = (1, 2)
+DRAWS = (1, 2, 3, 4, 5, 6, 7)                # draw d <-> training seed 123 + d (d_common.SPLIT_DRAW)
+
+
+def write_list_if_changed(p: Path, names: list[str]) -> None:
+    """write_list, but an existing file with identical bytes is left alone (a training run may be reading draws 0-2)."""
+    new = "".join(n + "\r\n" for n in names).encode("utf-8")
+    if Path(p).exists() and Path(p).read_bytes() == new:
+        return
+    write_list(p, names)
+
+
+def copy_if_changed(src: Path, dst: Path) -> None:
+    if Path(dst).exists() and Path(dst).read_bytes() == Path(src).read_bytes():
+        return
+    shutil.copyfile(src, dst)
 
 
 def draw_lists(draw: int) -> dict[int, tuple[list[str], list[str]]]:
@@ -260,8 +275,8 @@ def main_draws() -> int:
         od.mkdir(parents=True, exist_ok=True)
         for n, (tr, va) in lists[d].items():
             for r, lst in (("train", tr), ("val", va)):
-                write_list(dd / f"N{n}_{r}.txt", lst)
-                shutil.copyfile(dd / f"N{n}_{r}.txt", od / f"N{n}_{r}.txt")
+                write_list_if_changed(dd / f"N{n}_{r}.txt", lst)
+                copy_if_changed(dd / f"N{n}_{r}.txt", od / f"N{n}_{r}.txt")
     for d in (0,) + DRAWS:
         c = {"N": {}}
         prev = None

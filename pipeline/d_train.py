@@ -1,7 +1,7 @@
 """T25 - job definitions and scheduler for every network the downstream re-run trains.
 
     python tools/run_stage.py pipeline/d_train.py --list [--kind main sweep ec04 mask]
-    python tools/run_stage.py pipeline/d_train.py --launch main sweep ec04 [--max-parallel 6] [--slots 3]
+    python tools/run_stage.py pipeline/d_train.py --launch main sweep ec04 diag [--max-parallel 6] [--slots 3]
     python tools/run_stage.py pipeline/d_train.py --job t25_sweep_N600_s123            # one run in this process
     python tools/run_stage.py pipeline/d_train.py --collect                             # train_times.csv
     python tools/run_stage.py pipeline/d_train.py --mock                                # N = 100, 3 epochs, 1 seed, every job type
@@ -21,6 +21,11 @@ pools=None): ONE own record per training structure, 2 torch threads, the paper's
 (resume.pt every 25 epochs; a run is complete when run_summary.json exists).  fr_train writes best_model.pt,
 last_model.pt and (WP-A) best_shape_model.pt and epoch_times.csv; train_time_s is in run_summary.json and
 --collect tabulates it.
+
+Added 2026-11-27 (kinds in d_common): sweep seeds 126-130 at N <= 1000 (`--launch sweep --seeds 126 127 128 129 130`), EC-04 at N = 1000
+(`--launch ec04 --names <the nine t25_ec04_*_N1000_*>`; the N = 600 runs are skipped as complete anyway) and the zero-amplitude
+diagnostics (`--launch diag`: t25_diag_amp_<run>, the shape loss "signinv_amp" = job.extra["shape_loss"]; amp lambda / tau are in
+job.extra and config.json and are part of the resume check).  `--seeds` defaults to 123-130; the mask arms only ever see 123-125.
 
 Scheduler: heaviest first; a job occupies d_common.JobSpec.weight "slots" (an N = 2000 network 1.0, N = 5000 2.5,
 N <= 1000 0.25-0.5) of --slots (default 3, hard rule 5: at most three N = 2000 networks at once) and one of
@@ -82,7 +87,7 @@ def _mask_jobs(label_set: str | None = None, seeds=D.SEEDS) -> dict[str, D.JobSp
     if not (HERE / "d_mask_train.py").exists():
         return {}
     mod = importlib.import_module("d_mask_train")
-    return {s.name: s for s in mod.job_specs(label_set or D.LABEL_SET, seeds)}
+    return {s.name: s for s in mod.job_specs(label_set or D.LABEL_SET, [x for x in seeds if x in D.SEEDS])}   # arms: 123-125 only
 
 
 def check_resume(spec: D.JobSpec, run_root: Path, epochs: int | None = None, allow_epoch_change: bool = False) -> list[str]:
@@ -100,13 +105,17 @@ def check_resume(spec: D.JobSpec, run_root: Path, epochs: int | None = None, all
     want_pools = [str(Path(p)) for p in pools] if pools else None
     have_pools = [str(Path(p)) for p in po["record_pools"]] if po.get("record_pools") else None
     want_pool = want_pools[0] if want_pools else spec.pool
+    want_loss = spec.extra.get("shape_loss", "signinv")
     checks = [("label_set", po.get("label_set", "orig"), spec.label_set),
               ("edge_feature_mode", cfg.get("edge_feature_mode"), spec.edge),
-              ("shape_loss", po.get("shape_loss"), "signinv"),
+              ("shape_loss", po.get("shape_loss"), want_loss),
               ("node_feature_mode", po.get("node_feature_mode"), spec.extra.get("node_feature_mode", "psd")),
               ("seed", cfg.get("seed"), spec.seed),
               ("pool", str(Path(cfg.get("dataset_root", "")).resolve()), str(Path(want_pool).resolve())),
               ("record_pools", have_pools, want_pools)]
+    if want_loss == "signinv_amp":
+        checks += [("amp_lambda", po.get("amp_lambda"), float(spec.extra["amp_lambda"])),
+                   ("amp_tau", po.get("amp_tau"), float(spec.extra["amp_tau"]))]
     for key, f, lst in (("train", "train_split.txt", spec.train_list), ("val", "val_split.txt", spec.val_list)):
         if (rd / f).exists():
             checks.append((f"{key} list ({Path(lst).name})", D.read_csv_lines(rd / f), D.read_csv_lines(lst)))
@@ -149,7 +158,10 @@ def run_job(spec: D.JobSpec, threads: int = D.THREADS, epochs: int | None = None
         raise SystemExit(f"{spec.name}: {len(miss)} samples missing from {spec.pool}, e.g. {miss[0]}")
     fields = {f.name for f in dataclasses.fields(fr_train.Job)}
     kw = dict(name=spec.name, arch="edgegat", n=spec.n, edge_feature_mode=spec.edge, epochs=spec.epochs, seed=spec.seed,
-              note=spec.note, shape_loss="signinv", node_feature_mode=spec.extra.get("node_feature_mode", "psd"))
+              note=spec.note, shape_loss=spec.extra.get("shape_loss", "signinv"),
+              node_feature_mode=spec.extra.get("node_feature_mode", "psd"))
+    if spec.extra.get("shape_loss") == "signinv_amp":          # the diagnostics: lambda / tau go to the trainer through Job.extra
+        kw["extra"] = {"amp_lambda": float(spec.extra["amp_lambda"]), "amp_tau": float(spec.extra["amp_tau"])}
     if "label_set" in fields:
         kw["label_set"] = spec.label_set
     elif spec.label_set != "orig":
@@ -246,13 +258,14 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--list", action="store_true")
-    g.add_argument("--launch", nargs="+", choices=["main", "sweep", "ec04", "mask"])
+    g.add_argument("--launch", nargs="+", choices=["main", "sweep", "ec04", "mask", "diag"])
     g.add_argument("--job")
     g.add_argument("--collect", action="store_true")
     g.add_argument("--mock", action="store_true", help="N 100, 3 epochs, one seed, one job per type (runs/T25_mock)")
     ap.add_argument("--max-parallel", type=int, default=6)
     ap.add_argument("--slots", type=float, default=3.0, help="memory budget in N = 2000-network units (rule 5: 3)")
-    ap.add_argument("--seeds", type=int, nargs="+", default=list(D.SEEDS))
+    ap.add_argument("--seeds", type=int, nargs="+", default=list(D.SEEDS) + list(D.EXTRA_SEEDS),
+                    help="training seeds to register (default 123-130: 126-130 only exist as small-N sweep seeds)")
     ap.add_argument("--names", nargs="+", default=None, help="only these job names")
     ap.add_argument("--kind", nargs="+", default=None)
     ap.add_argument("--label-set", default="v2", choices=["orig", "v2"],

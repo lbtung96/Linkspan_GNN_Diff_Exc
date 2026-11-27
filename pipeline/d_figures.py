@@ -2,6 +2,7 @@
 
     python tools/run_stage.py pipeline/d_figures.py [--which loss perf sweep ec04 sparse layouts decomp finetune robust]
     python tools/run_stage.py pipeline/d_figures.py --mock                 # on results/T25_downstream/_mock, into _mock/figures
+    python tools/run_stage.py pipeline/d_figures.py --which sweep --fig-dir results/T25_downstream/_mock/figures_try   # real tables, other output folder
 
 PNG (300 dpi; the loss curves 600) and PDF into results/T25_downstream/figures/.  Style, panels and palette are the previous paper's
 (pipeline/d_figstyle.py, ported from experiments/E2_training_distribution/figures).  A figure whose tables are missing is skipped.
@@ -45,7 +46,13 @@ plt = F.plt
 M = F.MODE_NAMES
 
 
+_FIG_DIR: Path | None = None        # --fig-dir: write the figures here instead of <results>/figures (the tables are still read from <results>)
+
+
 def _fig_dir() -> Path:
+    if _FIG_DIR is not None:
+        _FIG_DIR.mkdir(parents=True, exist_ok=True)
+        return _FIG_DIR
     return D.out_dir("figures")
 
 
@@ -108,17 +115,22 @@ def fig_sweep(score_dir: Path, groups: list[str], main_group: str | None, ckpt: 
             _val_panels(c, d, vrows)
         else:
             fig, (a, b) = plt.subplots(1, 2, figsize=(9.0, 3.6), constrained_layout=True)
-        for m in M:
+        for mi, m in enumerate(M):
             y = np.array([float(gs[g][f"mac_{m}"]) for g in groups])
-            e = np.array([float(st[g][f"mac_{m}_sd"]) if st[g][f"mac_{m}_sd"] not in ("", "nan") else 0.0 for g in groups])
-            a.errorbar(n, y, yerr=np.nan_to_num(e), color=F.MODE_COLORS[m], marker=F.MODE_MARKERS[m], ms=5, lw=1.4, capsize=2, label=m)
+            # the small-N results are bimodal (a mode is either learnt or collapsed), so mean +- SD hides them: every seed's own
+            # MAC is a dot (the four modes side by side in each N's column), the line joins the seed means
+            for g in groups:
+                v = [float(r[f"mac_{m}"]) for r in summ if r["group"] == g]
+                a.scatter([_n_of(g) * 1.045 ** (mi - (len(M) - 1) / 2)] * len(v), v, s=15, color=F.MODE_COLORS[m], marker=F.MODE_MARKERS[m],
+                          alpha=0.6, linewidths=0, zorder=4)
+            a.plot(n, y, color=F.MODE_COLORS[m], marker=F.MODE_MARKERS[m], ms=4, lw=1.0, alpha=0.75, label=m, zorder=3)
         a.axhline(0.9, color=F.AXIS_COLOR, lw=0.8)
         a.set_xscale("log"); a.set_xticks(n); a.set_xticklabels([str(v) for v in n], rotation=45)
         from matplotlib.ticker import NullFormatter
         for ax_ in (a, b):
             ax_.xaxis.set_minor_formatter(NullFormatter())
         a.set_xlabel("population size N (structures)"); a.set_ylabel("MAC vs FE target")
-        a.set_title("(a) Test: mode shapes (bars: SD over seeds)", loc="left", fontsize=10); a.set_ylim(top=1.0)
+        a.set_title("(a) Test: mode shapes (dots: seeds; lines: seed means)", loc="left", fontsize=10); a.set_ylim(top=1.0)
         y = np.array([float(gs[g]["freq_mae_hz"]) for g in groups])
         lo = np.array([float(gs[g]["freq_mae_hz_lo"]) for g in groups]); hi = np.array([float(gs[g]["freq_mae_hz_hi"]) for g in groups])
         b.fill_between(n, lo, hi, color=F.S1, alpha=0.15, lw=0)
@@ -136,7 +148,10 @@ def fig_sweep(score_dir: Path, groups: list[str], main_group: str | None, ckpt: 
                 a.scatter([nm], [float(gs[main_group][f"mac_{m}"])], marker="*", s=150, color=F.MODE_COLORS[m], edgecolor="black",
                           linewidths=0.8, zorder=6)
             b.scatter([nm], [float(gs[main_group]["freq_mae_hz"])], marker="*", s=150, color=F.S1, edgecolor="black", linewidths=0.8, zorder=6)
-            a.annotate("main network", (nm, 0.6), xytext=(-4, 0), textcoords="offset points", ha="right", fontsize=8)
+            ys = [float(gs[main_group][f"mac_{m}"]) for m in M]
+            below = min(ys) > 0.25                                   # the label goes under the lowest star (above the highest if there is no room)
+            a.annotate("main network", (nm, min(ys) if below else max(ys)), xytext=(0, -9 if below else 9), textcoords="offset points",
+                       ha="center", va="top" if below else "bottom", fontsize=8)
         a.legend(loc="lower right", ncol=4, fontsize=8, frameon=True)
         F.save(fig, _fig_dir(), stem)
 
@@ -552,9 +567,12 @@ def main() -> int:
     ap.add_argument("--main-group", default="t25_main_N2000")
     ap.add_argument("--ckpt", default="best_model")
     ap.add_argument("--variant", default="full")
+    ap.add_argument("--fig-dir", type=Path, default=None, help="write the figures here (default <results>/figures)")
     ap.add_argument("--mock", action="store_true")
     a = ap.parse_args()
     D.set_mock(a.mock)
+    global _FIG_DIR
+    _FIG_DIR = (D.REPO / a.fig_dir if not a.fig_dir.is_absolute() else a.fig_dir) if a.fig_dir else None
     R = D.results_root()
     score = R / "score" / a.test_set
     sweep_groups = [f"t25_sweep_N{n}" for n in D.SWEEP_N]
