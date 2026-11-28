@@ -1,0 +1,43 @@
+{
+  "G1_accepted_equal_summary": {
+    "pass": true,
+    "n_accepted": 5500,
+    "mismatches_per_column": {
+      "L_mm": 0,
+      "E": 0,
+      "rho": 0,
+      "Nx": 0,
+      "dy_mm": 0,
+      "diag_pattern": 0,
+      "kx_kN_per_m": 0,
+      "kz_kN_per_m": 0,
+      "bottom_x_frac": 0,
+      "bottom_overhang_mm": 0,
+      "balcony_enable": 0,
+      "balcony_side": 0,
+      "balcony_nBeams": 0,
+      "balcony_dx_mm": 0,
+      "balcony_length_mm": 0,
+      "nsm_mass_tonne": 0
+    },
+    "balcony_x_center_frac_mismatches": 0,
+    "order_and_Ng_equal": true
+  },
+  "G2_logged_candidates_equal_replay": {
+    "pass": true,
+    "n_logged": 1224,
+    "n_matching": 1224
+  },
+  "G3_rejection_counts_equal_s1_rejections": {
+    "pass": true,
+    "archive_total": 1224,
+    "replay_total": 1224,
+    "unlogged_rejections": 0,
+    "differences": {}
+  },
+  "G4_original_template_reproduces_logged_reason": {
+    "pass": true,
+    "n_candidates": 444,
+    "n_same_reason": 444
+  }
+}

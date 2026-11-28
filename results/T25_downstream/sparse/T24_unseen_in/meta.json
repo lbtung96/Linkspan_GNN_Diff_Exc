@@ -1,0 +1,59 @@
+{
+  "test_set": "T24_unseen_in",
+  "exc_base": 20261301,
+  "t_total": 60.0,
+  "nets": [
+    "t25_main_N2000_s123",
+    "t25_main_N2000_s124",
+    "t25_main_N2000_s125",
+    "t25_mask_v2_N2000_s123",
+    "t25_mask_v2_N2000_s124",
+    "t25_mask_v2_N2000_s125",
+    "t25_maskflag_v2_N2000_s123",
+    "t25_maskflag_v2_N2000_s124",
+    "t25_maskflag_v2_N2000_s125",
+    "t25_sweep_N2000_s123",
+    "t25_sweep_N2000_s124",
+    "t25_sweep_N2000_s125"
+  ],
+  "ckpt": "best_model",
+  "levels": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12
+  ],
+  "families": [
+    "outer",
+    "all"
+  ],
+  "label_set": "v2",
+  "n_structures": 500,
+  "resim_x_psd_maxdiff": 5.8594218588226e-08,
+  "n_dropped_no_label": 0,
+  "node_modes": {
+    "t25_main_N2000_s123": "psd",
+    "t25_main_N2000_s124": "psd",
+    "t25_main_N2000_s125": "psd",
+    "t25_mask_v2_N2000_s123": "psd",
+    "t25_mask_v2_N2000_s124": "psd",
+    "t25_mask_v2_N2000_s125": "psd",
+    "t25_maskflag_v2_N2000_s123": "psd_mask",
+    "t25_maskflag_v2_N2000_s124": "psd_mask",
+    "t25_maskflag_v2_N2000_s125": "psd_mask",
+    "t25_sweep_N2000_s123": "psd",
+    "t25_sweep_N2000_s124": "psd",
+    "t25_sweep_N2000_s125": "psd"
+  },
+  "psd_mask_flag": "full: all 1; zeros: all 0; layout: 1 at its sensor nodes",
+  "resim_coherency_maxdiff": 7.450580596923828e-07,
+  "zeros_reference": "node features and coherency zeroed, orientation kept",
+  "bootstrap": "structures within Ng, 2000 replicates, seed 20261226",
+  "mock": false,
+  "wall_s": 1495.6
+}
