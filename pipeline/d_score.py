@@ -33,6 +33,11 @@ between seeds (per-seed split draws), so there is no seed-averaged group_summary
 checkpoint, N, seed, split draw, mean MAC, frequency MAE (with the structure bootstrap) and, from the run, the best
 validation total / shape loss and their epochs (run_summary.json, training_history.csv).  Output: score/val<tag>/.
 
+Architecture x edge-input networks (t25_arch_*, kind "arch"; `--group arch`): the checkpoint's config says whether the network is
+EdgeGATConv or GraphSAGE (d_common.ckpt_arch); a GraphSAGE network is scored through GraphSAGE_Modal_GNN's dataset and model, with the
+same graphs, labels (v2), MAC / frequency columns and per-node prediction files.  The EdgeGAT sixth cell, t25_sweep_N2000_s*, is scored
+with them: `--nets t25_sweep_N2000_s123 ... t25_arch_*` (or --group arch plus the three sweep networks, --tag to keep them apart).
+
 Node input: each network's node mode is read from its run folder (d_common.node_mode); a psd_mask network sees the
 measured flag of each sample (all ones on the stored dense test inputs, the sample's mask_sensor_nodes on masked ones).
 Under v2 labels a structure without v2 labels is left out and counted (meta.json dropped_no_label; none in the T25 sets).
@@ -83,9 +88,10 @@ def score_task(task: tuple) -> dict:
         model, fstats, nstats, checkpoint = D.load_net(rd, ck)
         edge = checkpoint["config"]["edge_feature_mode"]
         mode = D.node_mode(rd, ck)
-        if (edge, mode) not in ds_cache:
-            ds_cache[(edge, mode)] = D.load_dataset(files, edge, label_set, mode)
-        ds = ds_cache[(edge, mode)]
+        arch = D.ckpt_arch(checkpoint["config"])          # "graphsage" for the T25 arch jobs' GraphSAGE networks
+        if (edge, mode, arch) not in ds_cache:
+            ds_cache[(edge, mode, arch)] = D.load_dataset(files, edge, label_set, mode, arch)
+        ds = ds_cache[(edge, mode, arch)]
         pred_l, tgt_l, nodes, fp_l, ft_l, fwd = [], [], [], [], [], []
         with torch.no_grad():
             for i, f in enumerate(files):
@@ -225,7 +231,7 @@ def resolve_nets(a) -> list[str]:
     if a.group:
         root = D.runs_root()
         pref = {"main": "t25_main_", "sweep": "t25_sweep_", "ec04": "t25_ec04_", "mask": "t25_mask_",
-                "maskflag": "t25_maskflag_", "mock": "t25m_"}[a.group]
+                "maskflag": "t25_maskflag_", "mock": "t25m_", "arch": "t25_arch_"}[a.group]
         return sorted(p.name for p in root.glob(pref + "*") if (p / "checkpoints" / "best_model.pt").exists())
     raise SystemExit("give --nets or --group")
 
@@ -233,7 +239,7 @@ def resolve_nets(a) -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--nets", nargs="+", default=None)
-    ap.add_argument("--group", choices=["main", "sweep", "ec04", "mask", "maskflag", "mock"], default=None)
+    ap.add_argument("--group", choices=["main", "sweep", "ec04", "mask", "maskflag", "mock", "arch"], default=None)
     ap.add_argument("--test-set", default="paper_varexc", help="d_common.test_sets() name or a folder of samples")
     ap.add_argument("--split", choices=["test", "val"], default="test",
                     help="val: score each network on its own validation structures (learning curve; --test-set ignored)")

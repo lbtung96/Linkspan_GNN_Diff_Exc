@@ -25,6 +25,8 @@ measures, 0 where it propagates (u_decomposition.infer_job, spec["node_mode"]):
   prop_hybrid, zeroshot_hybrid    the hybrid graph's sensor nodes 1, every FE node (propagated) 0
   prop_fegraph, zeroshot_fegraph  the FE subgraph has no sensor node; the FE nodes nearest the sensors
                                   (nearest_fe_node_idx) are flagged 1 as the measurement locations, the rest 0
+GraphSAGE networks (the arch jobs, `--group arch`) are loaded through GraphSAGE_Modal_GNN (spec["arch"], u_decomposition.infer_job); the
+inputs, frames and tables are the same.
 Edge inputs by the network's edge mode (u_decomposition.edges -> fr_edge_modes.edge_input).  Threads: 2 (CLAUDE.md rule 4; the
 T17 networks' T19 rows were made at torch's default count, so --gate tolerates the 2e-7 last-bit difference).
 
@@ -59,7 +61,7 @@ def spec_of(net: str, ckpt: str, bridges, pred_dir: Path | None) -> dict:
     info = D.ckpt_info(rd, ckpt)
     return {"run_dir": str(rd), "edge": info["edge"], "arm": D.run_group(net), "seed": D.run_seed(net), "ckpt": ckpt,
             "bridges": list(bridges) if bridges else None, "pred_dir": str(pred_dir) if pred_dir else None,
-            "node_mode": D.node_mode(rd, ckpt)}
+            "node_mode": D.node_mode(rd, ckpt), "arch": info["arch"]}
 
 
 def _job(args):
@@ -129,7 +131,7 @@ def gate_t19(workers: int) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--nets", nargs="+", default=None)
-    ap.add_argument("--group", choices=["main", "sweep", "ec04", "mask", "maskflag", "mock"], default=None)
+    ap.add_argument("--group", choices=["main", "sweep", "ec04", "mask", "maskflag", "mock", "arch"], default=None)
     ap.add_argument("--ckpt", default="best_model")
     ap.add_argument("--bridges", nargs="+", default=None)
     ap.add_argument("--workers", type=int, default=4)

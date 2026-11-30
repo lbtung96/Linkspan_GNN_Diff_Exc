@@ -166,7 +166,11 @@ def infer_job(net: str, spec: dict | None = None) -> list[dict]:
         rd, mode, recs = K.EC_RUNS / net, arm["edge"], OWN
         arm_name, seed = Q.RUNS[net]["base_arm"], Q.RUNS[net]["seed"]
     ck = rd / "checkpoints" / f"{ck_name}.pt"
-    model, checkpoint = S6.load_trained_model_checkpoint(ck, device=S6.DEVICE)
+    if spec is not None and spec.get("arch") == "graphsage":      # T25 (additive): a GraphSAGE network of the arch jobs
+        import GraphSAGE_Modal_GNN as gs
+        model, checkpoint = gs.load_trained_model_checkpoint(ck, device=S6.DEVICE)
+    else:
+        model, checkpoint = S6.load_trained_model_checkpoint(ck, device=S6.DEVICE)
     model.eval()
     fstats = S6.load_frequency_normalization(checkpoint_path=ck, checkpoint=checkpoint, run_dir=rd)
     rows = []

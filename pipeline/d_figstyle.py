@@ -317,3 +317,61 @@ def real_modeshapes(r: dict, cases: list, out_dir: Path, stem: str, note: str | 
         if note:
             fig.text(left / width, 0.04 / height, note, ha="left", va="bottom", fontsize=6.5, color=AXIS_COLOR)
         save(fig, out_dir, stem, dpi=600)
+
+
+# ---------------------------------------------------------------- architecture x edge-input mode-shape grid (T25, 2026-11-30)
+def arch_modeshapes(xy: np.ndarray, target: np.ndarray, cells: list, blocks: list, out_dir: Path, stem: str,
+                    note: str | None = None, width: float = 7.4) -> None:
+    """One test structure, rows B1..T2; first column the FE target, then one prediction per network, in the blocks of `blocks`
+    (a header over its columns).  Same geometry, colormap, node size and labelling as real_modeshapes / modeshapes_2x2.
+    cells: [(column head, field (n, 4) max-abs normalised, {mode: MAC})];  blocks: [(block head, number of columns)]."""
+    pad = 0.6
+    u0, u1 = xy[:, 0].min() - pad, xy[:, 0].max() + pad
+    v0, v1 = xy[:, 1].min() - pad, xy[:, 1].max() + pad
+    cols = [("FE target", target, None)] + [(h, f, m) for h, f, m in cells]
+    left, cbar_gap, cbar_w, right = 0.50, 0.12, 0.08, 0.62
+    in_gap, group_gap, row_gap, bottom = 0.06, 0.16, 0.30, 0.38 + (0.30 if note else 0.0)
+    top = 0.80
+    n_gaps = 1 + len(blocks) - 1                                    # after the target column and between the blocks
+    ax_w = (width - left - cbar_gap - cbar_w - right - (len(cols) - 1) * in_gap - n_gaps * group_gap) / len(cols)
+    ax_h = ax_w * (v1 - v0) / (u1 - u0)
+    grid_h = len(MODE_NAMES) * ax_h + (len(MODE_NAMES) - 1) * row_gap
+    height = top + grid_h + bottom
+    size = _node_size(xy, ax_w, u1 - u0)
+    kw = dict(cmap=MODE_SHAPE_CMAP, vmin=-1.0, vmax=1.0, s=size, edgecolors=NODE_EDGE, linewidths=0.25, zorder=2)
+    edges = [0] + [sum(n for _, n in blocks[:i + 1]) for i in range(len(blocks))]        # block boundaries over the prediction columns
+    x_of = []
+    for c in range(len(cols)):
+        g = 0 if c == 0 else 1 + max(i for i, e in enumerate(edges[:-1]) if c - 1 >= e)    # 0 for the target, 1.. for the blocks
+        x_of.append(left + c * (ax_w + in_gap) + g * group_gap)
+    with default_style(), plt.style.context("default"):
+        fig = plt.figure(figsize=(width, height))
+        for i, mode in enumerate(MODE_NAMES):
+            y_in = height - top - (i + 1) * ax_h - i * row_gap
+            for c, (head, field, macs) in enumerate(cols):
+                ax = fig.add_axes([x_of[c] / width, y_in / height, ax_w / width, ax_h / height])
+                ax.scatter(xy[:, 0], xy[:, 1], c=field[:, i], **kw)
+                ax.set_xlim(u0, u1); ax.set_ylim(v0, v1)
+                _shape_style(ax, show_x=(i == len(MODE_NAMES) - 1), show_y=(c == 0))
+                if i == 0:
+                    ax.text(0.5, 1.0 + 0.17 / ax_h, head, transform=ax.transAxes, ha="center", va="bottom", fontsize=6.5,
+                            color=INK_PRIMARY, fontweight="bold", linespacing=1.05)
+                if macs is not None:
+                    ax.text(1.0, 1.0 + 0.035 / ax_h, "MAC = %.3f" % macs[mode], transform=ax.transAxes, ha="right", va="bottom",
+                            fontsize=FONT_TICK - 0.5, color=INK_PRIMARY)
+            fig.text(0.02 / width, (y_in + ax_h / 2) / height, mode, ha="left", va="center", fontsize=FONT_ROW, fontweight="bold",
+                     color=INK_PRIMARY)
+        k = 1
+        for head, n in blocks:                                    # block headers over their columns, with a rule beneath
+            x0, x1 = x_of[k], x_of[k + n - 1] + ax_w
+            yy = (height - top + 0.52) / height
+            fig.text((x0 + x1) / 2 / width, yy + 0.03 / height, head, ha="center", va="bottom", fontsize=FONT_HEAD,
+                     fontweight="bold", color=INK_PRIMARY)
+            fig.add_artist(Line2D([x0 / width, x1 / width], [yy, yy], color=AXIS_COLOR, linewidth=0.7))
+            k += n
+        _colorbar(fig, (width - right - cbar_w) / width, (height - top - grid_h) / height, cbar_w / width, grid_h / height)
+        if note:
+            import textwrap
+            fig.text(left / width, 0.04 / height, "\n".join(textwrap.wrap(note, 120)), ha="left", va="bottom", fontsize=6.0,
+                     color=AXIS_COLOR)
+        save(fig, out_dir, stem, dpi=600)

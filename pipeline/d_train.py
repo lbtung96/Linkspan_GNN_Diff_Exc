@@ -31,6 +31,13 @@ Scheduler: heaviest first; a job occupies d_common.JobSpec.weight "slots" (an N 
 N <= 1000 0.25-0.5) of --slots (default 3, hard rule 5: at most three N = 2000 networks at once) and one of
 --max-parallel processes.  Finished runs are skipped; a failed run is reported, not retried (re-launch resumes it).
 
+Architecture x edge input (kind "arch", 2026-11-30; `--launch arch`, `--list --kind arch`): t25_arch_<gat|sage>_<none|orient|cohorient>_N2000_s<seed>,
+five arms x seeds 123-125 = 15 jobs, the protocol of t25_sweep_N2000_s<seed> (N 2000, 1000 epochs, the seed's split draw, pool
+data/T25_pool5000, v2 labels, sign-invariant loss).  The arm's model is job.extra["arch"] ("edgegat" | "graphsage": fr_train's two branches;
+GraphSAGE = GraphSAGE_Modal_GNN.ModalGNN, edges enter through an edge MLP -> one sigmoid weight per edge -> EdgeWeightNorm).  Edge modes:
+none = "zero" (constant 2-d zero vector), orient = geom_orient (2-d), cohorient = cpsd_full_orient (802-d; EdgeGAT's is the sweep network).
+Mocks: `--mock --names t25m_arch_sage_none_v2_N100_s123 t25m_arch_gat_none_v2_N100_s123 --label-set v2`.
+
 Label set: every production job trains on label_set "v2" (the Ng = 2 balcony B2/T2 relabel R1) by default;
 `--label-set orig` selects the stored labels (stand-in / history runs).  --job resolves the name on the requested
 --label-set and --seeds (the seed in the name is always accepted); --launch passes --label-set to every subprocess.
@@ -72,7 +79,8 @@ def _spec(name: str, label_set: str | None = None, seeds=D.SEEDS) -> D.JobSpec:
     Mock names encode their label set (t25m_<kind>_v2_N..._s<seed>), so they are looked up in both mock registries."""
     label_set = label_set or D.LABEL_SET
     seeds = tuple(dict.fromkeys([*seeds, *([D.run_seed(name)] if D.run_seed(name) is not None else [])]))
-    regs = [D.all_jobs(label_set, seeds), _mask_jobs(label_set, seeds), D.mock_jobs("orig"), D.mock_jobs("v2")]
+    regs = [D.all_jobs(label_set, seeds), _mask_jobs(label_set, seeds), D.mock_jobs("orig"), D.mock_jobs("v2"),
+            D.mock_arch_jobs("orig"), D.mock_arch_jobs("v2")]
     for reg in regs:
         if name in reg:
             return reg[name]
@@ -106,7 +114,9 @@ def check_resume(spec: D.JobSpec, run_root: Path, epochs: int | None = None, all
     have_pools = [str(Path(p)) for p in po["record_pools"]] if po.get("record_pools") else None
     want_pool = want_pools[0] if want_pools else spec.pool
     want_loss = spec.extra.get("shape_loss", "signinv")
-    checks = [("label_set", po.get("label_set", "orig"), spec.label_set),
+    have_arch = "graphsage" if "gnn_hid" in cfg else "edgegat"          # GraphSAGE's config has gnn_hid, EdgeGAT's hidden_dim
+    checks = [("arch", have_arch, spec.extra.get("arch", "edgegat")),
+              ("label_set", po.get("label_set", "orig"), spec.label_set),
               ("edge_feature_mode", cfg.get("edge_feature_mode"), spec.edge),
               ("shape_loss", po.get("shape_loss"), want_loss),
               ("node_feature_mode", po.get("node_feature_mode"), spec.extra.get("node_feature_mode", "psd")),
@@ -140,7 +150,8 @@ def _refuse_if_mismatch(spec: D.JobSpec, run_root: Path, epochs: int | None, all
 
 def run_job(spec: D.JobSpec, threads: int = D.THREADS, epochs: int | None = None, run_root: Path | None = None,
             allow_epoch_change: bool = False) -> int:
-    """One EdgeGAT run through fr_train.train (what k_train.run_one does, plus label_set and pools=None)."""
+    """One run through fr_train.train (what k_train.run_one does, plus label_set and pools=None); EdgeGAT unless the job's
+    extra["arch"] says "graphsage" (the T25 arch jobs)."""
     os.environ.setdefault("OMP_NUM_THREADS", str(threads))
     os.environ.setdefault("MKL_NUM_THREADS", str(threads))
     run_root = Path(run_root) if run_root else (D.T25_MOCK_RUNS if spec.kind == "mock" else D.T25_RUNS)
@@ -157,7 +168,7 @@ def run_job(spec: D.JobSpec, threads: int = D.THREADS, epochs: int | None = None
     if miss:
         raise SystemExit(f"{spec.name}: {len(miss)} samples missing from {spec.pool}, e.g. {miss[0]}")
     fields = {f.name for f in dataclasses.fields(fr_train.Job)}
-    kw = dict(name=spec.name, arch="edgegat", n=spec.n, edge_feature_mode=spec.edge, epochs=spec.epochs, seed=spec.seed,
+    kw = dict(name=spec.name, arch=spec.extra.get("arch", "edgegat"), n=spec.n, edge_feature_mode=spec.edge, epochs=spec.epochs, seed=spec.seed,
               note=spec.note, shape_loss=spec.extra.get("shape_loss", "signinv"),
               node_feature_mode=spec.extra.get("node_feature_mode", "psd"))
     if spec.extra.get("shape_loss") == "signinv_amp":          # the diagnostics: lambda / tau go to the trainer through Job.extra
@@ -258,10 +269,11 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--list", action="store_true")
-    g.add_argument("--launch", nargs="+", choices=["main", "sweep", "ec04", "mask", "diag"])
+    g.add_argument("--launch", nargs="+", choices=["main", "sweep", "ec04", "mask", "diag", "arch"])
     g.add_argument("--job")
     g.add_argument("--collect", action="store_true")
-    g.add_argument("--mock", action="store_true", help="N 100, 3 epochs, one seed, one job per type (runs/T25_mock)")
+    g.add_argument("--mock", action="store_true", help="N 100, 3 epochs, one seed, one job per type (runs/T25_mock); "
+                                                       "--names also selects the t25m_arch_* mocks")
     ap.add_argument("--max-parallel", type=int, default=6)
     ap.add_argument("--slots", type=float, default=3.0, help="memory budget in N = 2000-network units (rule 5: 3)")
     ap.add_argument("--seeds", type=int, nargs="+", default=list(D.SEEDS) + list(D.EXTRA_SEEDS),
@@ -295,12 +307,14 @@ def main() -> int:
         for nm, s in reg.items():
             if a.kind and s.kind not in a.kind:
                 continue
-            D.log(f"{s.kind:<6} {nm:<34} N {s.n:>5} ep {s.epochs:>5} edge {s.edge:<17} labels {s.label_set:<4} w {s.weight:.2f} {status(s, root)}")
+            D.log(f"{s.kind:<6} {nm:<34} N {s.n:>5} ep {s.epochs:>5} edge {s.edge:<17} labels {s.label_set:<4} w {s.weight:.2f} {status(s, root)}"
+                  + (f"  [{s.extra['arch']}]" if "arch" in s.extra else ""))
             tot += s.n * s.epochs
         D.log(f"graph-epochs total {tot:.3g}")
         return 0
     if a.mock:
-        specs = list(D.mock_jobs(a.label_set).values())
+        reg = {**D.mock_jobs(a.label_set), **D.mock_arch_jobs(a.label_set)}
+        specs = [s for n, s in reg.items() if (n in a.names if a.names else n in D.mock_jobs(a.label_set))]   # default: unchanged
         res = schedule(specs, min(a.max_parallel, 4), a.slots, a.epochs, D.T25_MOCK_RUNS, D.LOGS, a.allow_epoch_change)
         D.write_json(D.out_dir("train") / "mock_launch.json", res)
         collect(D.T25_MOCK_RUNS, D.out_dir("train"))

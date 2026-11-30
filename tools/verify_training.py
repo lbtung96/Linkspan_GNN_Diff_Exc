@@ -57,6 +57,16 @@ def specs() -> dict:
         out[n] = ("T17", "q", K.EC_RUNS / n)
     for n, a in V.RUNS.items():
         out[n] = ("T20", "v", K.EC_RUNS / n)
+    # GraphSAGE runs (added 2026-11-30 with the T25 arch jobs, which touch the GraphSAGE library and fr_train's GraphSAGE branch):
+    # the archive's four paper jobs ("g": fr_train.jobs(), runs/paper) and T21's four arms ("w": record pools + sign-invariant loss).
+    # Neither is in --prefix / --full-t17; check them one at a time:  --job NAME --epochs 5 --root runs/repro/<dir>
+    import fr_train
+    import w_common as W
+    for n in fr_train.jobs():
+        if fr_train.jobs()[n].arch == "graphsage":
+            out[n] = ("paper-GS", "g", Q.C.RUNS / n)
+    for n in W.ARMS:
+        out[n] = ("T21", "w", K.EC_RUNS / n)
     return out
 
 
@@ -69,6 +79,7 @@ def run_job(name: str, epochs: int, root: Path) -> int:
     os.environ.setdefault("MKL_NUM_THREADS", str(THREADS))
     import q_common as Q
     import v_common as V
+    import w_common as W
     K, H, P = Q.K, Q.H, Q.P
     task, mode, _ref = specs()[name]
     root.mkdir(parents=True, exist_ok=True)
@@ -86,6 +97,15 @@ def run_job(name: str, epochs: int, root: Path) -> int:
     if mode == "p":
         import p_train
         return p_train.run_arm(name, THREADS, epochs, run_root=root)
+    if mode == "g":      # an archived paper GraphSAGE job through fr_train.train, as fr_train.main() does (one record, mse)
+        import fr_train
+        return fr_train.train(fr_train.jobs()[name], threads=THREADS, resume_every=25, epochs=epochs, run_root=root)
+    if mode == "w":      # a T21 arm: w_train.run_arm's call, into `root` instead of runs/ec
+        import fr_train
+        import w_train
+        pools = [Path(p) for p in W.POOLS]
+        return fr_train.train(w_train.make_job(name), threads=THREADS, resume_every=25, epochs=epochs, run_root=root,
+                              train_list=K.TRAIN600, val_list=K.VAL600, pool=pools[0], pools=pools, epoch_seed=K.EPOCH_SEED)
     if mode == "q":
         import q_train
         a = Q.RUNS[name]

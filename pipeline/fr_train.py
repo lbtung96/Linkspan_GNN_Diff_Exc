@@ -33,7 +33,8 @@ Additions of 2026-11-26 (T23 / downstream re-run; bookkeeping and an opt-in labe
 training arithmetic - tools/verify_training.py still reproduces the archived histories number for number):
   * Job.label_set "orig" (default: the stored labels) | "v2" (the Ng = 2 balcony relabel, label_sets.py),
     applied to the training pools and the validation set alike; recorded in config.json / run_summary.json
-    (pipeline_options.label_set).  EdgeGAT only.
+    (pipeline_options.label_set).  EdgeGAT; since 2026-11-30 (T25 architecture x edge-input jobs) GraphSAGE too
+    (GraphSAGE_Modal_GNN.LABEL_SET / Phase1NPZDataset(label_set=...); "orig" is the unchanged path).
   * checkpoints/best_shape_model.pt: lowest validation shape loss (strict <), beside best_model.pt (lowest
     total loss, unchanged) and last_model.pt; its value and epoch are in the resume state (read with .get, so
     older resume states load) and in run_summary.json (best_shape_epoch, best_val_loss_shape).
@@ -193,10 +194,9 @@ def train(job: Job, *, threads: int | None = None, resume_every: int = 25, epoch
         raise ValueError(f"{job.name}: shape_loss {job.shape_loss!r} not in {gs.SHAPE_LOSSES}")
     if job.node_feature_mode != "psd" and job.arch != "edgegat":
         raise ValueError(f"{job.name}: node_feature_mode {job.node_feature_mode!r} is an EdgeGAT option")
-    if job.label_set != "orig" and job.arch != "edgegat":
-        raise ValueError(f"{job.name}: label_set {job.label_set!r} is an EdgeGAT option (label_sets.py)")
     eg.set_node_feature_mode(job.node_feature_mode)
     eg.set_label_set(job.label_set)
+    gs.set_label_set(job.label_set)        # T25 (2026-11-30): GraphSAGE has the label hook too (default "orig": unchanged)
     epoch_seed = R.EPOCH_SEED if epoch_seed is None else int(epoch_seed)
 
     epochs = int(args.epochs or job.epochs)

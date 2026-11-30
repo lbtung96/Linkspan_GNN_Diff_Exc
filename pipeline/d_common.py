@@ -15,6 +15,12 @@ says otherwise, seeds 123-125, relabelled labels (label_set "v2" is the default 
   mask      t25_mask_v2_N2000_s<seed>      (d_mask_*.py)  2000      1000    123-125  per-seed draw (as the sweep's N2000)
   maskflag  t25_maskflag_v2_N2000_s<seed>  (d_mask_*.py)  2000      1000    123-125  per-seed draw; node input psd_mask (401-d)
   (the mask arms are scheduled through the hook in d_train.py)
+  arch      t25_arch_<model>_<edge>_N2000_s<seed>  (added 2026-11-30: the paper's "GNN model x edge input" comparison)
+            2000      1000    123-125  per-seed draw, pool and protocol of t25_sweep_N2000_s<seed> (so the 3 x 2 grid's sixth cell,
+            EdgeGATConv x coherency + orientation, IS t25_sweep_N2000_s<seed>, reused).  model gat (EdgeGATConv) | sage (GraphSAGE,
+            GraphSAGE_Modal_GNN.ModalGNN: one scalar weight per edge from an edge MLP); edge none (mode "zero": a constant 2-d zero
+            edge vector, i.e. no edge information) | orient (geom_orient, 2-d) | cohorient (cpsd_full_orient, 802-d).  Five jobs
+            per seed: gat_none, gat_orient, sage_none, sage_orient, sage_cohorient.  The job's model is spec.extra["arch"].
 
 Added 2026-11-27 (the small-N torsion-collapse follow-up; every name above is unchanged):
   sweep     t25_sweep_N<N>_s<seed>, N 100/200/400/600/800/1000, seeds 126-130 (EXTRA_SEEDS; draws 3-7), 1000 epochs: 30 jobs
@@ -124,7 +130,7 @@ def out_dir(analysis: str) -> Path:
 @dataclass(frozen=True)
 class JobSpec:
     name: str
-    kind: str                    # main | sweep | ec04 | mask | mock | diag
+    kind: str                    # main | sweep | ec04 | mask | mock | diag | arch
     n: int
     seed: int
     epochs: int
@@ -193,6 +199,30 @@ def diag_name(source: str) -> str:
     return f"t25_diag_amp_{source}"
 
 
+# The paper's "GNN model x edge input" comparison (T25 arch jobs, 2026-11-30).  Columns of the 2 x 3 grid: no edge features /
+# edge orientation only / complex coherency + orientation (the main design, 802-d); rows: GraphSAGE / EdgeGATConv.
+# arm key -> (model key, arch of fr_train.Job, edge mode, edge-input key); the sixth cell is the sweep's N = 2000 EdgeGAT network.
+ARCH_N, ARCH_EPOCHS = 2000, SWEEP_EPOCHS
+ARCH_ARMS = {"gat_none": ("gat", "edgegat", "zero", "none"),
+             "gat_orient": ("gat", "edgegat", "geom_orient", "orient"),
+             "sage_none": ("sage", "graphsage", "zero", "none"),
+             "sage_orient": ("sage", "graphsage", "geom_orient", "orient"),
+             "sage_cohorient": ("sage", "graphsage", EDGE_FULL, "cohorient")}
+ARCH_MODELS = {"gat": "EdgeGATConv", "sage": "GraphSAGE"}
+ARCH_INPUTS = {"none": "no edge features", "orient": "edge orientation only", "cohorient": "complex coherency + orientation"}
+ARCH_GRID = tuple((mk, ik) for mk in ("sage", "gat") for ik in ("none", "orient", "cohorient"))     # 2 x 3, row-major
+# the cell of the grid -> its run group (seed-free name); the sixth cell is the reused sweep network
+ARCH_GROUP = {("gat", "cohorient"): f"t25_sweep_N{ARCH_N}"}
+
+
+def arch_name(arm: str, seed: int) -> str:
+    return f"t25_arch_{arm}_N{ARCH_N}_s{seed}"
+
+
+for _arm, (_mk, _a, _e, _ik) in ARCH_ARMS.items():
+    ARCH_GROUP[(_mk, _ik)] = f"t25_arch_{_arm}_N{ARCH_N}"
+
+
 def all_jobs(label_set: str = "v2", seeds=SEEDS) -> dict[str, JobSpec]:
     """Every job whose training seed is in `seeds`: main, the sweep (N 100..5000), EC-04 (N 600) for seeds 123-125, then
     (2026-11-27) the extra sweep seeds 126-130 at N <= 1000, the EC-04 N = 1000 arms and the diagnostics (seeds 123-125
@@ -237,6 +267,13 @@ def all_jobs(label_set: str = "v2", seeds=SEEDS) -> dict[str, JobSpec]:
                                                       f"(lambda {DIAG_AMP_LAMBDA}, tau {DIAG_AMP_TAU}); only the loss differs",
                                            extra={"shape_loss": "signinv_amp", "amp_lambda": DIAG_AMP_LAMBDA,
                                                   "amp_tau": DIAG_AMP_TAU, "diag_of": src})
+    # ---- added 2026-11-30: the architecture x edge-input comparison (kind "arch"; the sweep's N = 2000 protocol per seed)
+    for arm, (mk, arch, edge, ik) in ARCH_ARMS.items():
+        for s in base:
+            tr, va = _lists(ARCH_N, splits_for_seed(s))
+            jobs[arch_name(arm, s)] = JobSpec(arch_name(arm, s), "arch", ARCH_N, s, ARCH_EPOCHS, edge, POOL5000, tr, va, label_set,
+                                              f"T25 architecture x edge input, N {ARCH_N}: {ARCH_MODELS[mk]}, {ARCH_INPUTS[ik]} "
+                                              f"(edge mode {edge}), split draw {SPLIT_DRAW[s]}", extra={"arch": arch})
     return jobs
 
 
@@ -261,6 +298,19 @@ def mock_jobs(label_set: str = "orig") -> dict[str, JobSpec]:
     if (HERE / "d_mask_train.py").exists():
         import d_mask_train
         out.update({sp.name: sp for sp in d_mask_train.mock_specs(label_set)})
+    return out
+
+
+def mock_arch_jobs(label_set: str = "orig") -> dict[str, JobSpec]:
+    """Tiny jobs of the architecture x edge-input arms (kind "mock", extra["arch"]): N = 100, 3 epochs, seed 123 (draw 0), the
+    sweep's pool.  Not part of mock_jobs() (so `d_train --mock` is unchanged); d_train --mock --names <these> trains them."""
+    tag = "" if label_set == "orig" else f"_{label_set}"
+    out = {}
+    tr, va = _lists(100, splits_for_seed(123))
+    for arm, (mk, arch, edge, ik) in ARCH_ARMS.items():
+        nm = f"t25m_arch_{arm}{tag}_N100_s123"
+        out[nm] = JobSpec(nm, "mock", 100, 123, 3, edge, POOL5000, tr, va, label_set,
+                          f"T25 mock of arch {arm} ({ARCH_MODELS[mk]}, {ARCH_INPUTS[ik]})", extra={"arch": arch})
     return out
 
 
@@ -318,8 +368,16 @@ def ckpt_info(run_dir: Path, ckpt: str = "best_model") -> dict:
     import torch
     ck = torch.load(Path(run_dir) / "checkpoints" / f"{ckpt}.pt", map_location="cpu", weights_only=False)
     cfg = ck["config"]
-    return {"edge": cfg.get("edge_feature_mode"), "edge_dim": int(cfg["edge_feat_dim"]), "node_dim": int(cfg["node_feat_dim"]),
-            "epoch": int(ck.get("epoch", -1)), "val_loss": float(ck.get("val_loss", float("nan")))}
+    arch = ckpt_arch(cfg)
+    # a GraphSAGE config has no node_feat_dim: its node input is the 400 PSD bins (expected_n_freq)
+    node_dim = cfg["node_feat_dim"] if arch == "edgegat" else cfg["expected_n_freq"]
+    return {"edge": cfg.get("edge_feature_mode"), "edge_dim": int(cfg["edge_feat_dim"]), "node_dim": int(node_dim),
+            "epoch": int(ck.get("epoch", -1)), "val_loss": float(ck.get("val_loss", float("nan"))), "arch": arch}
+
+
+def ckpt_arch(cfg: dict) -> str:
+    """"graphsage" for a GraphSAGE_Modal_GNN.TrainingConfig dict (it has gnn_hid), "edgegat" for EdgeGAT's (hidden_dim)."""
+    return "graphsage" if "gnn_hid" in cfg else "edgegat"
 
 
 # ------------------------------------------------------------------------------------------ test sets
@@ -417,10 +475,17 @@ def sample_index(name: str) -> int:
 
 
 # ------------------------------------------------------------------------------------------ datasets / labels
-def load_dataset(files: list[Path], edge: str, label_set: str = "orig", node_mode: str = "psd"):
+def load_dataset(files: list[Path], edge: str, label_set: str = "orig", node_mode: str = "psd", arch: str = "edgegat"):
     """Evaluation dataset (see _load_dataset) with the node input of a network of node mode `node_mode`: "psd_mask"
     appends the measured flag from each sample's mask_sensor_nodes - all ones for a sample without them (every stored
-    dense input: every node measured).  The module's node mode is restored afterwards."""
+    dense input: every node measured).  The module's node mode is restored afterwards.  arch "graphsage": the dataset of
+    GraphSAGE_Modal_GNN (same graphs, signed targets, label set `label_set`; PSD node input only)."""
+    if arch == "graphsage":
+        if node_mode != "psd":
+            raise ValueError(f"a GraphSAGE network has no node mode {node_mode!r}")
+        import GraphSAGE_Modal_GNN as gs
+        return gs.Phase1NPZDataset([Path(f) for f in files], 400, 4, edge_feature_mode=edge, shape_target_mode="signed",
+                                   label_set=label_set)
     import EdgeGATConv_Modal_GNN as eg
 
     prev = eg.NODE_FEATURE_MODE
@@ -459,12 +524,16 @@ def load_net(run_dir: Path, ckpt: str = "best_model"):
     import torch
     import fr_edge_modes
     import EdgeGATConv_Modal_GNN as eg
+    import GraphSAGE_Modal_GNN as gs
     from infer_phase2a_unseen_structure import load_frequency_normalization
     from infer_phase2a_unseen_structure_edgegat import load_input_normalization
 
     fr_edge_modes.install_t25_modes()
     ck = Path(run_dir) / "checkpoints" / f"{ckpt}.pt"
-    model, checkpoint = eg.load_trained_model_checkpoint(ck, device=torch.device("cpu"))
+    if ckpt_arch(torch.load(ck, map_location="cpu", weights_only=False)["config"]) == "graphsage":     # T25 arch jobs
+        model, checkpoint = gs.load_trained_model_checkpoint(ck, device=torch.device("cpu"))
+    else:
+        model, checkpoint = eg.load_trained_model_checkpoint(ck, device=torch.device("cpu"))
     model.eval()
     fstats = load_frequency_normalization(checkpoint_path=ck, checkpoint=checkpoint, run_dir=Path(run_dir))
     return model, fstats, load_input_normalization(Path(run_dir)), checkpoint

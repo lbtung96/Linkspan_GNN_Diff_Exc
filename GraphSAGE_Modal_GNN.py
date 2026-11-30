@@ -100,6 +100,19 @@ CPSD_EDGE_FEATURE_DIM = 8
 CPSD_FULL_EDGE_FEATURE_DIM = 800
 ORIENT_EDGE_FEATURE_DIM = 2
 
+# T25 (2026-11-30), additive: the label hook EdgeGATConv_Modal_GNN has had since T23.  "orig" (default) reads the stored labels,
+# bit-identical to before; "v2" = the Ng = 2 balcony B2/T2 relabel, applied at load time by label_sets.override_payload.
+# Module default read by Phase1NPZDataset; set_label_set() or the dataset's label_set argument (fr_train sets it from Job.label_set).
+LABEL_SET = "orig"
+
+
+def set_label_set(label_set: str) -> None:
+    """Select the label set of every Phase1NPZDataset built from now on without an explicit label_set."""
+    global LABEL_SET
+    if label_set not in ("orig", "v2"):
+        raise ValueError(f"Unsupported label_set={label_set!r}. Expected 'orig' or 'v2'.")
+    LABEL_SET = label_set
+
 
 def edge_orientation(data: Any) -> np.ndarray:
     """(cos theta, sin theta) per directed edge, float32, from the stored edge angle edge_attr_geom[:, 1].
@@ -443,6 +456,7 @@ def _build_graph_from_phase1_npz(
     edge_feature_mode: str = "geom",
     shape_target_mode: str = "abs",
     return_freq_target: bool = False,
+    label_set: str = "orig",
 ):
     with np.load(npz_path, allow_pickle=True) as data:
         _validate_phase1_npz_fields(
@@ -453,6 +467,9 @@ def _build_graph_from_phase1_npz(
             shape_target_mode=shape_target_mode,
             edge_feature_mode=edge_feature_mode,
         )
+        if label_set != "orig":
+            import label_sets  # T23 / T25: the label fields of the requested set, keyed by structure
+            data = label_sets.override_payload({name: data[name] for name in data.files}, label_set)
 
         graph_node_ids = np.asarray(data["graph_node_ids"], dtype=np.int64).reshape(-1)
         edge_index = np.asarray(data["edge_index"], dtype=np.int64)
@@ -540,12 +557,15 @@ def build_phase1_graph_from_payload(
 
 
 class Phase1NPZDataset(DGLDataset):
-    def __init__(self, sample_paths: list[Path], expected_n_freq: int, expected_n_modes: int, edge_feature_mode: str = "geom", shape_target_mode: str = "abs"):
+    def __init__(self, sample_paths: list[Path], expected_n_freq: int, expected_n_modes: int, edge_feature_mode: str = "geom", shape_target_mode: str = "abs",
+                 label_set: str | None = None):
         self.sample_paths = list(sample_paths)
         self.expected_n_freq = expected_n_freq
         self.expected_n_modes = expected_n_modes
         self.edge_feature_mode = edge_feature_mode
         self.shape_target_mode = shape_target_mode
+        # None = the module's LABEL_SET (set_label_set); "orig" reads the stored labels (the unchanged path)
+        self.label_set = LABEL_SET if label_set is None else label_set
         super().__init__(name="Phase1NPZDataset")
 
     def process(self):
@@ -560,6 +580,7 @@ class Phase1NPZDataset(DGLDataset):
                 edge_feature_mode=self.edge_feature_mode,
                 shape_target_mode=self.shape_target_mode,
                 return_freq_target=True,
+                label_set=self.label_set,
             )
             self.graphs.append(g.to(DEVICE))
             self.labels.append(y_freq_hz)

@@ -3,6 +3,7 @@
     python tools/run_stage.py pipeline/d_figures.py [--which loss perf sweep ec04 sparse layouts decomp finetune robust]
     python tools/run_stage.py pipeline/d_figures.py --mock                 # on results/T25_downstream/_mock, into _mock/figures
     python tools/run_stage.py pipeline/d_figures.py --which sweep --fig-dir results/T25_downstream/_mock/figures_try   # real tables, other output folder
+    python tools/run_stage.py pipeline/d_figures.py --which arch archshapes --test-set T24_unseen_in      # architecture x edge input (opt-in)
 
 PNG (300 dpi; the loss curves 600) and PDF into results/T25_downstream/figures/.  Style, panels and palette are the previous paper's
 (pipeline/d_figstyle.py, ported from experiments/E2_training_distribution/figures).  A figure whose tables are missing is skipped.
@@ -22,6 +23,12 @@ PNG (300 dpi; the loss curves 600) and PDF into results/T25_downstream/figures/.
             fig_modeshapes (one test deck: Ng 4 with balcony nearest the median mean MAC of the main group's seeds),
             fig_real_modeshapes (+ real_modeshapes_by_bridge/; the bridge nearest the median in every case and frame),
             fig_finetune_modeshapes (that bridge before / after fine-tuning, variant full, offset 1)
+
+  arch      the paper's "GNN model x edge input" 2 x 3 MAC boxplots (fig_arch_inputs): rows GraphSAGE / EdgeGATConv, columns no edge
+            features / orientation only / coherency + orientation; per-structure seed-mean MAC, per-mode means at the top, title mean
+            MAC +- SD over seeds, n = test structures (opt-in: not in the default --which)
+  archshapes  fig_arch_modeshapes: one test structure (the s10 median rule on the EdgeGATConv x coherency + orientation cell), FE
+            target + the six networks' seed-123 predictions with MAC (opt-in); both read score/<test set>_arch (--arch-tag), then score/<test set>
 
 Where the inputs are: results/T25_downstream/{score/<set>, sparse/<set>, decomp, finetune, robust}; networks' histories in runs/T25.
 """
@@ -560,6 +567,152 @@ def fig_finetune_modeshapes(ft_dir: Path, net: str, bridge: str | None, variant:
     F.real_modeshapes(r, [("zs", "(a) Zero-shot"), ("ft", f"(b) Fine-tuned\n({variant})")], _fig_dir(), stem,
                       note=f"{net}; {bridge}; fine-tuning {variant}, start {ckpt}, validation offset {offset}")
 
+# ---------------------------------------------------------------------------------------------- architecture x edge input
+# The previous paper's "GNN model x edge input" comparison (Section 3.2): 2 x 3 MAC boxplots, rows GraphSAGE / EdgeGATConv, columns
+# no edge features / edge orientation only / complex coherency + orientation (the main design), and one test structure's mode shapes
+# for the six networks.  Networks: the t25_arch_* jobs and the sweep's N = 2000 networks (EdgeGATConv x coherency + orientation, the
+# sixth cell); d_score writes the tables (`--group arch` + the three sweep networks, --tag _arch; or the sweep networks from the
+# test set's own score folder: _arch_rows reads each group from <set><arch tag> first, then from <set>).
+ARCH_HEADS = {"none": "no edge\nfeatures", "orient": "orientation\nonly", "cohorient": "coherency +\norientation"}
+ARCH_BLOCKS = [(D.ARCH_MODELS["sage"], 3), (D.ARCH_MODELS["gat"], 3)]
+
+
+def arch_groups(mock: bool = False) -> dict[tuple[str, str], str]:
+    """(model key, input key) -> the seed-free run name of each cell of the grid (D.ARCH_GROUP; the mock networks in a mock run)."""
+    if not mock:
+        return dict(D.ARCH_GROUP)
+    g = {(mk, ik): f"t25m_arch_{arm}_v2_N100" for arm, (mk, _a, _e, ik) in D.ARCH_ARMS.items()}
+    g[("gat", "cohorient")] = "t25m_sweep_v2_N100"
+    return g
+
+
+def _arch_rows(score_dir: Path, fallback_dir: Path | None, groups, ckpt: str) -> tuple[dict, dict]:
+    """per_sample rows of each group (checkpoint `ckpt`): from score_dir, a group not there from fallback_dir.
+    -> ({group: rows}, {group: the score folder they came from, which also holds its preds/})."""
+    out: dict[str, list] = {}
+    where: dict[str, Path] = {}
+    for d in (score_dir, fallback_dir):
+        need = {g for g in groups if g not in out}
+        if not need or d is None or not (Path(d) / "per_sample.csv.gz").exists():
+            continue
+        for r in D.read_csv(Path(d) / "per_sample.csv.gz"):
+            if r["ckpt"] == ckpt and r["group"] in need:
+                out.setdefault(r["group"], []).append(r)
+                where[r["group"]] = Path(d)
+    return out, where
+
+
+def _arch_mac_panel(ax, mac: dict, title: str, ylabel: str) -> None:
+    """d_figstyle.mac_panel's box + jittered points + diamond mean, with the per-mode means printed at the TOP."""
+    pos = np.arange(1, len(M) + 1)
+    F.box_overlay(ax, [mac[m] for m in M], pos, [F.MODE_COLORS[m] for m in M], point_size=8, alpha=0.45)
+    ax.scatter(pos, [float(np.mean(mac[m])) for m in M], marker="D", s=30, facecolor="white", edgecolor=F.MEDIAN_COLOR,
+               linewidths=1.0, zorder=6)
+    for p, m in zip(pos, M):
+        ax.text(p, 1.03, "%.3f" % np.mean(mac[m]), ha="center", va="bottom", fontsize=8.5, color=F.INK_PRIMARY)
+    ax.set_xticks(pos); ax.set_xticklabels(list(M))
+    ax.set_ylabel(ylabel, fontsize=11, color=F.INK_PRIMARY)
+    ax.set_ylim(0.0, 1.13); ax.set_yticks(np.arange(0.0, 1.01, 0.2))
+    ax.set_title(title, fontsize=10.5, color=F.INK_PRIMARY)
+    F.style_axes(ax)
+
+
+def fig_arch_inputs(score_dir: Path, fallback_dir: Path | None, groups: dict, ckpt: str = "best_model",
+                    stem: str = "fig_arch_inputs") -> None:
+    """2 x 3 grid (rows GraphSAGE / EdgeGATConv; columns no edge features / orientation only / coherency + orientation).  Per cell:
+    MAC per mode of every test structure, each structure's MAC averaged over the cell's training seeds (one point per structure;
+    box, jitter, diamond = mean, the four per-mode means printed at the top); title: mean MAC over the modes and structures,
+    +- SD over the seeds of each seed's own mean (ddof 1), n = test structures."""
+    rows, where = _arch_rows(score_dir, fallback_dir, groups.values(), ckpt)
+    miss = [g for g in groups.values() if g not in rows]
+    if miss:
+        return print(f"skip {stem}: no per-structure rows of {miss} in {score_dir}" + (f" or {fallback_dir}" if fallback_dir else ""))
+    with F.default_style(), plt.style.context("default"):
+        fig, axes = plt.subplots(2, 3, figsize=(10.8, 7.7), sharey=True)
+        for k, (mk, ik) in enumerate(D.ARCH_GRID):
+            g = groups[(mk, ik)]
+            rr = rows[g]
+            seeds = sorted({r["seed"] for r in rr})
+            samples = sorted({r["sample"] for r in rr})
+            tab = {(r["sample"], r["seed"]): r for r in rr}
+            mac = {m: np.array([np.mean([float(tab[(x, sd)][f"mac_{m}"]) for sd in seeds if (x, sd) in tab]) for x in samples])
+                   for m in M}
+            per_seed = np.array([np.mean([float(r["mac_mean"]) for r in rr if r["seed"] == sd]) for sd in seeds])
+            mu, spread = float(per_seed.mean()), D.sd(per_seed)
+            pm = f"{mu:.3f} \u00b1 {spread:.3f}" if len(seeds) > 1 else f"{mu:.3f}"
+            print(f"  {stem}: ({chr(97 + k)}) {g:<34} seeds {','.join(seeds)}  n {len(samples)}  mean MAC {pm}  "
+                  + "  ".join(f"{m} {mac[m].mean():.3f}" for m in M) + f"   [{where[g].name}]")
+            _arch_mac_panel(axes[k // 3, k % 3], mac,
+                            f"({chr(97 + k)}) {D.ARCH_MODELS[mk]}\n{D.ARCH_INPUTS[ik]}\nmean MAC {pm}   n = {len(samples)}",
+                            "MAC vs FE target" if k % 3 == 0 else "")
+        fig.tight_layout()
+        F.save(fig, _fig_dir(), stem)
+
+
+def fig_arch_modeshapes(score_dir: Path, fallback_dir: Path | None, test_set: str, groups: dict, seed: int = 123,
+                        ckpt: str = "best_model", stem: str = "fig_arch_modeshapes") -> None:
+    """One test structure, the six networks of the grid (their seed-`seed` runs, stored predictions: score/<set>/preds/
+    <run>__<ckpt>.npz; nothing re-inferred).  Rows B1 T1 B2 T2; columns FE target, GraphSAGE x (none, orientation, coherency +
+    orientation), EdgeGATConv x (same); the MAC above every prediction, recomputed and checked against per_sample.csv.gz (1e-5).
+    Structure rule (deterministic, fig_modeshapes' s10 rule applied to the grid's sixth cell, the EdgeGATConv x coherency +
+    orientation network): among the test set's four-girder decks with a balcony (else any four-girder deck, else any), the one
+    whose mean MAC under that cell's seeds is nearest the median of the whole test set (_median_pick: percentile ranks per seed,
+    smallest largest distance from the 50th percentile, then smallest summed distance, then the name).  Predictions are not
+    sign-aligned (a mode shape's sign is arbitrary under the sign-invariant loss; MAC is sign-blind)."""
+    import json
+    rows, where = _arch_rows(score_dir, fallback_dir, groups.values(), ckpt)
+    miss = [g for g in groups.values() if g not in rows]
+    if miss:
+        return print(f"skip {stem}: no per-structure rows of {miss}")
+    ref = groups[("gat", "cohorient")]
+    per: dict[str, dict[str, float]] = {}
+    for r in rows[ref]:
+        per.setdefault(r["run"], {})[r["sample"]] = float(r["mac_mean"])
+    names = sorted(next(iter(per.values())))
+    ts = D.test_sets().get(test_set)
+    sdir = ts.dir if ts else Path(test_set)
+
+    def balcony(nm: str) -> bool:
+        with np.load(sdir / nm, allow_pickle=True) as z:
+            return bool(json.loads(str(z["params_json"]))["balcony"]["enable"])
+    elig = [nm for nm in names if "_Ng4_" in nm and balcony(nm)] or [nm for nm in names if "_Ng4_" in nm] or names
+    pick = _median_pick({k: v for k, v in per.items() if sorted(v) == names}, elig)
+    cells, target, xy_macs = [], None, {}
+    for mk, ik in D.ARCH_GRID:
+        g = groups[(mk, ik)]
+        run = f"{g}_s{seed}"
+        pf = where[g] / "preds" / f"{run}__{ckpt}.npz"
+        if not pf.exists():
+            return print(f"skip {stem}: no {pf}")
+        with np.load(pf, allow_pickle=False) as z:
+            nm_list = [str(x) for x in z["names"]]
+            off = np.concatenate([[0], np.cumsum(z["node_counts"])])
+            i = nm_list.index(pick)
+            pred = z["pred"][off[i]:off[i + 1]].astype(float)
+            tgt = z["target"][off[i]:off[i + 1]].astype(float)
+        if target is None:
+            target = tgt
+        elif not np.allclose(target, tgt, atol=1e-6):
+            raise RuntimeError(f"{run}: the stored FE target of {pick} differs from the other networks'")
+        row = next(r for r in rows[g] if r["run"] == run and r["sample"] == pick)
+        macs = {}
+        for c, m in enumerate(M):
+            macs[m] = D.mac(pred[:, c], target[:, c])
+            if abs(macs[m] - float(row[f"mac_{m}"])) > 1e-5:
+                raise RuntimeError(f"{run} {pick} {m}: MAC {macs[m]:.6f} does not reproduce per_sample.csv ({row[f'mac_{m}']})")
+            if float(np.dot(pred[:, c], target[:, c])) < 0:
+                print(f"  [note] {run} {pick} {m}: prediction is sign-flipped against the target")
+        print(f"  {stem}: {run:<36} " + "  ".join(f"{m} {macs[m]:.3f}" for m in M))
+        cells.append((ARCH_HEADS[ik], _unit(pred), macs))
+    with np.load(sdir / pick, allow_pickle=True) as z:
+        xy = np.asarray(z["coords_xy_mm"], float) / 1000.0
+    print(f"  {stem}: {pick} ({len(elig)} eligible; seed {seed}; {ckpt})")
+    F.arch_modeshapes(xy, _unit(target), cells, ARCH_BLOCKS, _fig_dir(), stem,
+                      note=f"seed-{seed} networks, {ckpt}; {test_set} structure {pick} (Ng 4"
+                           f"{' with balcony' if balcony(pick) else ''}, nearest the median mean MAC of {ref}'s seeds); "
+                           f"predictions not sign-aligned")
+
+
 # ---------------------------------------------------------------------------------------------- driver
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -571,6 +724,9 @@ def main() -> int:
     ap.add_argument("--ckpt", default="best_model")
     ap.add_argument("--variant", default="full")
     ap.add_argument("--fig-dir", type=Path, default=None, help="write the figures here (default <results>/figures)")
+    ap.add_argument("--arch-tag", default="_arch", help="arch / archshapes: the networks' scores are read from score/<test set><tag> "
+                    "first (d_score --tag _arch), then from score/<test set>")
+    ap.add_argument("--arch-seed", type=int, default=123, help="archshapes: the training seed whose networks are drawn")
     ap.add_argument("--mock", action="store_true")
     a = ap.parse_args()
     D.set_mock(a.mock)
@@ -598,6 +754,11 @@ def main() -> int:
                      "orientation (2-d)": "ec_t22_K1_orient_signinv_N600"}
         loss_run, perf_run, levels = D.EC_RUNS / "ec_t22_K1_cohorient_signinv_N600_s123", "ec_t22_K1_cohorient_signinv_N600_s123", [2, 4]
     sel = set(a.which)
+    arch_dir = R / "score" / f"{a.test_set}{a.arch_tag}"
+    if "arch" in sel:
+        fig_arch_inputs(arch_dir, score, arch_groups(a.mock), a.ckpt)
+    if "archshapes" in sel:
+        fig_arch_modeshapes(arch_dir, score, a.test_set, arch_groups(a.mock), a.arch_seed, a.ckpt)
     if "loss" in sel:
         fig_loss(loss_run)
     if "perf" in sel:
