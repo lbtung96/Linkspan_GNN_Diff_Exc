@@ -89,8 +89,9 @@ anything a new unseen result without a new unseen set. Results: `results/T25_dow
   N = 1000). Validation detects it (failed runs 0.62–0.76 on their own validation sets): look at per-mode MAC
   before quoting a mean.
 - **`d_score` and `d_decomp` rewrite their output folder:** always pass every network (`ls runs/T25`).
-- **`per_sample.csv.gz` tables are local-only** (gitignored, 152 MB); checksums in
-  `results/T25_downstream/LOCAL_TABLES.tsv`; regenerate by re-running `d_score` / `d_sparse` / `d_robust`.
+- **Per-structure tables are local-only** (gitignored, never pushed): T25 `per_sample.csv.gz` (152 MB), T21/T22
+  `*per_sample*` and T22 `fdd_rows.csv.gz` (25 MB). Checksums in each folder's `LOCAL_TABLES.tsv`; T25's regenerate
+  by re-running `d_score` / `d_sparse` / `d_robust`. New per-structure tables follow the same rule.
 - **Never edit `pipeline/d_common.py`, `d_train.py` or a library module while `d_train --launch` is running:** each new
   training subprocess imports the files on disk.
 - **The T24 sets are sealed.** Do not use them for any choice (epochs, seeds, checkpoint, design); they were scored once.

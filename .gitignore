@@ -32,3 +32,8 @@ results/T25_downstream/**/preds/
 
 # T25 per-structure tables (large; kept on this machine, checksums in results/T25_downstream/LOCAL_TABLES.tsv)
 results/T25_downstream/**/per_sample.csv.gz
+
+# T21 / T22 per-structure tables (kept on this machine; checksums in each folder's LOCAL_TABLES.tsv)
+results/T21_graphsage_screen/**/*per_sample*
+results/T22_excitation_study/**/*per_sample*
+results/T22_excitation_study/fdd_rows.csv.gz
