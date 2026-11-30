@@ -256,7 +256,7 @@ def fig_layouts(sparse_dir: Path, test_set: str, levels: list[int], stem: str = 
 
 
 # ---------------------------------------------------------------------------------------------- decomp
-def fig_decomp(decomp_dir: Path, stem: str = "fig_decomposition") -> None:
+def fig_decomp(decomp_dir: Path, stem: str = "fig_decomposition", group: str = "t25_main_N2000") -> None:
     rows = D.read_csv(decomp_dir / "panels.csv")
     if not rows:
         return print(f"skip {stem}: no panels.csv in {decomp_dir}")
@@ -264,7 +264,7 @@ def fig_decomp(decomp_dir: Path, stem: str = "fig_decomposition") -> None:
               "c": "(c) Measured, sensors + propagation\nvs SSI"}
     data = {}
     for p in "abc":
-        rr = [r for r in rows if r["panel"] == p]
+        rr = [r for r in rows if r["panel"] == p and r["arm"] == group]   # one network group (its seeds), not every net
         key = {}
         for r in rr:                                          # mean over the networks (seeds) per bridge and mode
             key.setdefault((r["structure"], r["mode"]), []).append(r)
@@ -288,8 +288,10 @@ def fig_decomp(decomp_dir: Path, stem: str = "fig_decomposition") -> None:
 
 
 # ---------------------------------------------------------------------------------------------- finetune
-def fig_finetune(ft_dir: Path, variant: str = "full", offset: int = 1, stem: str = "fig_finetune") -> None:
-    rows = [r for r in D.read_csv(ft_dir / "finetune.csv") if r["variant"] == variant and int(r["val_offset"]) == offset]
+def fig_finetune(ft_dir: Path, variant: str = "full", offset: int = 1, stem: str = "fig_finetune",
+                 group: str = "t25_main_N2000") -> None:
+    rows = [r for r in D.read_csv(ft_dir / "finetune.csv")
+            if r["variant"] == variant and int(r["val_offset"]) == offset and r["group"] == group]
     if not rows:
         return print(f"skip {stem}: no rows for {variant} offset {offset}")
     key = {}
@@ -314,8 +316,9 @@ def fig_finetune(ft_dir: Path, variant: str = "full", offset: int = 1, stem: str
         F.save(fig, _fig_dir(), stem)
 
 
-def fig_finetune_paired(ft_dir: Path, offset: int = 1, stem: str = "fig_finetune_paired") -> None:
-    rows = [r for r in D.read_csv(ft_dir / "paired_changes.csv") if int(r["val_offset"]) == offset]
+def fig_finetune_paired(ft_dir: Path, offset: int = 1, stem: str = "fig_finetune_paired",
+                        group: str = "t25_main_N2000") -> None:
+    rows = [r for r in D.read_csv(ft_dir / "paired_changes.csv") if int(r["val_offset"]) == offset and r["group"] == group]
     if not rows:
         return print(f"skip {stem}: no paired_changes.csv rows")
     variants = sorted({r["variant"] for r in rows})
@@ -610,10 +613,10 @@ def main() -> int:
     if "layouts" in sel:
         fig_layouts(R / "sparse" / a.test_set, a.test_set, levels)
     if "decomp" in sel:
-        fig_decomp(R / "decomp")
+        fig_decomp(R / "decomp", group=a.main_group)
     if "finetune" in sel:
-        fig_finetune(ft_dir, a.variant)
-        fig_finetune_paired(ft_dir)
+        fig_finetune(ft_dir, a.variant, group=a.main_group)
+        fig_finetune_paired(ft_dir, group=a.main_group)
     if "robust" in sel:
         fig_robust(R / "robust", robust_group, a.ckpt)
     if "shapes" in sel:
