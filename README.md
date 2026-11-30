@@ -13,17 +13,34 @@ public) after a co-author review found two defects:
    the earlier main network fell from 0.93 to about 0.38–0.41 mean MAC. **Here every structure has its own
    record** (`SeedSequence([base, structure index])`), training structures four of them, drawn one per epoch.
    A sign-invariant shape loss and coherency + orientation edges (802-d) restore synthetic accuracy: 0.948 ±
-   0.004 on unseen records (T17), level with a no-sensor class template (0.946).
+   0.004 on unseen records (T17), level with a no-sensor class template (0.946). T17 was the candidate; the
+   current main network is T25's (below): 0.971 ± 0.001 on sealed unseen structures.
 2. **Two field sensors interchanged in the network's inputs.** Loggers x40131 / x40133 (sensors 7 and 9) were
    swapped in the GNN field inputs at all nine bridges; the SSI labels were always correct. Only the corrected
    inputs are used here.
+
+## The current pipeline (T23 to T25)
+
+| | |
+|---|---|
+| Structures, labels | the 5500 population structures; **T23** relabels the 568 Ng = 2 balcony decks whose "B2"/"T2" were a torsion and a bending mode (`label_set="v2"`, opt-in in the library, the default of every T25 stage; `results/T23_relabel_ng2/`) |
+| Records | one own record per training structure (60 s, white uncorrelated support excitation), `SeedSequence([base, idx])` |
+| Network, loss | EdgeGATConv, edges coherency + orientation (802-d), sign-invariant shape loss + 0.25 × frequency MSE, 2 CPU threads |
+| Main network | N = 2000 (1700 train / 300 validation, `data/splits_v2` draw 0), 5000 epochs, seeds 123–125; checkpoint = best total validation loss |
+| Test sets | **T24** sealed unseen synthetic sets (500 in range, 500 outside range), scored once on 2026-11-28 (`results/T24_unseen_test/`); `paper_varexc` for continuity only |
+| Downstream analyses | **T25** (`results/T25_downstream/`): population sweep N = 100 to 5000, edge-input ablation (EC-04), sparse measurement and the sensor-mask arms (EC-30), real-bridge zero-shot and gap decomposition, leave-one-bridge-out fine-tuning, robustness to excitation changes, admission-rule analysis (EC-18) |
+
+Sealed in-range result (mean MAC over modes, frequency MAE): main network 0.971 / 0.151 Hz; outside the training
+ranges 0.953 / 0.236 Hz; on the nine real bridges zero-shot against SSI 0.521 (0.653 after fine-tuning). Torsion
+fails to train in many runs at N ≤ 800 (validation detects it). Details, caveats and the stage list:
+[results/T25_downstream/README.md](results/T25_downstream/README.md).
 
 ## Layout
 
 ```
 <library modules>        flat at the root (FE model, mode matching, simulator, GNN layers, graph builders)
 pipeline/                stage scripts; see pipeline/README.md for the task map
-results/<task>/          tables and a README per task (T5, T10-T21); results/paper/ = the archived paper's tables
+results/<task>/          tables and a README per task (T5, T10-T25); results/paper/ = the archived paper's tables
 results/reproduction/    evidence that this repository reproduces every carried-over result
 experiments/             the few archive experiment modules the baselines import (E5, E14, E16-E19)
 tools/                   run_stage.py (run + log + ledger), reproduce.py, verify_records.py, verify_training.py,
@@ -39,7 +56,9 @@ Python 3.11 with torch 2.3.0+cpu, dgl 2.2.1, numpy 1.26.4, scipy 1.17.1 — the 
 was computed in is pinned in [requirements_lock.txt](requirements_lock.txt). CPU only. From the repository root:
 
 ```bash
-python tools/run_stage.py pipeline/q_eval.py --workers 8     # e.g. score the T17 networks
+python tools/run_stage.py pipeline/d_train.py --list         # the T25 networks (main, sweep, ec04, mask, diag)
+python tools/run_stage.py pipeline/d_score.py --nets <runs> --test-set paper_varexc   # score networks in runs/T25
+python tools/run_stage.py pipeline/q_eval.py --workers 8     # e.g. score the T17 networks (history)
 python tools/reproduce.py --list                            # every stage behind the results, in order
 ```
 
@@ -54,5 +73,10 @@ T20 data removed 2026-11-25 (21.8 GB; training on deck/walker excitation brought
   analysis stages re-run, every number equal or within 1e-5 (the FE re-solve); the six T17 networks retrained
   bit-identical; every stored excitation record re-simulated (the T20 data was removed afterwards, 2026-11-25). Evidence: [PROVENANCE.md](PROVENANCE.md) and
   `results/reproduction/`.
-- Open decisions before the next paper version (final protocol, excitation model, unseen test set, the
-  Ng = 2 balcony label swap, fine-tuning loss): RESTRUCTURE_MANIFEST.md §5.
+- **T23–T25 (2026-11-26 to 28):** relabel, sealed test sets and the downstream re-run are done; the protocol above
+  was fixed on validation evidence before the sealed sets were scored once. What reproduces and how: PROVENANCE.md
+  §5. The per-structure tables (`per_sample.csv.gz`, 152 MB) are kept locally, not in git; checksums in
+  `results/T25_downstream/LOCAL_TABLES.tsv`.
+- Still open (RESTRUCTURE_MANIFEST.md §5 has the history): the population was admitted with the original Ng = 2
+  balcony template (the relabel is label-only; the v2 template would admit 70 more decks, EC-18); the sealed
+  sets' Ng = 2 balcony decks were filtered by that v2 template.

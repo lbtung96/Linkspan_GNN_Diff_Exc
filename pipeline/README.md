@@ -1,7 +1,7 @@
 # pipeline/
 
 Every stage runs from the repository root: `python tools/run_stage.py pipeline/<script> [args]`.
-Scripts keep the archive's names: the prefix is the task (T5, T10–T21) that introduced them, and each task's
+Scripts keep the archive's names: the prefix is the task (T5, T10–T25) that introduced them, and each task's
 tables are in `results/<task folder>/` with its own README. `tools/reproduce.py --list` gives the exact order
 and arguments in which they produced those tables.
 
@@ -26,7 +26,7 @@ and arguments in which they produced those tables.
 | T11 | `h_` | varied-excitation pilot (N = 600): re-simulation per structure, two arms | `T11_varied_excitation_pilot/` |
 | T13 | `k_` | feasibility levers: 4 records per structure (per-epoch draw), 120 s, N = 2000 | `T13_feasibility/` |
 | T16 | `p_` | sign-invariant loss; coherency + orientation (802-d); amplitude node input | `T16_sign_test/` |
-| T17 | `q_` | **the main-network candidate**: N = 2000, 1000 epochs, seeds 123–125 | `T17_scale_up/` |
+| T17 | `q_` | the earlier main-network candidate (**superseded by T25's main network**): N = 2000, 1000 epochs, seeds 123–125 | `T17_scale_up/` |
 | T18 | `r_` | excitation realism: nine FE twins under six excitations vs the field | `T18_excitation_realism/` |
 | T19 | `u_` | the T17 networks' real-bridge gap: sparse sensing vs recordings | `T19_decomposition/` |
 | T20 | `v_` | deck forcing + a fitted noise floor, retrained (**data removed 2026-11-25**: see below) | `T20_deck_forcing/` |
@@ -39,6 +39,39 @@ T20 data removed 2026-11-25 (21.8 GB; training on deck/walker excitation brought
 `pipeline/v_prepare.py --run --workers 16` (≈86 min, 21.8 GB); seeds in DATA.md. Check with
 `tools/verify_records.py --sets T20` (1e-5; not bit-identical, the FE re-solve reproduces to ~1e-7). Re-scoring
 the synthetic T20 tables (`v_eval`) needs only `deck_test` / `walk_test`; retraining (`v_train`) needs pools p0–p3.
+
+## Current pipeline: relabel, sealed sets, downstream (T23–T25)
+
+All of these use `label_set="v2"` (T25 default), one own record per training structure, 2 torch threads.
+Protocol and results: `results/T25_downstream/README.md`; mask-arm design: `results/T25_downstream/mask_arm/DESIGN.md`.
+
+| task | prefix | what | results |
+|---|---|---|---|
+| T23 | `z_` | Ng = 2 balcony B2/T2 relabel against `ref_modes_Ng2_Balcony_v2.npz`, opt-in `label_set="v2"` (`label_sets.py`, data in `data/labels_v2`). `z_relabel.py --template / --run / --gates`, `z_gates_t23.py`, `z_trainer_check.py` (the trainer additions move no archived number), `z_common.py` | `T23_relabel_ng2/` |
+| T24 | `z_` | two **sealed** unseen test sets, 500 structures each (in range / one parameter up to 25 % outside): `z_gen_unseen.py --run in\|out`, `--check` (`z_check_t24.py`). Never use them for a choice; scored once (2026-11-28) | `T24_unseen_test/` |
+| T25 | `d_` | the paper's downstream analyses on this pipeline (stages below) | `T25_downstream/` |
+
+T25 stages (each takes `--mock` for a tiny end-to-end run; seeds and data in DATA.md; networks in `runs/T25/<name>`):
+
+| stage | what |
+|---|---|
+| `d_splits.py` | nested train/validation splits with fixed roles, `data/splits_v2` draw 0, per-seed draws 1–7 with `--draws` (EC-27) |
+| `d_pool5000.py` | `--part gate / data / final`: own-record pool for N = 5000 (`data/T25_pool5000`) |
+| `d_mask_prepare.py`, `d_mask_common.py`, `d_mask_train.py` | `--part data / load`: sparse sensor layouts with propagation (`data/T25_mask`); the two mask arms' job definitions (EC-30 / EC-41) |
+| `d_train.py` | job registry and scheduler: `--list [--kind main sweep ec04 mask diag]`, `--launch <kinds> [--slots n]`, `--job <name>`, `--collect` |
+| `d_score.py` | synthetic scoring: `--nets ...` or `--group sweep`, `--test-set paper_varexc \| T24_unseen_in \| T24_unseen_out`, `--split val`, `--ckpts` |
+| `d_sparse.py` | accuracy against the number of measured sensors (EC-30), `--test-set` |
+| `d_decomp.py` | the nine real bridges: simulated, sensors + propagation, measured (`--gate` checks T19's rows) |
+| `d_finetune.py` | leave-one-bridge-out fine-tuning on the real bridges |
+| `d_robust.py` | inference on the T22 excitation test sets |
+| `d_figures.py` | the figures (`--which`), from the result tables |
+| `d_ec18_admission.py`, `d_ec18_labelmac.py` | the population admission rule replayed; network error against label matching quality (EC-18) |
+| `d_common.py`, `d_figstyle.py` | shared registry, paths, statistics; figure style |
+
+Order: `d_splits`, `d_pool5000` (and `d_mask_prepare` for the mask arms), then `d_train --launch`, `d_train --collect`,
+then the scorers. `d_score` and `d_decomp` rewrite their output folder, so pass every network at once (`ls runs/T25`).
+Do not edit `d_common.py`, `d_train.py` or a library module while `d_train --launch` runs: each new training
+subprocess imports the files on disk.
 
 ## History: findings about the archived paper's shared record
 

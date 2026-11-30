@@ -291,6 +291,10 @@ each covers.
 
 ## 5. Decisions needed before copying (author)
 
+> **Status 2026-11-28:** these decisions were taken in T22–T25 (excitation: one own white-noise record per structure,
+> T22; Ng = 2 balcony label swap: T23 relabel; unseen test set: T24; epochs, seeds, checkpoint rule: T25). See
+> `results/T25_downstream/README.md` and CLAUDE.md. The list below is kept as written at the time.
+
 1. **Excitation model of the new population.** Options:
    - support white noise (the paper's model; T17 shows it works synthetically);
    - deck white noise + a noise floor;

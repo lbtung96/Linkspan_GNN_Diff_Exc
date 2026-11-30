@@ -29,7 +29,8 @@ Start with [README.md](README.md) and [pipeline/README.md](pipeline/README.md).
 
 3. **Never write into a hard-linked data set.** The population (`data/population/`), the own-record sets
    (`data/T11`, `T13`, `T17`, `data/T5/fresh_test*`), `data/field_inputs_v2/` and `data/legacy_preP/`
-   are hard links to the archive's files, marked read-only. A stage that rewrote one in place would change the
+   are hard links to the archive's files, marked read-only. `data/T25_pool5000/` (2000 files hard-linked to T13, 3000
+   own), `data/T25_mask/` and the sealed `data/T24_unseen_in/`, `data/T24_unseen_out/` are read-only too. A stage that rewrote one in place would change the
    archive too; that is why they are read-only. New data goes to new folders. Re-simulation checks compare in
    memory (`tools/verify_records.py`). **`data/T20` was removed on 2026-11-25** (21.8 GB, from both repositories;
    training on deck/walker excitation brought no benefit). The T20 networks, code, results and the hash rows
@@ -64,22 +65,35 @@ Start with [README.md](README.md) and [pipeline/README.md](pipeline/README.md).
 
 ---
 
-## What the pipeline is (since 2026-11-24)
+## What the pipeline is (since 2026-11-24; protocol decided 2026-11-26, T23 to T25)
 
 | | |
 |---|---|
-| Structures | the archive's 5500 (1375 per Ng 2–5, generator seed 20260507), labels and graphs unchanged |
-| Records | own record per structure, `SeedSequence([base, idx])`; **four** per training structure, one drawn per epoch (`pipeline/records.py`, `EPOCH_SEED = 20261130`) |
-| Excitation | support white noise (the paper's model) for T11–T19; T20 tests deck forcing + a noise floor |
+| Structures | the archive's 5500 (1375 per Ng 2–5, generator seed 20260507); **v2 labels** (T23: the Ng = 2 balcony B2/T2 relabel, `label_set="v2"`, the default of every T25 stage; `"orig"` stays the library default) |
+| Records | one own record per training structure (60 s white support noise), `SeedSequence([base, idx])`; T22 found no training variation that helps. Older tasks (T13–T17) used four records per structure (`pipeline/records.py`) |
 | Network | EdgeGATConv, edges `cpsd_full_orient` = 800-d complex coherency + 2-d orientation (802-d) |
 | Loss | sign-invariant shape loss + 0.25 × frequency MSE (`Job(shape_loss="signinv")`) |
-| Main candidate | T17: N = 2000, 1000 epochs, seeds 123–125, best-validation checkpoint (total loss) |
+| Main network | T25: N = 2000 (1700 train / 300 validation, `data/splits_v2` draw 0), 5000 epochs, seeds 123–125, checkpoint = best total validation loss (`best_model`, chosen on validation). T17 (1000 epochs, four records) is superseded |
+| Test sets | T24 sealed unseen sets (`data/T24_unseen_in` / `_out`, 500 each), **scored once on 2026-11-28**; `paper_varexc` is continuity only (it chose designs up to T22) |
+| Downstream | T25: sweep N = 100–5000, EC-04 edge inputs, sparse measurement, two sensor-mask arms (`mask`, `maskflag`; N = 2000, 1000 epochs), real bridges, fine-tuning, robustness, EC-18 |
 | Field inputs | `data/field_inputs_v2` only (Phase P: loggers x40131 / x40133 in SSI order) |
 
-**The final protocol is not decided** (epochs, seeds, checkpoint rule, excitation model, an unseen test set,
-the Ng = 2 balcony label swap — RESTRUCTURE_MANIFEST.md §5). Do not present T17 as final.
+**Decided:** the above, and that the checkpoint rule is best total validation loss. **Still open:** the population was
+admitted with the original Ng = 2 balcony template (the relabel is label-only; the v2 template would admit 70 of the
+444 rejected decks, EC-18), and the sealed sets' Ng = 2 balcony decks were filtered by v2 (T24 README). Do not call
+anything a new unseen result without a new unseen set. Results: `results/T25_downstream/README.md`.
 
 ## Things that are easy to get wrong
+
+- **Torsion fails to train in many runs at N <= 800** (T1 or T2 MAC < 0.8; 8/8 runs at N = 100, 1/8 at N = 800, 0 from
+  N = 1000). Validation detects it (failed runs 0.62–0.76 on their own validation sets): look at per-mode MAC
+  before quoting a mean.
+- **`d_score` and `d_decomp` rewrite their output folder:** always pass every network (`ls runs/T25`).
+- **`per_sample.csv.gz` tables are local-only** (gitignored, 152 MB); checksums in
+  `results/T25_downstream/LOCAL_TABLES.tsv`; regenerate by re-running `d_score` / `d_sparse` / `d_robust`.
+- **Never edit `pipeline/d_common.py`, `d_train.py` or a library module while `d_train --launch` is running:** each new
+  training subprocess imports the files on disk.
+- **The T24 sets are sealed.** Do not use them for any choice (epochs, seeds, checkpoint, design); they were scored once.
 
 - **The sign-invariant loss and the best-validation rule.** The checkpoint is chosen on the total validation
   loss; the frequency head overfits, so one orientation run picked epoch 92. A shape-only rule is an open
@@ -94,7 +108,8 @@ the Ng = 2 balcony label swap — RESTRUCTURE_MANIFEST.md §5). Do not present T
 - **SSI labels and the two T2 FE-target overrides (Hellesylt T2 → #7, Leknes T2 → #6) are label-only**
   (archive CLAUDE.md, still true): never let them change which modes are simulated.
 - **The Ng = 2 balcony B2/T2 label swap** (568 of 5500 structures label a torsion mode "B2") is still in the
-  labels. Fixing it is a decision (manifest §5.5) and moves every number.
+  stored labels (`orig`); T23's `v2` set fixes it at load time. Every number computed with `orig` before T25 is on the
+  old labels; mixing the two label sets in one comparison is wrong.
 - **Fixed conventions** (unchanged from the archive): modes `["B1", "T1", "B2", "T2"]`; node features Welch PSD
   (Hamming, 2048/1024/2048, first 400 bins) row-normalised by max-abs; coherency `Pxy/sqrt(Pxx Pyy)`
   interleaved Re/Im, 800-d; bandpass 1.5–20 Hz zero-phase; real recordings 128 Hz interpolated onto the
