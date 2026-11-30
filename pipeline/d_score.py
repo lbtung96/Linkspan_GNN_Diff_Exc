@@ -131,10 +131,10 @@ def score_task(task: tuple) -> dict:
 
 
 def val_files(rd: Path) -> list[Path]:
-    """A run's own validation structures: val_split.txt in the folder it trained from (config.json dataset_root)."""
+    """A run's own validation structures: val_split.txt in the folder it trained from (config.json dataset_root, or phase1_dir for GraphSAGE)."""
     import json
     cfg = json.loads((Path(rd) / "config.json").read_text(encoding="utf-8"))
-    root = Path(cfg["dataset_root"])
+    root = Path(cfg.get("dataset_root") or cfg["phase1_dir"])   # GraphSAGE configs name it phase1_dir
     return [root / n for n in D.read_csv_lines(Path(rd) / "val_split.txt")]
 
 

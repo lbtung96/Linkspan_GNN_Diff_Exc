@@ -37,6 +37,23 @@ Frequency MAE falls monotonically (0.41 Hz at N100 to 0.12 Hz at N5000). Validat
 only 0.949, full complex + orientation (= sweep N1000) 0.960, **magnitude + orientation 0.461 (T1, T2 ≈ 0 in
 every seed, at N600 and N1000)**. Phase is required; the real part carries it.
 
+**Model and edge inputs** (added 2026-11-30; `score/T24_unseen_in_arch`, `score/val_arch`, `decomp_arch`,
+`figures/fig_arch_inputs`, `fig_arch_modeshapes`). N = 2000, 1000 epochs, seeds 123-125 with the sweep's split
+draws; EdgeGATConv with coherency + orientation is the sweep's N2000 network. "No edge features" is a constant zero
+edge vector. GraphSAGE turns each edge vector into one weight on its messages; EdgeGATConv uses the whole vector in
+attention. Mean MAC on T24 in (per seed) / real bridges (a) / (b) / (c) as above:
+
+| model | no edge features | orientation only | coherency + orientation |
+|---|---|---|---|
+| GraphSAGE | 0.538 (0.530-0.544) / 0.469 / 0.362 / 0.279 | 0.972 (0.971-0.972) / 0.852 / 0.498 / 0.307 | 0.841 (0.584, 0.971, 0.968) / 0.727 / 0.340 / 0.271 |
+| EdgeGATConv | 0.470 (0.470-0.471) / 0.422 / 0.337 / 0.305 | 0.961 (0.960-0.962) / 0.871 / 0.683 / 0.547 | 0.969 / 0.896 / 0.719 / 0.533 |
+
+Without edge features, neither model learns torsion (T1, T2 MAC 0.01-0.13). GraphSAGE's coherency seed 123 fails
+torsion (T1 0.20, T2 0.21; its validation MAC is 0.593, so validation catches it). On simulated structures,
+GraphSAGE with orientation equals EdgeGATConv (0.972 vs 0.969). On the real bridges it does not: with sensors and
+propagation it scores 0.498 against 0.683-0.719, and zero-shot against SSI 0.27-0.31 against 0.53-0.55. The
+mode-shape grid uses the seed-123 networks, so its GraphSAGE coherency column shows the failed seed.
+
 **Torsion failure diagnostic** (`t25_diag_amp_*`, shape loss `signinv_amp`, λ = 1, τ = 0.9): the amplitude penalty
 restores the predicted torsion amplitude (median norm ratio 0.08 → 0.62 in the magnitude arm, 0.65 → 0.84 at
 N200) but not the shape (magnitude arm T1/T2 MAC still ≈ 0; its T2 slot becomes B2-like, MAC 0.68 vs B2; small-N

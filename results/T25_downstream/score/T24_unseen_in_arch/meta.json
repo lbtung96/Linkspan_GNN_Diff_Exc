@@ -1,0 +1,44 @@
+{
+  "test_set": "T24_unseen_in",
+  "nets": [
+    "t25_arch_gat_none_N2000_s123",
+    "t25_arch_gat_none_N2000_s124",
+    "t25_arch_gat_none_N2000_s125",
+    "t25_arch_gat_orient_N2000_s123",
+    "t25_arch_gat_orient_N2000_s124",
+    "t25_arch_gat_orient_N2000_s125",
+    "t25_arch_sage_cohorient_N2000_s123",
+    "t25_arch_sage_cohorient_N2000_s124",
+    "t25_arch_sage_cohorient_N2000_s125",
+    "t25_arch_sage_none_N2000_s123",
+    "t25_arch_sage_none_N2000_s124",
+    "t25_arch_sage_none_N2000_s125",
+    "t25_arch_sage_orient_N2000_s123",
+    "t25_arch_sage_orient_N2000_s124",
+    "t25_arch_sage_orient_N2000_s125"
+  ],
+  "ckpts": [
+    "best_model",
+    "best_shape_model",
+    "last_model"
+  ],
+  "label_set": "v2",
+  "n_structures": 500,
+  "n_dropped_no_label": 0,
+  "dropped_no_label": {},
+  "node_modes": [
+    "psd"
+  ],
+  "torch_threads": 2,
+  "bootstrap": {
+    "unit": "test structure",
+    "stratum": "Ng",
+    "replicates": 2000,
+    "seed": 20261226,
+    "interval": "percentile 95 %"
+  },
+  "seed_spread": "SD ddof 1 over the training seeds of each group (seed_table.csv), separate from the bootstrap",
+  "notes": [],
+  "mock": false,
+  "wall_s": 70.3
+}

@@ -1,0 +1,63 @@
+{
+  "nets": [
+    "t25_arch_gat_none_N2000_s123",
+    "t25_arch_gat_none_N2000_s124",
+    "t25_arch_gat_none_N2000_s125",
+    "t25_arch_gat_orient_N2000_s123",
+    "t25_arch_gat_orient_N2000_s124",
+    "t25_arch_gat_orient_N2000_s125",
+    "t25_arch_sage_cohorient_N2000_s123",
+    "t25_arch_sage_cohorient_N2000_s124",
+    "t25_arch_sage_cohorient_N2000_s125",
+    "t25_arch_sage_none_N2000_s123",
+    "t25_arch_sage_none_N2000_s124",
+    "t25_arch_sage_none_N2000_s125",
+    "t25_arch_sage_orient_N2000_s123",
+    "t25_arch_sage_orient_N2000_s124",
+    "t25_arch_sage_orient_N2000_s125"
+  ],
+  "ckpt": "best_model",
+  "bridges": [
+    "Hellesylt",
+    "Hundeidvik",
+    "Leknes",
+    "Linge",
+    "Saebo",
+    "Eidsdal",
+    "Liabygda",
+    "Stranda",
+    "Festoya"
+  ],
+  "sims": "data/T19/sims (T19, reused)",
+  "records": [
+    "r0",
+    "r1",
+    "r2"
+  ],
+  "threads": 2,
+  "node_modes": {
+    "t25_arch_gat_none_N2000_s123": "psd",
+    "t25_arch_gat_none_N2000_s124": "psd",
+    "t25_arch_gat_none_N2000_s125": "psd",
+    "t25_arch_gat_orient_N2000_s123": "psd",
+    "t25_arch_gat_orient_N2000_s124": "psd",
+    "t25_arch_gat_orient_N2000_s125": "psd",
+    "t25_arch_sage_cohorient_N2000_s123": "psd",
+    "t25_arch_sage_cohorient_N2000_s124": "psd",
+    "t25_arch_sage_cohorient_N2000_s125": "psd",
+    "t25_arch_sage_none_N2000_s123": "psd",
+    "t25_arch_sage_none_N2000_s124": "psd",
+    "t25_arch_sage_none_N2000_s125": "psd",
+    "t25_arch_sage_orient_N2000_s123": "psd",
+    "t25_arch_sage_orient_N2000_s124": "psd",
+    "t25_arch_sage_orient_N2000_s125": "psd"
+  },
+  "psd_mask_flag": "ceiling all 1; *_hybrid sensor nodes 1; *_fegraph nearest-FE nodes 1",
+  "panels": {
+    "a": "ceiling vs mac_vs_fe_all_fe_nodes",
+    "b": "prop_hybrid vs mac_vs_fe_all_fe_nodes",
+    "c": "zeroshot_hybrid vs mac_vs_ssi_sensor_nodes"
+  },
+  "mock": false,
+  "wall_s": 11.3
+}

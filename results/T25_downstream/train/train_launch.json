@@ -354,5 +354,65 @@
   "t25_sweep_N100_s130": {
     "rc": 0,
     "wall_s": 238.0
+  },
+  "t25_arch_gat_none_N2000_s125": {
+    "rc": 0,
+    "wall_s": 13257.6
+  },
+  "t25_arch_gat_none_N2000_s124": {
+    "rc": 0,
+    "wall_s": 15652.5
+  },
+  "t25_arch_gat_none_N2000_s123": {
+    "rc": 0,
+    "wall_s": 15902.6
+  },
+  "t25_arch_gat_orient_N2000_s123": {
+    "rc": 0,
+    "wall_s": 7939.9
+  },
+  "t25_arch_gat_orient_N2000_s124": {
+    "rc": 0,
+    "wall_s": 7149.4
+  },
+  "t25_arch_gat_orient_N2000_s125": {
+    "rc": 0,
+    "wall_s": 7859.5
+  },
+  "t25_arch_sage_cohorient_N2000_s123": {
+    "rc": 0,
+    "wall_s": 5621.0
+  },
+  "t25_arch_sage_cohorient_N2000_s124": {
+    "rc": 0,
+    "wall_s": 5565.0
+  },
+  "t25_arch_sage_cohorient_N2000_s125": {
+    "rc": 0,
+    "wall_s": 5575.0
+  },
+  "t25_arch_sage_none_N2000_s123": {
+    "rc": 0,
+    "wall_s": 4266.8
+  },
+  "t25_arch_sage_none_N2000_s124": {
+    "rc": 0,
+    "wall_s": 4170.8
+  },
+  "t25_arch_sage_none_N2000_s125": {
+    "rc": 0,
+    "wall_s": 4144.7
+  },
+  "t25_arch_sage_orient_N2000_s123": {
+    "rc": 0,
+    "wall_s": 4128.8
+  },
+  "t25_arch_sage_orient_N2000_s124": {
+    "rc": 0,
+    "wall_s": 3742.7
+  },
+  "t25_arch_sage_orient_N2000_s125": {
+    "rc": 0,
+    "wall_s": 3388.6
   }
 }

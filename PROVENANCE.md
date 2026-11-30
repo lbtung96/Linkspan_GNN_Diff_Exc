@@ -252,11 +252,13 @@ under both label sets, label consistency, every selected MAC >= 0.85, no structu
 T5 or the other set, and (outside set) only the designated parameter outside its range. The sets were **scored
 once, on 2026-11-28**, after epochs, seeds, checkpoint rule and label set were fixed (`results/T25_downstream/`);
 no network was loaded on them before. Re-scoring them is reproducible (below) but is no longer a sealed
-evaluation; a new claim that needs an unseen set needs a new one.
+evaluation; a new claim that needs an unseen set needs a new one. The in-range set was scored a second time on
+2026-11-30, for the architecture comparison (`score/T24_unseen_in_arch`): 15 networks whose design (model, edge
+inputs, N, epochs, seeds, checkpoint rule) was fixed before they were scored. Nothing was chosen from those scores.
 
-**T25 downstream re-run, what reproduces (2026-11-26 to 28).** `pipeline/d_*.py`, `results/T25_downstream/`; 89
+**T25 downstream re-run, what reproduces (2026-11-26 to 28).** `pipeline/d_*.py`, `results/T25_downstream/`; 104
 networks in `runs/T25` (main N = 2000 x 5000 epochs, the N = 100 to 5000 sweep, EC-04 ablations, zero-amplitude
-diagnostics, two mask arms), all with label set `v2` (T23) and one own record per training structure. Library
+diagnostics, two mask arms, 15 GraphSAGE / EdgeGATConv architecture runs added 2026-11-30), all with label set `v2` (T23) and one own record per training structure. Library
 edits are additive and opt-in (`label_set`, `shape_loss="signinv_amp"`, the `psd_mask` node mode, shape-best
 checkpoint and epoch times): the default paths are unchanged, shown by 120 pre-existing job specs fingerprinted
 identical before and after, by the `signinv` path retrained bit-identical for 5 epochs, and by T23's
