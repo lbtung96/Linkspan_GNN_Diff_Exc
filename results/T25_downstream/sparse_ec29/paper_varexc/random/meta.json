@@ -1,0 +1,71 @@
+{
+  "stage": "pipeline/d_ec29_random.py (EC-29 random layouts at identical sensor counts)",
+  "test_set": "paper_varexc",
+  "exc_base": 20261126,
+  "t_total": 60.0,
+  "label_set": "v2",
+  "ckpt": "best_model",
+  "nets": [
+    "t25_main_N2000_s123",
+    "t25_main_N2000_s124",
+    "t25_main_N2000_s125",
+    "t25_mask_v2_N2000_s123",
+    "t25_mask_v2_N2000_s124",
+    "t25_mask_v2_N2000_s125",
+    "t25_maskflag_v2_N2000_s123",
+    "t25_maskflag_v2_N2000_s124",
+    "t25_maskflag_v2_N2000_s125"
+  ],
+  "networks": [
+    "t25_main_N2000",
+    "t25_mask_v2_N2000",
+    "t25_maskflag_v2_N2000"
+  ],
+  "LAYOUT_BASE": 20261340,
+  "n_draws": 20,
+  "layout_rng": "np.random.default_rng(SeedSequence([LAYOUT_BASE, structure_index, k, draw])).choice(candidates, k, replace=False), sorted; independent of the network, so every network / seed scores the same layouts",
+  "candidate_nodes": "nodes on any girder line (|y - j dy| < CORNER_TOL_MM, 0 < x <= L + tol), as stage 3's station_nodes selects",
+  "k_lists": {
+    "2": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      16,
+      20,
+      24
+    ],
+    "3": [
+      6,
+      12,
+      24
+    ],
+    "4": [
+      4,
+      8,
+      12,
+      16,
+      20,
+      24
+    ],
+    "5": [
+      10,
+      20
+    ]
+  },
+  "n_structures": {
+    "2": 125,
+    "3": 125,
+    "4": 125,
+    "5": 125
+  },
+  "n_rows": 450000,
+  "n_layouts": 50000,
+  "resim_x_psd_maxdiff": 1.8082821573450758e-08,
+  "scoring": "d_sparse pipeline by import (same record, S2.propagated_inputs, fr_edge_modes.edge_input, D.node_input with the measured flag at the sensor nodes, S5.infer, D.mac)",
+  "summary": "seeds averaged per (structure, draw); *_draw_sd / p05 / p95 = SD / 5-95 % percentiles over the draws of the structure-mean; *_within_structure_draw_sd = mean over structures of the SD over draws; *_lo/_hi = stratified structure bootstrap of the draw-averaged MAC (D.strat_boot); *_seed_sd = SD over the seeds of the per-seed means",
+  "per_sample_sha256": "c0d1f4c541bb9989d0437227fd189227c235c798cda79b06b4dd10800d34d396",
+  "wall_s_last_invocation": 10782.2
+}

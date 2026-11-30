@@ -1,0 +1,123 @@
+{
+  "stage": "pipeline/d_ec29.py (EC-29 equal-budget sensor placement)",
+  "test_set": "paper_varexc",
+  "inputs": [
+    "results\\T25_downstream\\sparse\\paper_varexc\\per_sample.csv.gz",
+    "results\\T25_downstream\\sparse\\paper_varexc\\group_summary.csv",
+    "results\\T25_downstream\\sparse\\paper_varexc\\meta.json"
+  ],
+  "networks": [
+    "t25_main_N2000",
+    "t25_mask_v2_N2000",
+    "t25_maskflag_v2_N2000"
+  ],
+  "ckpt": "best_model",
+  "seeds_per_network": {
+    "t25_main_N2000": 3,
+    "t25_mask_v2_N2000": 3,
+    "t25_maskflag_v2_N2000": 3
+  },
+  "label_set": "v2",
+  "layout_families": [
+    "outer (2 outermost girder lines, 2n sensors)",
+    "all (every girder line, Ng n sensors)"
+  ],
+  "layouts_deterministic": true,
+  "variability_note": "SD and 5-95 % range are across test structures; layouts are deterministic, so there is no layout-to-layout variability in this stage (no random or optimised layouts, by decision)",
+  "n_structures_per_Ng": {
+    "3": 125,
+    "4": 125,
+    "5": 125
+  },
+  "equal_budget_pairs_per_Ng": {
+    "3": [
+      {
+        "k": 6,
+        "n_per_line_outer": 3,
+        "n_per_line_all": 2
+      },
+      {
+        "k": 12,
+        "n_per_line_outer": 6,
+        "n_per_line_all": 4
+      },
+      {
+        "k": 24,
+        "n_per_line_outer": 12,
+        "n_per_line_all": 8
+      }
+    ],
+    "4": [
+      {
+        "k": 4,
+        "n_per_line_outer": 2,
+        "n_per_line_all": 1
+      },
+      {
+        "k": 8,
+        "n_per_line_outer": 4,
+        "n_per_line_all": 2
+      },
+      {
+        "k": 12,
+        "n_per_line_outer": 6,
+        "n_per_line_all": 3
+      },
+      {
+        "k": 16,
+        "n_per_line_outer": 8,
+        "n_per_line_all": 4
+      },
+      {
+        "k": 20,
+        "n_per_line_outer": 10,
+        "n_per_line_all": 5
+      },
+      {
+        "k": 24,
+        "n_per_line_outer": 12,
+        "n_per_line_all": 6
+      }
+    ],
+    "5": [
+      {
+        "k": 10,
+        "n_per_line_outer": 5,
+        "n_per_line_all": 2
+      },
+      {
+        "k": 20,
+        "n_per_line_outer": 10,
+        "n_per_line_all": 4
+      }
+    ]
+  },
+  "Ng2": {
+    "outer_equals_all": true,
+    "checks": {
+      "t25_main_N2000": {
+        "same_sensor_counts": true,
+        "max_abs_mac_diff_outer_vs_all": 0.0
+      },
+      "t25_mask_v2_N2000": {
+        "same_sensor_counts": true,
+        "max_abs_mac_diff_outer_vs_all": 0.0
+      },
+      "t25_maskflag_v2_N2000": {
+        "same_sensor_counts": true,
+        "max_abs_mac_diff_outer_vs_all": 0.0
+      }
+    },
+    "comparison": "skipped (identical layouts)"
+  },
+  "bootstrap": "structures within each Ng, 2000 replicates, rng seed d_common.BOOT_SEED + Ng = 20261226 + Ng, percentile 95 %; one index matrix per Ng shared by outer, every girder and the paired difference",
+  "seed_sd": "SD (ddof 1) of the per-seed group means over the 3 seeds",
+  "sensor_fraction": "k / FE nodes per structure (mean, min, max over the Ng group); girder-line node count is not in the per-structure table and is not reported",
+  "paired_win_share": "share of structures where every girder beats outer (MAC higher; frequency error lower)",
+  "cross_check": {
+    "max_abs_diff_pooled_mean_vs_group_summary_all_metrics_all_variants": 2.220446049250313e-16,
+    "max_abs_diff_stratified_bootstrap_ci_vs_group_summary": 1.1102230246251565e-16,
+    "max_abs_diff_repooled_from_written_cells_mac_mean": 2.220446049250313e-16,
+    "note": "group_summary rows are the seed-averaged mean over all structures; CI recomputed with d_common.strat_boot"
+  }
+}
