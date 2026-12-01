@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-01 13:17",
+  "samples": [
+    "sample_0000_Ng2_phase1_gnn.npz",
+    "sample_0001_Ng2_phase1_gnn.npz",
+    "sample_1375_Ng3_phase1_gnn.npz",
+    "sample_1376_Ng3_phase1_gnn.npz",
+    "sample_2750_Ng4_phase1_gnn.npz",
+    "sample_2751_Ng4_phase1_gnn.npz",
+    "sample_4125_Ng5_phase1_gnn.npz",
+    "sample_4126_Ng5_phase1_gnn.npz"
+  ],
+  "jobs": {
+    "n_before": 244,
+    "n_after": 416,
+    "n_changed_or_missing": 0,
+    "changed": [],
+    "new_by_labelset_kind": {
+      "orig|mock": 15,
+      "orig|t26grid": 30,
+      "orig|t26nsweep": 33,
+      "orig|t26seedsplit": 8,
+      "v2|mock": 15,
+      "v2|t26grid": 30,
+      "v2|t26nsweep": 33,
+      "v2|t26seedsplit": 8
+    },
+    "pass": true
+  },
+  "existing_arrays": {
+    "n_compared": 264,
+    "n_differ": 0,
+    "differ": [],
+    "modes": [
+      "cpsd",
+      "cpsd_full",
+      "cpsd_full_orient",
+      "cpsd_mag_orient",
+      "cpsd_real_orient",
+      "cpsd_resonance",
+      "geom",
+      "geom_orient",
+      "zero"
+    ],
+    "pass": true
+  },
+  "new_modes": {
+    "n_checks": 264,
+    "n_fail": 0,
+    "fail": [],
+    "pass": true
+  },
+  "training": {
+    "runs": {
+      "t25_arch_sage_cohorient_N2000_s123": {
+        "ran": true,
+        "epochs": 3,
+        "history_equal": true,
+        "history_bytes_equal": true,
+        "weights_identical": {
+          "best_model.pt": true,
+          "last_model.pt": true,
+          "best_shape_model.pt": true
+        },
+        "prefix_of_real_T25_run": true,
+        "pass": true
+      },
+      "t25_sweep_N600_s123": {
+        "ran": true,
+        "epochs": 3,
+        "history_equal": true,
+        "history_bytes_equal": true,
+        "weights_identical": {
+          "best_model.pt": true,
+          "last_model.pt": true,
+          "best_shape_model.pt": true
+        },
+        "prefix_of_real_T25_run": true,
+        "pass": true
+      }
+    },
+    "pass": true
+  },
+  "pass": true
+}

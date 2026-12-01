@@ -47,6 +47,14 @@ run folder's config.json is compared with the job (label set, edge mode, shape l
 train / val lists, epochs) and a mismatch is refused (check_resume).  A different --epochs on an existing run is
 refused unless --allow-epoch-change (a deliberate extension of a partial run, or a smoke override).
 
+T26 (2026-12-01; d_common.t26_jobs, a separate registry): kinds t26grid (30), t26nsweep (33), t26seedsplit (8) = 71 jobs, runs in
+runs/T26/<name>, launch records / train_times.csv in results/T26_ablation/train/:
+    python tools/run_stage.py pipeline/d_train.py --list --kind t26grid t26nsweep t26seedsplit
+    python tools/run_stage.py pipeline/d_train.py --launch t26grid t26nsweep t26seedsplit --max-parallel K --slots K
+T26 and T25 kinds are launched separately.  Each T26 job's split draw is job.extra["split_draw"] (decoupled from the training seed
+for t26seedsplit), recorded through fr_train Job.extra["record"] as pipeline_options split_draw / training_seed / t26_kind and
+checked on resume.  Mocks (N 100, 3 epochs, runs/T26_mock): `--mock --names <d_common.t26_mock_jobs names> --label-set v2`.
+
 WP-C hook (the launcher's --label-set and --seeds are passed through: job_specs(label_set, seeds)): if pipeline/d_mask_train.py exists and defines job_specs() -> list[d_common.JobSpec] and
 run_job(spec, threads, epochs, run_root) -> int, `--launch mask` schedules its jobs (both mask arms: t25_mask_* and
 t25_maskflag_*, kinds "mask") with the same scheduler.  A job's node input is spec.extra["node_feature_mode"] (default
@@ -80,11 +88,13 @@ def _spec(name: str, label_set: str | None = None, seeds=D.SEEDS) -> D.JobSpec:
     label_set = label_set or D.LABEL_SET
     seeds = tuple(dict.fromkeys([*seeds, *([D.run_seed(name)] if D.run_seed(name) is not None else [])]))
     regs = [D.all_jobs(label_set, seeds), _mask_jobs(label_set, seeds), D.mock_jobs("orig"), D.mock_jobs("v2"),
-            D.mock_arch_jobs("orig"), D.mock_arch_jobs("v2")]
+            D.mock_arch_jobs("orig"), D.mock_arch_jobs("v2"),
+            D.t26_jobs(label_set), D.t26_mock_jobs("orig"), D.t26_mock_jobs("v2")]          # T26 (2026-12-01)
     for reg in regs:
         if name in reg:
             return reg[name]
-    other = [ls for ls in ("orig", "v2") if ls != label_set and (name in D.all_jobs(ls, seeds) or name in _mask_jobs(ls, seeds))]
+    other = [ls for ls in ("orig", "v2") if ls != label_set and (name in D.all_jobs(ls, seeds) or name in _mask_jobs(ls, seeds)
+                                                                 or name in D.t26_jobs(ls))]
     hint = f" (it exists under --label-set {other[0]})" if other else ""
     raise SystemExit(f"unknown job {name!r} for --label-set {label_set}{hint}")
 
@@ -126,6 +136,8 @@ def check_resume(spec: D.JobSpec, run_root: Path, epochs: int | None = None, all
     if want_loss == "signinv_amp":
         checks += [("amp_lambda", po.get("amp_lambda"), float(spec.extra["amp_lambda"])),
                    ("amp_tau", po.get("amp_tau"), float(spec.extra["amp_tau"]))]
+    if "split_draw" in spec.extra:                               # T26 jobs record their split draw (training seed decoupled)
+        checks += [("split_draw", po.get("split_draw"), int(spec.extra["split_draw"]))]
     for key, f, lst in (("train", "train_split.txt", spec.train_list), ("val", "val_split.txt", spec.val_list)):
         if (rd / f).exists():
             checks.append((f"{key} list ({Path(lst).name})", D.read_csv_lines(rd / f), D.read_csv_lines(lst)))
@@ -154,7 +166,7 @@ def run_job(spec: D.JobSpec, threads: int = D.THREADS, epochs: int | None = None
     extra["arch"] says "graphsage" (the T25 arch jobs)."""
     os.environ.setdefault("OMP_NUM_THREADS", str(threads))
     os.environ.setdefault("MKL_NUM_THREADS", str(threads))
-    run_root = Path(run_root) if run_root else (D.T25_MOCK_RUNS if spec.kind == "mock" else D.T25_RUNS)
+    run_root = Path(run_root) if run_root else D.default_run_root(spec)     # T25: unchanged; t26_ / t26m_: runs/T26(_mock)
     if run_root.resolve() == C.RUNS.resolve():
         raise SystemExit("refusing to train into the paper's runs/")
     _refuse_if_mismatch(spec, run_root, epochs, allow_epoch_change)
@@ -173,6 +185,9 @@ def run_job(spec: D.JobSpec, threads: int = D.THREADS, epochs: int | None = None
               node_feature_mode=spec.extra.get("node_feature_mode", "psd"))
     if spec.extra.get("shape_loss") == "signinv_amp":          # the diagnostics: lambda / tau go to the trainer through Job.extra
         kw["extra"] = {"amp_lambda": float(spec.extra["amp_lambda"]), "amp_tau": float(spec.extra["amp_tau"])}
+    if "split_draw" in spec.extra:                               # T26: recorded in config.json / run_summary.json (fr_train)
+        kw["extra"] = {**kw.get("extra", {}), "record": {"split_draw": int(spec.extra["split_draw"]), "training_seed": int(spec.seed),
+                                                         "t26_kind": spec.extra.get("t26_kind", spec.kind)}}
     if "label_set" in fields:
         kw["label_set"] = spec.label_set
     elif spec.label_set != "orig":
@@ -220,7 +235,7 @@ def schedule(specs: list[D.JobSpec], max_parallel: int, slots: float, epochs: in
                     cmd += ["--epochs", str(epochs)]
                 if allow_epoch_change:
                     cmd += ["--allow-epoch-change"]
-                fh = (log_dir / f"T25_train_{s.name}.log").open("a", encoding="utf-8")
+                fh = (log_dir / f"{'T26' if s.name.startswith('t26') else 'T25'}_train_{s.name}.log").open("a", encoding="utf-8")
                 p = subprocess.Popen(cmd, cwd=str(C.REPO), env=env, stdout=fh, stderr=subprocess.STDOUT)
                 running[s.name] = (p, fh, time.time(), s)
                 used += s.weight
@@ -244,7 +259,7 @@ def collect(run_root: Path, out: Path) -> list[dict]:
     """train_times.csv: per run, N, epochs, train time (run_summary.json), epoch-time median (epoch_times.csv if any)."""
     import statistics
     rows = []
-    for rd in sorted(run_root.glob("t25*")):
+    for rd in sorted(run_root.glob("t2[56]*")):              # t25* as before; t26* (T26) live in their own run roots
         sj = rd / "run_summary.json"
         if not sj.exists():
             continue
@@ -269,7 +284,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--list", action="store_true")
-    g.add_argument("--launch", nargs="+", choices=["main", "sweep", "ec04", "mask", "diag", "arch"])
+    g.add_argument("--launch", nargs="+", choices=["main", "sweep", "ec04", "mask", "diag", "arch", *D.T26_KINDS])
     g.add_argument("--job")
     g.add_argument("--collect", action="store_true")
     g.add_argument("--mock", action="store_true", help="N 100, 3 epochs, one seed, one job per type (runs/T25_mock); "
@@ -288,12 +303,19 @@ def main() -> int:
     ap.add_argument("--epochs", type=int, default=None, help="override (mock / smoke only)")
     ap.add_argument("--run-root", type=Path, default=None)
     a = ap.parse_args()
-    if a.mock or (a.job and a.job.startswith("t25m_")):
+    if a.mock or (a.job and a.job.startswith(("t25m_", "t26m_"))):
         D.set_mock(True)
     D.LABEL_SET = a.label_set          # d_mask_train reads it
     root = a.run_root or D.runs_root()
+    t26 = bool(a.launch) and set(a.launch) <= set(D.T26_KINDS)            # T26 (2026-12-01): own run root and results folder
+    if a.launch and not t26 and set(a.launch) & set(D.T26_KINDS) and not a.run_root:
+        raise SystemExit("launch T26 kinds and T25 kinds separately (their runs live in runs/T26 and runs/T25)")
+    if t26 and not a.run_root:
+        root = D.T26_RUNS
 
     if a.job:
+        if a.job.startswith(("t26_", "t26m_")) and not a.run_root:
+            root = D.default_run_root(a.job)
         return run_job(_spec(a.job, a.label_set, a.seeds), a.threads, a.epochs, root, a.allow_epoch_change)
     if a.collect:
         rows = collect(root, D.out_dir("train"))
@@ -302,25 +324,34 @@ def main() -> int:
                   f"best epoch {r['best_epoch']}")
         return 0
     if a.list:
-        reg = {**D.all_jobs(a.label_set, a.seeds), **_mask_jobs(a.label_set, a.seeds)}
-        tot = 0.0
+        reg = {**D.all_jobs(a.label_set, a.seeds), **_mask_jobs(a.label_set, a.seeds),
+               **{n: s for n, s in D.t26_jobs(a.label_set).items() if s.seed in a.seeds}}
+        tot, cnt = 0.0, 0
         for nm, s in reg.items():
             if a.kind and s.kind not in a.kind:
                 continue
-            D.log(f"{s.kind:<6} {nm:<34} N {s.n:>5} ep {s.epochs:>5} edge {s.edge:<17} labels {s.label_set:<4} w {s.weight:.2f} {status(s, root)}"
-                  + (f"  [{s.extra['arch']}]" if "arch" in s.extra else ""))
+            r = a.run_root or (D.default_run_root(s) if nm.startswith("t26") else root)
+            D.log(f"{s.kind:<6} {nm:<34} N {s.n:>5} ep {s.epochs:>5} edge {s.edge:<17} labels {s.label_set:<4} w {s.weight:.2f} {status(s, r)}"
+                  + (f"  [{s.extra['arch']}]" if "arch" in s.extra else "")
+                  + (f"  draw {s.extra['split_draw']}" if "split_draw" in s.extra else ""))
             tot += s.n * s.epochs
-        D.log(f"graph-epochs total {tot:.3g}")
+            cnt += 1
+        D.log(f"jobs {cnt}, graph-epochs total {tot:.3g}")
         return 0
     if a.mock:
-        reg = {**D.mock_jobs(a.label_set), **D.mock_arch_jobs(a.label_set)}
+        reg = {**D.mock_jobs(a.label_set), **D.mock_arch_jobs(a.label_set), **D.t26_mock_jobs(a.label_set)}
         specs = [s for n, s in reg.items() if (n in a.names if a.names else n in D.mock_jobs(a.label_set))]   # default: unchanged
-        res = schedule(specs, min(a.max_parallel, 4), a.slots, a.epochs, D.T25_MOCK_RUNS, D.LOGS, a.allow_epoch_change)
-        D.write_json(D.out_dir("train") / "mock_launch.json", res)
-        collect(D.T25_MOCK_RUNS, D.out_dir("train"))
+        t26m = [s.name.startswith("t26m_") for s in specs]
+        if any(t26m) and not all(t26m):
+            raise SystemExit("mock T26 (t26m_*) and T25 mocks separately")
+        mroot, mout = (D.T26_MOCK_RUNS, D.t26_out_dir("train")) if any(t26m) else (D.T25_MOCK_RUNS, D.out_dir("train"))
+        res = schedule(specs, min(a.max_parallel, 4), a.slots, a.epochs, mroot, D.LOGS, a.allow_epoch_change)
+        D.write_json(mout / "mock_launch.json", res)
+        collect(mroot, mout)
         return 0 if all(v["rc"] == 0 for v in res.values()) else 1
 
-    reg = {**D.all_jobs(a.label_set, a.seeds), **_mask_jobs(a.label_set, a.seeds)}
+    reg = {**D.all_jobs(a.label_set, a.seeds), **_mask_jobs(a.label_set, a.seeds),
+           **{n: s for n, s in D.t26_jobs(a.label_set).items() if s.seed in a.seeds}}
     specs = [s for s in reg.values() if s.kind in a.launch and (not a.names or s.name in a.names)]
     if "mask" in a.launch and not any(s.kind == "mask" for s in specs):
         D.log("[note] no mask jobs: pipeline/d_mask_train.py (WP-C) is not there or defines none")
@@ -329,12 +360,13 @@ def main() -> int:
     if miss:
         raise SystemExit(f"missing inputs: {miss}")
     res = schedule(specs, a.max_parallel, a.slots, a.epochs, root, D.LOGS, a.allow_epoch_change)
-    path = D.out_dir("train") / "train_launch.json"
+    out = D.t26_out_dir("train") if t26 else D.out_dir("train")
+    path = out / "train_launch.json"
     import json
     old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     old.update(res)
     D.write_json(path, old)
-    collect(root, D.out_dir("train"))
+    collect(root, out)
     return 0 if all(v["rc"] == 0 for v in res.values()) else 1
 
 

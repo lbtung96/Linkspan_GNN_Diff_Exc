@@ -89,6 +89,18 @@ DEFAULT_RUNS_DIR = Path("runs_phase2")
 # they are library modes here, with the same arithmetic.  "cpsd_full_orient" (T21, 2026-11-25) is
 # EdgeGAT's 802-d mode: the 800-d coherency followed by the 2-d orientation.
 EDGE_FEATURE_MODES = ("geom", "zero", "cpsd", "cpsd_full", "geom_orient", "cpsd_full_orient")
+# T26 (2026-12-01), additive: the coherency's real part / magnitude alone and with the orientation, for the edge-input
+# ablation of both architectures.  The arithmetic is that of the T25 EC-04 modes (pipeline/fr_edge_modes.py:
+# coherency_real / coherency_magnitude / edge_input), computed from edge_attr_cpsd_full (interleaved Re/Im, float32):
+#   cpsd_real          Re columns [:, 0::2]                                   400-d
+#   cpsd_mag           sqrt(Re^2 + Im^2) per bin, in float64, cast to float32  400-d
+#   cpsd_real_orient   hstack(cpsd_real, edge_orientation)                   402-d
+#   cpsd_mag_orient    hstack(cpsd_mag, edge_orientation)                    402-d
+# Every mode above this line is unchanged.  EdgeGATConv_Modal_GNN uses the same two helpers (coherency_real_part,
+# coherency_magnitude) for its cpsd_real / cpsd_mag.
+T26_EDGE_FEATURE_MODES = ("cpsd_real", "cpsd_mag", "cpsd_real_orient", "cpsd_mag_orient")
+EDGE_FEATURE_MODES = EDGE_FEATURE_MODES + T26_EDGE_FEATURE_MODES
+COH_PART_EDGE_FEATURE_DIM = 400
 SHAPE_TARGET_MODES = ("abs", "signed")
 SHAPE_LOSSES = ("mse", "signinv", "signinv_amp")
 # "signinv_amp" (T25 diagnostic, 2026-11-27): the sign-invariant shape loss + AMP_LAMBDA x amp_penalty, a one-sided hinge on
@@ -121,6 +133,20 @@ def edge_orientation(data: Any) -> np.ndarray:
     EdgeGAT's 802-d "cpsd_full_orient" mode."""
     theta = np.asarray(data["edge_attr_geom"], dtype=np.float64)[:, 1]
     return np.column_stack([np.cos(theta), np.sin(theta)]).astype(np.float32)
+
+
+def coherency_real_part(data: Any) -> np.ndarray:
+    """(E, 400) float32: the Re columns [:, 0::2] of the interleaved 800-d coherency edge_attr_cpsd_full (T26; the
+    arithmetic of fr_edge_modes.coherency_real, the T25 cpsd_real_orient mode's first 400 columns)."""
+    coh = _resolve_edge_attr_array(data, "cpsd_full")
+    return np.ascontiguousarray(np.asarray(coh)[:, 0::2], dtype=np.float32)
+
+
+def coherency_magnitude(data: Any) -> np.ndarray:
+    """(E, 400) float32: |gamma| = sqrt(Re^2 + Im^2) per bin of edge_attr_cpsd_full, computed in float64 from the
+    float32 coherency (T26; the arithmetic of fr_edge_modes.coherency_magnitude, the T25 cpsd_mag_orient mode)."""
+    c = np.asarray(_resolve_edge_attr_array(data, "cpsd_full"), dtype=np.float64)
+    return np.sqrt(c[:, 0::2] ** 2 + c[:, 1::2] ** 2).astype(np.float32)
 
 
 @dataclass
@@ -326,6 +352,10 @@ def _edge_feature_dim_for_mode(edge_feature_mode: str) -> int:
         return ORIENT_EDGE_FEATURE_DIM
     if edge_feature_mode == "cpsd_full_orient":
         return CPSD_FULL_EDGE_FEATURE_DIM + ORIENT_EDGE_FEATURE_DIM
+    if edge_feature_mode in ("cpsd_real", "cpsd_mag"):                       # T26
+        return COH_PART_EDGE_FEATURE_DIM
+    if edge_feature_mode in ("cpsd_real_orient", "cpsd_mag_orient"):         # T26
+        return COH_PART_EDGE_FEATURE_DIM + ORIENT_EDGE_FEATURE_DIM
     raise ValueError(
         f"Unsupported edge_feature_mode={edge_feature_mode!r}. Expected one of {EDGE_FEATURE_MODES}."
     )
@@ -343,6 +373,14 @@ def _resolve_edge_attr_array(data: Any, edge_feature_mode: str) -> np.ndarray:
         return edge_orientation(data)
     if edge_feature_mode == "cpsd_full_orient":
         return np.hstack([_resolve_edge_attr_array(data, "cpsd_full"), edge_orientation(data)]).astype(np.float32)
+    if edge_feature_mode == "cpsd_real":                                     # T26 (additive)
+        return coherency_real_part(data)
+    if edge_feature_mode == "cpsd_mag":
+        return coherency_magnitude(data)
+    if edge_feature_mode == "cpsd_real_orient":
+        return np.hstack([coherency_real_part(data), edge_orientation(data)]).astype(np.float32)
+    if edge_feature_mode == "cpsd_mag_orient":
+        return np.hstack([coherency_magnitude(data), edge_orientation(data)]).astype(np.float32)
     edge_attr_geom = np.asarray(data["edge_attr_geom"], dtype=np.float32)
     if edge_feature_mode == "geom":
         return np.asarray(edge_attr_geom, dtype=np.float32)

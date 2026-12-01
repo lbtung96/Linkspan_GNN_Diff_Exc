@@ -60,6 +60,11 @@ from GraphSAGE_Modal_GNN import (
 #   zero               zeros of shape (E, 2): no edge information     [fr_edge_modes, 2026-09-29]
 #   cpsd_full_orient   800-d complex coherency + the 2-d orientation  [p_common.install_cohorient, T16]
 EDGE_FEATURE_MODES = ("cpsd_full", "cpsd_resonance", "geom_orient", "zero", "cpsd_full_orient")
+# T26 (2026-12-01), additive: the coherency's real part (400-d) and magnitude (400-d) without the orientation, with
+# GraphSAGE_Modal_GNN's helpers (the arithmetic of the T25 EC-04 modes, whose orientation variants cpsd_real_orient /
+# cpsd_mag_orient pipeline/fr_edge_modes.install_t25_modes still adds in memory).  Every mode above is unchanged.
+T26_EDGE_FEATURE_MODES = ("cpsd_real", "cpsd_mag")
+EDGE_FEATURE_MODES = EDGE_FEATURE_MODES + T26_EDGE_FEATURE_MODES
 # Node input.  "psd": the row-normalised Welch PSD x_psd (every network).  "amp": sqrt of the
 # un-normalised PSD, deck nodes scaled by the deck-wide maximum and support nodes by their own row
 # maximum (EC T16's amplitude arm only; archive: p_common.install_amp).
@@ -287,6 +292,9 @@ def _resolve_edge_attr_array(data: Any, edge_feature_mode: str) -> np.ndarray:
         return np.zeros((np.asarray(data["edge_index"]).shape[1], 2), dtype=np.float32)
     if edge_feature_mode == "cpsd_full_orient":
         return np.hstack([_resolve_edge_attr_array(data, "cpsd_full"), edge_orientation(data)]).astype(np.float32)
+    if edge_feature_mode in T26_EDGE_FEATURE_MODES:                          # T26 (additive)
+        import GraphSAGE_Modal_GNN as _gs
+        return _gs.coherency_real_part(data) if edge_feature_mode == "cpsd_real" else _gs.coherency_magnitude(data)
     field_name = _edge_attr_field_name(edge_feature_mode)
     if field_name in data:
         return np.asarray(data[field_name], dtype=np.float32)

@@ -201,6 +201,180 @@ def report() -> int:
     return 0 if gates["pass"] else 1
 
 
+# ------------------------------------------------------------------------------------------------------------------
+# T26 gates (2026-12-01, additive).  T26 adds edge modes to both libraries and job kinds to d_common; these gates show
+# that nothing that existed changed:
+#   --t26-snapshot TAG   (TAG before | after)  every registered job (all kinds, label sets v2 and orig, seeds 123-130,
+#                        the mock registries and the mask hook) and every edge array of every library edge mode (both
+#                        libraries, _resolve_edge_attr_array and the dataset classes, fr_edge_modes.edge_input) on 8
+#                        pool structures (2 per Ng) -> runs/T26_gate/<TAG>/{jobs.json, edge_arrays.npz}
+#   --t26-compare        before vs after: jobs field for field, arrays bit for bit (values and dtype); the new modes
+#                        (GraphSAGE = EdgeGAT, real / magnitude columns = those of the T25 cpsd_real_orient /
+#                        cpsd_mag_orient arrays, orientation columns = edge_orientation); the before / after short
+#                        training runs (runs/T26_gate/<TAG>/<job>, d_train --job ... --epochs 3) history and weights
+#                        identical -> results/T26_ablation/train/t26_gates.json
+# ------------------------------------------------------------------------------------------------------------------
+T26_GATE = REPO / "runs" / "T26_gate"
+T26_OUT = REPO / "results" / "T26_ablation" / "train"
+T26_GATE_RUNS = ("t25_arch_sage_cohorient_N2000_s123", "t25_sweep_N600_s123")
+T26_NEW_MODES = ("cpsd_real", "cpsd_mag", "cpsd_real_orient", "cpsd_mag_orient")
+
+
+def _t26_samples() -> list[Path]:
+    pool = REPO / "data" / "T25_pool5000" / "samples"
+    names = [s.strip() for s in (REPO / "data" / "splits_v2" / "N2000_train.txt").read_text(encoding="utf-8").splitlines()
+             if s.strip()]
+    out = []
+    for g in (2, 3, 4, 5):
+        out += [pool / n for n in names if f"_Ng{g}_" in n][:2]
+    return out
+
+
+def _t26_jobs() -> dict:
+    import d_common as D
+    import d_train
+    seeds = (123, 124, 125, 126, 127, 128, 129, 130)
+    out = {}
+    for ls in ("v2", "orig"):
+        regs = {"all_jobs": D.all_jobs(ls, seeds), "mask": d_train._mask_jobs(ls, seeds), "mock": D.mock_jobs(ls),
+                "mock_arch": D.mock_arch_jobs(ls)}
+        if hasattr(D, "t26_jobs"):                      # the after snapshot: the new registries (listed as new entries)
+            regs.update({"t26": D.t26_jobs(ls), "t26_mock": D.t26_mock_jobs(ls)})
+        for reg, jobs in regs.items():
+            for n, s in jobs.items():
+                out[f"{ls}|{reg}|{n}"] = {"name": s.name, "kind": s.kind, "n": s.n, "seed": s.seed, "epochs": s.epochs,
+                                          "edge": s.edge, "pool": str(s.pool), "train_list": str(s.train_list),
+                                          "val_list": str(s.val_list), "label_set": s.label_set, "note": s.note,
+                                          "extra": json.loads(json.dumps(s.extra, default=str, sort_keys=True)),
+                                          "weight": s.weight}
+    return out
+
+
+def _t26_arrays() -> dict:
+    import numpy as np
+    import fr_edge_modes
+    import EdgeGATConv_Modal_GNN as eg
+    import GraphSAGE_Modal_GNN as gs
+    fr_edge_modes.install_t25_modes()
+    files = _t26_samples()
+    arr = {}
+    for lib, mod in (("eg", eg), ("gs", gs)):
+        for m in mod.EDGE_FEATURE_MODES:
+            for f in files:
+                with np.load(f, allow_pickle=True) as d:
+                    try:
+                        arr[f"{lib}|resolve|{m}|{f.stem}"] = mod._resolve_edge_attr_array(d, m)
+                    except KeyError:
+                        pass                                   # the field is not stored (cpsd / cpsd_resonance)
+            try:
+                if lib == "eg":
+                    ds = eg.Phase2AEdgeDataset(files, edge_feature_mode=m, shape_target_mode="signed", expected_n_modes=4,
+                                               label_set="orig")
+                else:
+                    ds = gs.Phase1NPZDataset(files, 400, 4, edge_feature_mode=m, shape_target_mode="signed", label_set="orig")
+            except (KeyError, ValueError):
+                continue
+            for f, (g, _y) in zip(files, (ds[i] for i in range(len(ds)))):
+                arr[f"{lib}|dataset|{m}|{f.stem}"] = g.edata["edge_x"].cpu().numpy()
+    modes = [m for m in ("cpsd_full", "geom_orient", "zero", "cpsd_full_orient", *T26_NEW_MODES)]
+    for m in modes:
+        for f in files:
+            with np.load(f, allow_pickle=True) as d:
+                coh = np.asarray(d["edge_attr_cpsd_full"], dtype=np.float32)
+                try:
+                    arr[f"fr|edge_input|{m}|{f.stem}"] = fr_edge_modes.edge_input(m, coh, gs.edge_orientation(d))
+                except ValueError:
+                    pass                                       # a mode fr_edge_modes does not know (yet)
+            arr[f"orient|{f.stem}"] = gs.edge_orientation(np.load(f, allow_pickle=True))
+    return arr
+
+
+def t26_snapshot(tag: str) -> int:
+    import numpy as np
+    d = T26_GATE / tag
+    d.mkdir(parents=True, exist_ok=True)
+    jobs = _t26_jobs()
+    (d / "jobs.json").write_text(json.dumps(jobs, indent=1, sort_keys=True), encoding="utf-8")
+    arr = _t26_arrays()
+    np.savez(d / "edge_arrays.npz", **arr)
+    print(f"[t26-snapshot] {tag}: {len(jobs)} job entries, {len(arr)} arrays -> {d}")
+    return 0
+
+
+def _same(a, b) -> bool:
+    import numpy as np
+    return a.dtype == b.dtype and a.shape == b.shape and bool(np.array_equal(a, b))
+
+
+def t26_compare() -> int:
+    import numpy as np
+    import k_train
+    import t_gates
+    res: dict = {"date": time.strftime("%Y-%m-%d %H:%M"), "samples": [f.name for f in _t26_samples()]}
+    jb = json.loads((T26_GATE / "before" / "jobs.json").read_text(encoding="utf-8"))
+    ja = json.loads((T26_GATE / "after" / "jobs.json").read_text(encoding="utf-8"))
+    changed = [k for k in jb if ja.get(k) != jb[k]]
+    new = sorted(k for k in ja if k not in jb)
+    kinds: dict = {}
+    for k in new:
+        kinds.setdefault(f"{k.split('|')[0]}|{ja[k]['kind']}", []).append(ja[k]["name"])
+    res["jobs"] = {"n_before": len(jb), "n_after": len(ja), "n_changed_or_missing": len(changed), "changed": changed[:20],
+                   "new_by_labelset_kind": {k: len(v) for k, v in sorted(kinds.items())},
+                   "pass": not changed}
+    ab = dict(np.load(T26_GATE / "before" / "edge_arrays.npz"))
+    aa = dict(np.load(T26_GATE / "after" / "edge_arrays.npz"))
+    bad = [k for k in ab if k not in aa or not _same(ab[k], aa[k])]
+    res["existing_arrays"] = {"n_compared": len(ab), "n_differ": len(bad), "differ": bad[:20],
+                              "modes": sorted({k.split("|")[2] for k in ab if k.count("|") == 3}), "pass": not bad}
+    # new modes
+    checks = []
+    stems = [f.stem for f in _t26_samples()]
+    for m in T26_NEW_MODES + ("cpsd_full",):
+        for st in stems:
+            ref_g = aa.get(f"eg|resolve|{m}|{st}")
+            for key in (f"gs|resolve|{m}|{st}", f"gs|dataset|{m}|{st}", f"eg|dataset|{m}|{st}", f"fr|edge_input|{m}|{st}"):
+                checks.append((f"{key} == eg|resolve|{m}", key in aa and ref_g is not None and _same(aa[key], ref_g)))
+    for st in stems:
+        ro, mo, ori = ab[f"eg|resolve|cpsd_real_orient|{st}"], ab[f"eg|resolve|cpsd_mag_orient|{st}"], ab[f"orient|{st}"]
+        for lib in ("eg", "gs"):
+            checks.append((f"{lib} cpsd_real == T25 cpsd_real_orient[:, :400] ({st})",
+                           _same(aa[f"{lib}|resolve|cpsd_real|{st}"], np.ascontiguousarray(ro[:, :400]))))
+            checks.append((f"{lib} cpsd_mag == T25 cpsd_mag_orient[:, :400] ({st})",
+                           _same(aa[f"{lib}|resolve|cpsd_mag|{st}"], np.ascontiguousarray(mo[:, :400]))))
+            for m, ref in (("cpsd_real_orient", ro), ("cpsd_mag_orient", mo)):
+                a = aa[f"{lib}|resolve|{m}|{st}"]
+                checks.append((f"{lib} {m} == T25 {m} ({st})", _same(a, ref)))
+                checks.append((f"{lib} {m}[:, 400:] == edge_orientation ({st})", _same(np.ascontiguousarray(a[:, 400:]), ori)))
+        checks.append((f"dims ({st})", aa[f"gs|resolve|cpsd_real|{st}"].shape[1] == 400 and aa[f"gs|resolve|cpsd_mag|{st}"].shape[1] == 400
+                       and aa[f"gs|resolve|cpsd_real_orient|{st}"].shape[1] == 402))
+    fails = [c for c, ok in checks if not ok]
+    res["new_modes"] = {"n_checks": len(checks), "n_fail": len(fails), "fail": fails[:20], "pass": not fails}
+    # training before / after
+    tr = {}
+    for name in T26_GATE_RUNS:
+        b, a = T26_GATE / "before" / name, T26_GATE / "after" / name
+        if not (b / "run_summary.json").exists() or not (a / "run_summary.json").exists():
+            tr[name] = {"ran": False, "pass": False}
+            continue
+        n = sum(1 for _ in (b / "training_history.csv").open(encoding="utf-8")) - 1
+        h = t_gates.same_history(a / "training_history.csv", b / "training_history.csv", n)
+        hb = (b / "training_history.csv").read_text(encoding="utf-8") == (a / "training_history.csv").read_text(encoding="utf-8")
+        w = {ck: k_train.same_weights(a / "checkpoints" / ck, b / "checkpoints" / ck)["pass"]
+             for ck in ("best_model.pt", "last_model.pt", "best_shape_model.pt")}
+        real = REPO / "runs" / "T25" / name / "training_history.csv"
+        hr = t_gates.same_history(b / "training_history.csv", real, n) if real.exists() else {"pass": None}
+        tr[name] = {"ran": True, "epochs": n, "history_equal": h["pass"], "history_bytes_equal": hb, "weights_identical": w,
+                    "prefix_of_real_T25_run": hr["pass"], "pass": bool(h["pass"] and hb and all(w.values()))}
+    res["training"] = {"runs": tr, "pass": all(v["pass"] for v in tr.values())}
+    res["pass"] = all(res[k]["pass"] for k in ("jobs", "existing_arrays", "new_modes", "training"))
+    T26_OUT.mkdir(parents=True, exist_ok=True)
+    (T26_OUT / "t26_gates.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    for k in ("jobs", "existing_arrays", "new_modes", "training"):
+        print(f"{k:<16} {'PASS' if res[k]['pass'] else 'FAIL'}  " + json.dumps({x: y for x, y in res[k].items() if x != 'pass'})[:400])
+    print("T26 GATES PASS" if res["pass"] else "T26 GATES FAIL")
+    return 0 if res["pass"] else 1
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     g = ap.add_mutually_exclusive_group(required=True)
@@ -208,11 +382,17 @@ def main() -> int:
     g.add_argument("--full-t17", action="store_true")
     g.add_argument("--report", action="store_true")
     g.add_argument("--job")
+    g.add_argument("--t26-snapshot", choices=["before", "after"], help="T26: jobs + edge arrays -> runs/T26_gate/<tag>")
+    g.add_argument("--t26-compare", action="store_true", help="T26: before vs after -> results/T26_ablation/train/t26_gates.json")
     ap.add_argument("--epochs", type=int, default=None)
     ap.add_argument("--root", type=Path, default=None)
     ap.add_argument("--parallel", type=int, default=6)
     ap.add_argument("--only", nargs="+", default=None)
     a = ap.parse_args()
+    if a.t26_snapshot:
+        return t26_snapshot(a.t26_snapshot)
+    if a.t26_compare:
+        return t26_compare()
     if a.job:
         return run_job(a.job, a.epochs, a.root)
     if a.report:

@@ -47,6 +47,11 @@ Addition of 2026-11-27 (T25 zero-amplitude diagnostic; "signinv" and "mse" runs 
     best_shape_model.pt and run_summary best_val_loss_shape are comparable with every other run.  Extra history columns
     train_loss_amp / val_loss_amp hold the lambda-weighted penalty (total = shape + amp + 0.25 x freq); config.json
     pipeline_options records amp_lambda, amp_tau, amp_form.
+
+Addition of 2026-12-01 (T26; no change to the training arithmetic): Job.extra["record"] (a dict, e.g. split_draw,
+training_seed, t26_kind) is written into pipeline_options (config.json) and run_summary.json, so a run whose training
+seed and split draw are chosen separately records both.  GraphSAGE and EdgeGAT gained the edge modes cpsd_real /
+cpsd_mag (GraphSAGE also cpsd_real_orient / cpsd_mag_orient) in their libraries.
 """
 
 from __future__ import annotations
@@ -312,6 +317,12 @@ def train(job: Job, *, threads: int | None = None, resume_every: int = 25, epoch
                "record_pools": [str(p) for p in pools] if pools is not None else None,
                "epoch_seed": epoch_seed if pools is not None else None,
                "label_set": job.label_set}
+    # T26 (2026-12-01, additive): bookkeeping a job asks to have recorded (Job.extra["record"], e.g. split_draw, training_seed);
+    # written to config.json pipeline_options and run_summary.json.  No effect on training; absent for every earlier job.
+    for k, v in ((job.extra or {}).get("record") or {}).items():
+        if k in options:
+            raise ValueError(f"{job.name}: Job.extra['record'] key {k!r} would overwrite a pipeline option")
+        options[k] = v
     # signinv_amp (T25 diagnostic): lambda / tau from Job.extra (default the module's), recorded; amp_out collects the
     # weighted penalty of each batch.  For every other shape loss amp_out is None and amp_kw() adds no keyword.
     amp_out = None

@@ -33,6 +33,9 @@ Added 2026-11-27 (the small-N torsion-collapse follow-up; every name above is un
 Added 2026-12-01 (every sweep N gets seeds 123-127; names above unchanged):
   sweep     t25_sweep_N<N>_s<seed>, N 2000/5000, seeds 126-127 (EXTRA_SEEDS_BIG_N; draws 3-4), 1000 epochs: 4 jobs
 
+Added 2026-12-01 (T26, a separate registry t26_jobs(); every name above unchanged): kinds t26grid (30), t26nsweep (33),
+t26seedsplit (8), runs in runs/T26 - see the T26 section below.
+
 Split draws (EC-27 option b, d_splits.py --draws): draw 0 = data/splits_v2 (unchanged), draws 1-7 =
 data/splits_v2/draw1 ... draw7.  Seed 123 -> draw 0, 124 -> draw 1, ... 130 -> draw 7 (SPLIT_DRAW).  Within each Ng a draw's
 order is a permutation of the U_2000 members followed by a permutation of the other pool members
@@ -55,6 +58,7 @@ T25 test set holds one (the only one is T5 fresh_test sample_0117, which no T25 
 from __future__ import annotations
 
 import csv
+import dataclasses
 import json
 import math
 import sys
@@ -137,7 +141,7 @@ def out_dir(analysis: str) -> Path:
 @dataclass(frozen=True)
 class JobSpec:
     name: str
-    kind: str                    # main | sweep | ec04 | mask | mock | diag | arch
+    kind: str                    # main | sweep | ec04 | mask | mock | diag | arch | t26grid | t26nsweep | t26seedsplit
     n: int
     seed: int
     epochs: int
@@ -290,6 +294,166 @@ def all_jobs(label_set: str = "v2", seeds=SEEDS) -> dict[str, JobSpec]:
     return jobs
 
 
+# ------------------------------------------------------------------------------------------ T26 (added 2026-12-01)
+# T26 edge-input / population-size / seed-vs-split ablation.  Separate registry (t26_jobs), so all_jobs() is unchanged;
+# d_train merges it.  Every T26 job has the protocol of the T25 arch jobs (GraphSAGE) / t25_sweep_N<N> (EdgeGATConv): pool
+# data/T25_pool5000, 1000 epochs, v2 labels, sign-invariant shape loss + 0.25 freq, 2 torch threads, one own record, best
+# total validation loss.  Runs live in runs/T26/<name> (mocks: runs/T26_mock/<name>).  The job's model is extra["arch"];
+# extra["split_draw"] is the split draw its train / val lists come from (recorded in config.json / run_summary.json as
+# pipeline_options split_draw, with training_seed and t26_kind), so the training seed and the split draw are separable.
+#
+#   kind          names                                              N            seeds x draws                    runs
+#   t26grid       t26_grid_<model>_<input>_N2000_s<seed>             2000         123-125, draw = seed - 123       2 x 5 x 3 = 30
+#                 input in coh (cpsd_full 800-d), real (cpsd_real 400-d), mag (cpsd_mag 400-d), realorient (cpsd_real_orient
+#                 402-d), magorient (cpsd_mag_orient 402-d).  The grid's other three inputs (none, orient, cohorient) are the
+#                 T25 arch runs and t25_sweep_N2000 (t26_run_of).
+#   t26nsweep     t26_nsweep_<model>_<input>_N<N>_s<seed>             400/1000/2000  123-127, draw = seed - 123      45 - 12 reused = 33
+#                 cells (sage, orient), (sage, cohorient), (gat, orient).  Reused (identical jobs): t25_arch_<cell>_N2000_s123-125
+#                 (9) and t25_ec04_orient_N1000_s123-125 (3, = gat orient N1000).
+#   t26seedsplit  t26_seedsplit_d<draw>_N600_s<seed>  EdgeGATConv cpsd_full_orient, N 600: draw 0 x seeds 124-127 and seed 123
+#                 x draws 1-4 (8 runs); seed 123 x draw 0 is t25_sweep_N600_s123.
+# model: sage (GraphSAGE) | gat (EdgeGATConv).  Total 71 new runs.
+T26_RUNS = REPO / "runs" / "T26"
+T26_MOCK_RUNS = REPO / "runs" / "T26_mock"
+T26_KINDS = ("t26grid", "t26nsweep", "t26seedsplit")
+T26_ARCH = {"sage": "graphsage", "gat": "edgegat"}
+T26_MODELS = ARCH_MODELS                                     # sage -> GraphSAGE, gat -> EdgeGATConv
+T26_INPUTS = {"none": "zero", "orient": "geom_orient", "coh": "cpsd_full", "real": "cpsd_real", "mag": "cpsd_mag",
+              "cohorient": EDGE_FULL, "realorient": "cpsd_real_orient", "magorient": "cpsd_mag_orient"}
+T26_INPUT_LABEL = {"none": "no edge features", "orient": "orientation (2-d)", "coh": "complex coherency (800-d)",
+                   "real": "coherency real part (400-d)", "mag": "coherency magnitude (400-d)",
+                   "cohorient": "complex coherency + orientation (802-d)", "realorient": "real part + orientation (402-d)",
+                   "magorient": "magnitude + orientation (402-d)"}
+T26_GRID_N, T26_GRID_SEEDS = 2000, (123, 124, 125)
+T26_GRID_NEW = ("coh", "real", "mag", "realorient", "magorient")
+T26_NSWEEP_CELLS = (("sage", "orient"), ("sage", "cohorient"), ("gat", "orient"))
+T26_NSWEEP_N = (400, 1000, 2000)
+T26_NSWEEP_SEEDS = (123, 124, 125, 126, 127)
+T26_SEEDSPLIT_N = 600
+T26_SEEDSPLIT = ((124, 0), (125, 0), (126, 0), (127, 0), (123, 1), (123, 2), (123, 3), (123, 4))   # (training seed, split draw)
+T26_EPOCHS = SWEEP_EPOCHS
+
+
+def t26_grid_name(mk: str, ik: str, seed: int, n: int = T26_GRID_N) -> str:
+    return f"t26_grid_{mk}_{ik}_N{n}_s{seed}"
+
+
+def t26_nsweep_name(mk: str, ik: str, n: int, seed: int) -> str:
+    return f"t26_nsweep_{mk}_{ik}_N{n}_s{seed}"
+
+
+def t26_seedsplit_name(seed: int, draw: int, n: int = T26_SEEDSPLIT_N) -> str:
+    return f"t26_seedsplit_d{draw}_N{n}_s{seed}"
+
+
+def t25_equivalent(mk: str, ik: str, n: int, seed: int, draw: int | None = None) -> str | None:
+    """The existing T25 run that IS the job (model mk, input ik, N n, training seed, split draw; draw None = the seed's own
+    draw), or None.  Same pool, epochs, labels, loss, lists and seed: the arch runs (N 2000, seeds 123-125), the sweep's
+    EdgeGAT cpsd_full_orient runs, the EC-04 EdgeGAT runs (N 600 / 1000, seeds 123-125)."""
+    if draw is not None and SPLIT_DRAW.get(int(seed)) != int(draw):
+        return None
+    jobs = all_jobs("v2", tuple(SPLIT_DRAW))
+    cand = []
+    if mk == "gat" and ik == "cohorient":
+        cand.append(sweep_name(n, seed))
+    if n == ARCH_N:
+        cand += [arch_name(arm, seed) for arm, (m, _a, _e, i) in ARCH_ARMS.items() if (m, i) == (mk, ik)]
+    if mk == "gat":
+        cand += [ec04_name(arm, seed, n) for arm, e in EC04_ARMS.items() if e == T26_INPUTS[ik]]
+    for c in cand:
+        if c in jobs and jobs[c].edge == T26_INPUTS[ik] and jobs[c].n == n and jobs[c].epochs == T26_EPOCHS \
+                and jobs[c].extra.get("arch", "edgegat") == T26_ARCH[mk]:
+            return c
+    return None
+
+
+def t26_run_of(mk: str, ik: str, n: int, seed: int, draw: int | None = None) -> str:
+    """The run of a T26 cell (grid / N sweep): the reused T25 run where it is the identical job, else the T26 name."""
+    t25 = t25_equivalent(mk, ik, n, seed, draw)
+    if t25:
+        return t25
+    return t26_grid_name(mk, ik, seed, n) if (n == T26_GRID_N and ik in T26_GRID_NEW) else t26_nsweep_name(mk, ik, n, seed)
+
+
+def t26_seedsplit_run_of(seed: int, draw: int) -> str:
+    """The run of training seed x split draw at N 600 (EdgeGAT cpsd_full_orient): t25_sweep_N600_s<seed> when draw is the
+    seed's own draw (SPLIT_DRAW), else t26_seedsplit_d<draw>_N600_s<seed>."""
+    return t25_equivalent("gat", "cohorient", T26_SEEDSPLIT_N, seed, draw) or t26_seedsplit_name(seed, draw)
+
+
+def _t26_spec(name: str, kind: str, mk: str, ik: str, n: int, seed: int, draw: int, label_set: str, note: str,
+              epochs: int = T26_EPOCHS) -> JobSpec:
+    tr, va = _lists(n, draw_dir(draw))
+    return JobSpec(name, kind, n, seed, epochs, T26_INPUTS[ik], POOL5000, tr, va, label_set,
+                   f"{note}: {T26_MODELS[mk]}, {T26_INPUT_LABEL[ik]} (edge mode {T26_INPUTS[ik]}), N {n}, training seed {seed}, "
+                   f"split draw {draw}",
+                   extra={"arch": T26_ARCH[mk], "split_draw": int(draw), "t26_kind": kind, "t26_model": mk, "t26_input": ik})
+
+
+def t26_jobs(label_set: str = "v2") -> dict[str, JobSpec]:
+    """The 71 T26 jobs (30 t26grid, 33 t26nsweep, 8 t26seedsplit); reused T25 runs are not jobs here."""
+    jobs: dict[str, JobSpec] = {}
+    for mk in ("sage", "gat"):
+        for ik in T26_GRID_NEW:
+            for s in T26_GRID_SEEDS:
+                nm = t26_grid_name(mk, ik, s)
+                jobs[nm] = _t26_spec(nm, "t26grid", mk, ik, T26_GRID_N, s, SPLIT_DRAW[s], label_set, "T26 model x edge input grid")
+    for mk, ik in T26_NSWEEP_CELLS:
+        for n in T26_NSWEEP_N:
+            for s in T26_NSWEEP_SEEDS:
+                if t25_equivalent(mk, ik, n, s) is None:
+                    nm = t26_nsweep_name(mk, ik, n, s)
+                    jobs[nm] = _t26_spec(nm, "t26nsweep", mk, ik, n, s, SPLIT_DRAW[s], label_set, "T26 population-size sweep")
+    for s, d in T26_SEEDSPLIT:
+        nm = t26_seedsplit_name(s, d)
+        jobs[nm] = _t26_spec(nm, "t26seedsplit", "gat", "cohorient", T26_SEEDSPLIT_N, s, d, label_set,
+                             "T26 training seed vs split draw")
+    return jobs
+
+
+def t26_mock_jobs(label_set: str = "v2") -> dict[str, JobSpec]:
+    """Tiny T26 jobs (kind "mock", N 100, 3 epochs, runs/T26_mock): every new grid input for both models (seed 123, draw 0),
+    one N-sweep cell per model on an extra seed's draw (126 -> 3, 127 -> 4), and two seed-split jobs (seed 123 x draw 3,
+    seed 125 x draw 0).  The extra carries the real kind as t26_kind."""
+    tag = "" if label_set == "orig" else f"_{label_set}"
+    out: dict[str, JobSpec] = {}
+
+    def add(nm, kind, mk, ik, s, d):
+        sp = _t26_spec(nm, kind, mk, ik, 100, s, d, label_set, f"T26 mock of {kind}", epochs=3)
+        out[nm] = dataclasses.replace(sp, kind="mock")
+
+    for mk in ("sage", "gat"):
+        for ik in T26_GRID_NEW:
+            add(f"t26m_grid_{mk}_{ik}{tag}_N100_s123", "t26grid", mk, ik, 123, 0)
+    add(f"t26m_nsweep_sage_orient{tag}_N100_s126", "t26nsweep", "sage", "orient", 126, 3)
+    add(f"t26m_nsweep_sage_cohorient{tag}_N100_s127", "t26nsweep", "sage", "cohorient", 127, 4)
+    add(f"t26m_nsweep_gat_orient{tag}_N100_s127", "t26nsweep", "gat", "orient", 127, 4)
+    add(f"t26m_seedsplit_d3{tag}_N100_s123", "t26seedsplit", "gat", "cohorient", 123, 3)
+    add(f"t26m_seedsplit_d0{tag}_N100_s125", "t26seedsplit", "gat", "cohorient", 125, 0)
+    return out
+
+
+T26_RESULTS = REPO / "results" / "T26_ablation"
+
+
+def t26_out_dir(analysis: str) -> Path:
+    """results/T26_ablation/<analysis> (mock: results/T26_ablation/_mock/<analysis>)."""
+    p = (T26_RESULTS / "_mock" if _MOCK else T26_RESULTS) / analysis
+    p.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def default_run_root(spec_or_name) -> Path:
+    """Where a job's run folder lives: runs/T26(_mock) for t26_ / t26m_ names, runs/T25_mock for other mocks, runs/T25."""
+    nm = spec_or_name if isinstance(spec_or_name, str) else spec_or_name.name
+    if nm.startswith("t26m_"):
+        return T26_MOCK_RUNS
+    if nm.startswith("t26_"):
+        return T26_RUNS
+    kind = None if isinstance(spec_or_name, str) else spec_or_name.kind
+    return T25_MOCK_RUNS if (kind == "mock" or nm.startswith("t25m_")) else T25_RUNS
+
+
 def mock_jobs(label_set: str = "orig") -> dict[str, JobSpec]:
     """Tiny jobs, 3 epochs, N = 100 of the real lists: the main network (draw 0, data/T13/trainval_N2000), the sweep at
     every split draw (seeds 123-125 -> draws 0-2, data/T25_pool5000), each EC-04 arm on seed 124's draw, and (WP-C) the
@@ -333,10 +497,10 @@ def resolve_run(name: str) -> Path:
     p = Path(name)
     if p.is_absolute() and p.exists():
         return p
-    for root in (runs_root(), T25_RUNS, T25_MOCK_RUNS, EC_RUNS, REPO / "runs"):
+    for root in (runs_root(), T25_RUNS, T25_MOCK_RUNS, EC_RUNS, REPO / "runs", T26_RUNS, T26_MOCK_RUNS):   # T26 roots: 2026-12-01
         if (root / name).exists():
             return root / name
-    raise FileNotFoundError(f"no run folder {name!r} under runs/T25, runs/T25_mock or runs/ec")
+    raise FileNotFoundError(f"no run folder {name!r} under runs/T25, runs/T25_mock, runs/ec, runs/T26 or runs/T26_mock")
 
 
 def run_group(name: str) -> str:

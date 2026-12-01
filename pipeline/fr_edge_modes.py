@@ -92,7 +92,23 @@ def edge_input(mode: str, coh800: np.ndarray, orient: np.ndarray) -> np.ndarray:
         return np.hstack([coherency_real(coh800), orient]).astype(np.float32)
     if mode == T25_MAG_ORIENT:
         return np.hstack([coherency_magnitude(coh800), orient]).astype(np.float32)
+    if mode == T26_REAL:                                       # T26 (additive): = the T25 arrays' first 400 columns
+        return coherency_real(coh800)
+    if mode == T26_MAG:
+        return coherency_magnitude(coh800)
     raise ValueError(f"unknown edge mode {mode!r}")
+
+
+# ---------------------------------------------------------------------------------------------------
+# T26 (2026-12-01), additive: the real part and the magnitude WITHOUT the orientation (400-d each), library modes
+# of both architectures (GraphSAGE_Modal_GNN.T26_EDGE_FEATURE_MODES, EdgeGATConv_Modal_GNN.T26_EDGE_FEATURE_MODES;
+# GraphSAGE also gained cpsd_real_orient / cpsd_mag_orient).  Same arithmetic as the T25 modes above minus the two
+# orientation columns; edge_input() builds them for in-memory inputs.  Nothing above changes.
+# ---------------------------------------------------------------------------------------------------
+T26_REAL = "cpsd_real"
+T26_MAG = "cpsd_mag"
+T26_MODES = (T26_REAL, T26_MAG)
+EDGE_DIM.update({T26_REAL: 400, T26_MAG: 400})
 
 
 def install_t25_modes() -> None:
