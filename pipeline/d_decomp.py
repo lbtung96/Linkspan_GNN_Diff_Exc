@@ -138,9 +138,11 @@ def main() -> int:
     ap.add_argument("--gate", action="store_true")
     ap.add_argument("--tag", default="", help="suffix of the output folder (decomp<tag>), so several checkpoints / network lists can be kept")
     ap.add_argument("--mock", action="store_true")
+    ap.add_argument("--results", choices=["T25", "T26"], default="T25",
+                    help="T26: write to results/T26_ablation/decomp<tag> (T26 networks)")
     a = ap.parse_args()
     D.set_mock(a.mock)
-    out = D.out_dir(f"decomp{a.tag}")
+    out = (D.t26_out_dir if a.results == "T26" else D.out_dir)(f"decomp{a.tag}")
     t0 = time.time()
     if a.gate:
         g = gate_t19(a.workers)

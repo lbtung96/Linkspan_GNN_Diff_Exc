@@ -163,6 +163,8 @@ def val_curve(summ: list[dict]) -> list[dict]:
             r.update({"best_epoch": j.get("best_epoch"), "best_val_loss": j.get("best_val_loss"),
                       "best_shape_epoch": j.get("best_shape_epoch"), "best_val_loss_shape": j.get("best_val_loss_shape"),
                       "epochs": j.get("epochs")})
+            if j.get("split_draw") is not None:          # T26 seed-vs-split runs: the draw is not the seed's own
+                r["split_draw"] = j["split_draw"]
         h = D.read_csv(rd / "training_history.csv")
         if h:
             vt, vs = D.num(h, "val_loss_total"), D.num(h, "val_loss_shape")
@@ -255,8 +257,12 @@ def main() -> int:
     ap.add_argument("--limit", type=int, default=None, help="first K structures (smoke only)")
     ap.add_argument("--tag", default="", help="suffix of the output folder (several network lists on one set)")
     ap.add_argument("--mock", action="store_true")
+    ap.add_argument("--results", choices=["T25", "T26"], default="T25",
+                    help="T26: write to results/T26_ablation/score/<set><tag> (T26 networks)")
     a = ap.parse_args()
     D.set_mock(a.mock)
+    if a.results == "T26":
+        D.out_dir = D.t26_out_dir
     if a.mock:
         if a.test_set.startswith("T24"):
             raise SystemExit("--mock never reads the sealed T24 sets")

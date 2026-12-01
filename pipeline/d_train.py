@@ -131,7 +131,8 @@ def check_resume(spec: D.JobSpec, run_root: Path, epochs: int | None = None, all
               ("shape_loss", po.get("shape_loss"), want_loss),
               ("node_feature_mode", po.get("node_feature_mode"), spec.extra.get("node_feature_mode", "psd")),
               ("seed", cfg.get("seed"), spec.seed),
-              ("pool", str(Path(cfg.get("dataset_root", "")).resolve()), str(Path(want_pool).resolve())),
+              ("pool", str(Path(cfg.get("dataset_root") or cfg.get("phase1_dir", "")).resolve()),   # GraphSAGE: phase1_dir
+               str(Path(want_pool).resolve())),
               ("record_pools", have_pools, want_pools)]
     if want_loss == "signinv_amp":
         checks += [("amp_lambda", po.get("amp_lambda"), float(spec.extra["amp_lambda"])),
@@ -142,7 +143,7 @@ def check_resume(spec: D.JobSpec, run_root: Path, epochs: int | None = None, all
         if (rd / f).exists():
             checks.append((f"{key} list ({Path(lst).name})", D.read_csv_lines(rd / f), D.read_csv_lines(lst)))
     if not allow_epoch_change and not (rd / "run_summary.json").exists():
-        checks.append(("epochs", cfg.get("epochs"), int(epochs or spec.epochs)))
+        checks.append(("epochs", cfg.get("epochs", cfg.get("n_epoch")), int(epochs or spec.epochs)))   # GraphSAGE: n_epoch
     out = []
     for k, have, want in checks:
         if have != want:
@@ -318,7 +319,8 @@ def main() -> int:
             root = D.default_run_root(a.job)
         return run_job(_spec(a.job, a.label_set, a.seeds), a.threads, a.epochs, root, a.allow_epoch_change)
     if a.collect:
-        rows = collect(root, D.out_dir("train"))
+        t26root = Path(root).resolve() == D.T26_RUNS.resolve()         # T26 runs: results/T26_ablation/train
+        rows = collect(root, D.t26_out_dir("train") if t26root else D.out_dir("train"))
         for r in rows:
             D.log(f"{r['run']:<34} N {r['n_population']:>5} ep {r['epochs']:>5} {D.fmt_s(r['train_time_s']):>9} "
                   f"best epoch {r['best_epoch']}")
