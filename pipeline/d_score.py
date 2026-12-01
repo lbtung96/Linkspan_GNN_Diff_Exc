@@ -135,6 +135,11 @@ def val_files(rd: Path) -> list[Path]:
     import json
     cfg = json.loads((Path(rd) / "config.json").read_text(encoding="utf-8"))
     root = Path(cfg.get("dataset_root") or cfg["phase1_dir"])   # GraphSAGE configs name it phase1_dir
+    if not root.exists():       # a run trained on another computer: its config names that machine's path; use this repo's data/<same tail>
+        for i, part in enumerate(root.parts):
+            if part.lower() == "data" and (D.DATA.joinpath(*root.parts[i + 1:])).exists():
+                root = D.DATA.joinpath(*root.parts[i + 1:])
+                break
     return [root / n for n in D.read_csv_lines(Path(rd) / "val_split.txt")]
 
 
