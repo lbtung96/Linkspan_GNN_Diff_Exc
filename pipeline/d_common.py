@@ -30,6 +30,9 @@ Added 2026-11-27 (the small-N torsion-collapse follow-up; every name above is un
             one-sided hinge on the predicted / target norm ratio, GraphSAGE_Modal_GNN.amp_penalty; lambda DIAG_AMP_LAMBDA, tau
             DIAG_AMP_TAU, recorded in spec.extra and the run's config.json): 8 jobs
 
+Added 2026-12-01 (every sweep N gets seeds 123-127; names above unchanged):
+  sweep     t25_sweep_N<N>_s<seed>, N 2000/5000, seeds 126-127 (EXTRA_SEEDS_BIG_N; draws 3-4), 1000 epochs: 4 jobs
+
 Split draws (EC-27 option b, d_splits.py --draws): draw 0 = data/splits_v2 (unchanged), draws 1-7 =
 data/splits_v2/draw1 ... draw7.  Seed 123 -> draw 0, 124 -> draw 1, ... 130 -> draw 7 (SPLIT_DRAW).  Within each Ng a draw's
 order is a permutation of the U_2000 members followed by a permutation of the other pool members
@@ -88,6 +91,10 @@ POOL5000 = DATA / "T25_pool5000" / "samples"             # WP-B: one own record 
 SEEDS = (123, 124, 125)
 EXTRA_SEEDS = (126, 127, 128, 129, 130)      # extra sweep seeds, N <= 1000 only (each on its own split draw 3-7)
 EXTRA_SWEEP_N = (100, 200, 400, 600, 800, 1000)
+# 2026-12-01: N = 2000 / 5000 also get seeds 126-127 (draws 3-4), so that every sweep N has seeds 123-127.  Not added to
+# EXTRA_SWEEP_N (that tuple stays the small-N set used by the extra-seed loop and its readers).
+EXTRA_SEEDS_BIG_N = (126, 127)
+EXTRA_BIG_N = (2000, 5000)
 EC04_EXTRA_N = (1000,)                       # EC-04 arms are also trained at N = 1000 (same pool, per-seed draw, 1000 epochs)
 LABEL_SET = "v2"        # default label set of every new T25 run (R1 relabel); the launcher sets it (d_train --label-set)
 SWEEP_N = (100, 200, 400, 600, 800, 1000, 2000, 5000)
@@ -248,6 +255,12 @@ def all_jobs(label_set: str = "v2", seeds=SEEDS) -> dict[str, JobSpec]:
     # ---- added 2026-11-27: extra small-N sweep seeds, EC-04 at N = 1000, zero-amplitude diagnostics
     for n in EXTRA_SWEEP_N:
         for s in [s for s in seeds if s in EXTRA_SEEDS]:
+            tr, va = _lists(n, splits_for_seed(s))
+            jobs[sweep_name(n, s)] = JobSpec(sweep_name(n, s), "sweep", n, s, SWEEP_EPOCHS, EDGE_FULL, POOL5000,
+                                             tr, va, label_set, f"T25 population-size sweep: N {n}, {SWEEP_EPOCHS} epochs, "
+                                                                f"split draw {SPLIT_DRAW[s]} (extra seed)")
+    for n in EXTRA_BIG_N:                      # added 2026-12-01: seeds 126-127 at N = 2000 / 5000
+        for s in [s for s in seeds if s in EXTRA_SEEDS_BIG_N]:
             tr, va = _lists(n, splits_for_seed(s))
             jobs[sweep_name(n, s)] = JobSpec(sweep_name(n, s), "sweep", n, s, SWEEP_EPOCHS, EDGE_FULL, POOL5000,
                                              tr, va, label_set, f"T25 population-size sweep: N {n}, {SWEEP_EPOCHS} epochs, "
