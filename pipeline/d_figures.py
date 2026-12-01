@@ -4,6 +4,9 @@
     python tools/run_stage.py pipeline/d_figures.py --mock                 # on results/T25_downstream/_mock, into _mock/figures
     python tools/run_stage.py pipeline/d_figures.py --which sweep --fig-dir results/T25_downstream/_mock/figures_try   # real tables, other output folder
     python tools/run_stage.py pipeline/d_figures.py --which arch archshapes --test-set T24_unseen_in      # architecture x edge input (opt-in)
+    python tools/run_stage.py pipeline/d_figures.py --test-set T24_unseen_in --score-tag _s123_127       # sweep drawn with seeds 123-127 only
+        (tables from d_score --group sweep-nets s123-s127 --tag _s123_127, test set and --split val; fig_sweep_s123_127,
+        fig_sweep_validation_s123_127; star from score/<test set>; the untagged figures are not touched)
 
 PNG (300 dpi; the loss curves 600) and PDF into results/T25_downstream/figures/.  Style, panels and palette are the previous paper's
 (pipeline/d_figstyle.py, ported from experiments/E2_training_distribution/figures).  A figure whose tables are missing is skipped.
@@ -105,10 +108,12 @@ def _n_of(group: str) -> int:
 
 
 def fig_sweep(score_dir: Path, groups: list[str], main_group: str | None, ckpt: str = "best_model",
-              stem: str = "fig_sweep", val_dir: Path | None = None) -> None:
+              stem: str = "fig_sweep", val_dir: Path | None = None, main_dir: Path | None = None) -> None:
     """(a) test MAC per mode, (b) test frequency MAE against N; with val_dir/val_curve.csv also the validation row
-    (c, d: _val_panels)."""
+    (c, d: _val_panels).  main_dir: where the main network's star is read from (default score_dir; a tagged sweep-only
+    score folder, --score-tag, has no main group, so the star then comes from the untagged folder)."""
     gs = {r["group"]: r for r in D.read_csv(score_dir / "group_summary.csv") if r["ckpt"] == ckpt}
+    gm = gs if main_dir is None else {r["group"]: r for r in D.read_csv(Path(main_dir) / "group_summary.csv") if r["ckpt"] == ckpt}
     st = {r["group"]: r for r in D.read_csv(score_dir / "seed_table.csv") if r["ckpt"] == ckpt}
     groups = sorted([g for g in groups if g in gs], key=_n_of)
     if len(groups) < 1:
@@ -149,13 +154,13 @@ def fig_sweep(score_dir: Path, groups: list[str], main_group: str | None, ckpt: 
         b.xaxis.set_minor_formatter(NullFormatter())
         b.set_ylim(bottom=0); b.set_xlabel("population size N (structures)"); b.set_ylabel("frequency MAE (Hz)")
         b.set_title("(b) Test: frequencies (band: 95 % bootstrap; dots: seeds)", loc="left", fontsize=10)
-        if main_group and main_group in gs:
+        if main_group and main_group in gm:
             nm = _n_of(main_group)
             for m in M:
-                a.scatter([nm], [float(gs[main_group][f"mac_{m}"])], marker="*", s=150, color=F.MODE_COLORS[m], edgecolor="black",
+                a.scatter([nm], [float(gm[main_group][f"mac_{m}"])], marker="*", s=150, color=F.MODE_COLORS[m], edgecolor="black",
                           linewidths=0.8, zorder=6)
-            b.scatter([nm], [float(gs[main_group]["freq_mae_hz"])], marker="*", s=150, color=F.S1, edgecolor="black", linewidths=0.8, zorder=6)
-            ys = [float(gs[main_group][f"mac_{m}"]) for m in M]
+            b.scatter([nm], [float(gm[main_group]["freq_mae_hz"])], marker="*", s=150, color=F.S1, edgecolor="black", linewidths=0.8, zorder=6)
+            ys = [float(gm[main_group][f"mac_{m}"]) for m in M]
             below = min(ys) > 0.25                                   # the label goes under the lowest star (above the highest if there is no room)
             a.annotate("main network", (nm, min(ys) if below else max(ys)), xytext=(0, -9 if below else 9), textcoords="offset points",
                        ha="center", va="top" if below else "bottom", fontsize=8)
@@ -716,8 +721,9 @@ def fig_arch_modeshapes(score_dir: Path, fallback_dir: Path | None, test_set: st
 # ---------------------------------------------------------------------------------------------- driver
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--which", nargs="+", default=["loss", "perf", "sweep", "sweepval", "ec04", "sparse", "layouts", "decomp",
-                                                   "finetune", "robust", "shapes"])
+    ap.add_argument("--which", nargs="+", default=None,
+                    help="default: loss perf sweep sweepval ec04 sparse layouts decomp finetune robust shapes "
+                         "(with --score-tag: sweep sweepval only)")
     ap.add_argument("--test-set", default="paper_varexc")
     ap.add_argument("--main-run", default="t25_main_N2000_s123")
     ap.add_argument("--main-group", default="t25_main_N2000")
@@ -727,9 +733,15 @@ def main() -> int:
     ap.add_argument("--arch-tag", default="_arch", help="arch / archshapes: the networks' scores are read from score/<test set><tag> "
                     "first (d_score --tag _arch), then from score/<test set>")
     ap.add_argument("--arch-seed", type=int, default=123, help="archshapes: the training seed whose networks are drawn")
+    ap.add_argument("--score-tag", default="", help="sweep / sweepval: read the sweep's tables from score/<test set><tag> and "
+                    "score/val<tag> (d_score --tag; e.g. _s123_127 = seeds 123-127 only) and save as fig_sweep<tag> / "
+                    "fig_sweep_validation<tag>; the main network's star still comes from score/<test set>")
     ap.add_argument("--mock", action="store_true")
     a = ap.parse_args()
     D.set_mock(a.mock)
+    if a.which is None:
+        a.which = ["sweep", "sweepval"] if a.score_tag else ["loss", "perf", "sweep", "sweepval", "ec04", "sparse", "layouts",
+                                                             "decomp", "finetune", "robust", "shapes"]
     global _FIG_DIR
     _FIG_DIR = (D.REPO / a.fig_dir if not a.fig_dir.is_absolute() else a.fig_dir) if a.fig_dir else None
     R = D.results_root()
@@ -764,9 +776,10 @@ def main() -> int:
     if "perf" in sel:
         fig_perf(score, perf_run, a.ckpt)
     if "sweep" in sel:
-        fig_sweep(score, sweep_groups, a.main_group, a.ckpt, val_dir=R / "score" / "val")
+        fig_sweep(R / "score" / f"{a.test_set}{a.score_tag}", sweep_groups, a.main_group, a.ckpt, stem=f"fig_sweep{a.score_tag}",
+                  val_dir=R / "score" / f"val{a.score_tag}", main_dir=score if a.score_tag else None)
     if "sweepval" in sel:
-        fig_sweep_val(R / "score" / "val", sweep_groups, a.ckpt)
+        fig_sweep_val(R / "score" / f"val{a.score_tag}", sweep_groups, a.ckpt, stem=f"fig_sweep_validation{a.score_tag}")
     if "ec04" in sel:
         fig_ec04(score, ec04_arms, a.ckpt)
     if "sparse" in sel:

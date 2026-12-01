@@ -282,6 +282,13 @@ identical before and after, by the `signinv` path retrained bit-identical for 5 
 - **Archive gate.** `d_decomp.py --gate`: a T17 network through the T25 path equals T19's rows (1e-5).
 - **Not exact.** Timing columns (`train_times.csv`, `*_s`, forward times); anything that re-solves the FE model
   (`d_sparse`'s re-simulation of each test record, `d_decomp`'s FE twins, EC-18's v2 re-match) to about 1e-7.
+- **Trained on another computer (2026-12-01).** `t25_sweep_N2000_s126`, `_N2000_s127`, `_N5000_s126` and
+  `_N5000_s127` (sweep seeds 126-127, so that every sweep N has seeds 123-127) were trained on the desktop NTNU01219
+  (i9-11900F, torch 2.3.0+cpu, 2 threads) from code commit `d906308`, and copied back with SHA-256 checks. They are
+  not retrain-verified: a laptop retrain may differ in the last float bits. Their `config.json` holds desktop paths
+  (`d_score.val_files` maps them to this repository's `data/`), and `d_train --launch` would refuse to resume them
+  here. Scoring them is exact. Record: `manifest/E_remote_desktop_2026-12-01.md`; scores
+  `score/T24_unseen_in_s123_127`, `score/val_s123_127`, figures `fig_sweep_s123_127`.
 - **Local only.** The per-structure tables `*/per_sample.csv.gz` (152 MB; score, sparse, robust) were removed from
   the commits and are gitignored; they stay on the working machine. `results/T25_downstream/LOCAL_TABLES.tsv`
   lists path, size and SHA-256. Regenerate by re-running `d_score`, `d_sparse` and `d_robust` over every network
