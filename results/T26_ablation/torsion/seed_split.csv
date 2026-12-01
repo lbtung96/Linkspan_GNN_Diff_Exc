@@ -1,0 +1,17 @@
+seed,split_draw,in_design,design_arm,run,status,torsion_identified,val_mac_T1,val_mac_T2,val_mac_mean,escape_epoch
+123,0,True,draw 0 x seeds / seed 123 x draws,t25_sweep_N600_s123,scored,False,0.390225,0.355371,0.646414,never
+123,1,True,seed 123 x draws,,not run,,,,,
+123,2,True,seed 123 x draws,,not run,,,,,
+123,3,True,seed 123 x draws,,not run,,,,,
+123,4,True,seed 123 x draws,,not run,,,,,
+124,0,True,draw 0 x seeds,,not run,,,,,
+124,1,False,,t25_sweep_N600_s124,scored,True,0.926812,0.964982,0.948405,17
+125,0,True,draw 0 x seeds,,not run,,,,,
+125,2,False,,t25_sweep_N600_s125,scored,True,0.922725,0.957688,0.943222,30
+126,0,True,draw 0 x seeds,,not run,,,,,
+126,3,False,,t25_sweep_N600_s126,scored,False,0.43979,0.396025,0.689809,never
+127,0,True,draw 0 x seeds,,not run,,,,,
+127,4,False,,t25_sweep_N600_s127,scored,True,0.949357,0.964761,0.960322,20
+128,5,False,,t25_sweep_N600_s128,scored,True,0.937955,0.963542,0.957212,27
+129,6,False,,t25_sweep_N600_s129,scored,True,0.925969,0.951431,0.944363,33
+130,7,False,,t25_sweep_N600_s130,scored,False,0.35633,0.381695,0.642133,never

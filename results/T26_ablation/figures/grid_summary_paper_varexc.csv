@@ -1,0 +1,17 @@
+model,edge,test_set,n_seeds_trained,n_seeds_scored,mac_mean,mac_mean_sd_seeds,mac_B1,mac_T1,mac_B2,mac_T2,per_seed_mac_mean,torsion_not_identified,n_flagged,real_a,real_a_n_seeds,real_a_source,real_b,real_b_n_seeds,real_b_source,real_c,real_c_n_seeds,real_c_source,n_structures,runs,sources
+edgegat,zero,paper_varexc,3,0,,,,,,,,3,3,0.421523,3,results\T25_downstream\decomp_arch,0.337236,3,results\T25_downstream\decomp_arch,0.304903,3,results\T25_downstream\decomp_arch,,t25_arch_gat_none_N2000_s123;t25_arch_gat_none_N2000_s124;t25_arch_gat_none_N2000_s125,
+edgegat,geom_orient,paper_varexc,3,0,,,,,,,,0,3,0.870902,3,results\T25_downstream\decomp_arch,0.682529,3,results\T25_downstream\decomp_arch,0.547498,3,results\T25_downstream\decomp_arch,,t25_arch_gat_orient_N2000_s123;t25_arch_gat_orient_N2000_s124;t25_arch_gat_orient_N2000_s125,
+edgegat,cpsd_full,paper_varexc,0,0,,,,,,,,0,0,nan,0,,nan,0,,nan,0,,,,
+edgegat,cpsd_real,paper_varexc,0,0,,,,,,,,0,0,nan,0,,nan,0,,nan,0,,,,
+edgegat,cpsd_mag,paper_varexc,0,0,,,,,,,,0,0,nan,0,,nan,0,,nan,0,,,,
+edgegat,cpsd_full_orient,paper_varexc,3,3,0.968541,0.00291412,0.976277,0.960092,0.969986,0.967808,123:0.9658;124:0.9716;125:0.9682,0,3,0.895939,3,results\T25_downstream\decomp,0.718708,3,results\T25_downstream\decomp,0.533449,3,results\T25_downstream\decomp,500,t25_sweep_N2000_s123;t25_sweep_N2000_s124;t25_sweep_N2000_s125,results\T25_downstream\score\paper_varexc
+edgegat,cpsd_real_orient,paper_varexc,0,0,,,,,,,,0,0,nan,0,,nan,0,,nan,0,,,,
+edgegat,cpsd_mag_orient,paper_varexc,0,0,,,,,,,,0,0,nan,0,,nan,0,,nan,0,,,,
+graphsage,zero,paper_varexc,3,0,,,,,,,,3,3,0.468866,3,results\T25_downstream\decomp_arch,0.3623,3,results\T25_downstream\decomp_arch,0.279187,3,results\T25_downstream\decomp_arch,,t25_arch_sage_none_N2000_s123;t25_arch_sage_none_N2000_s124;t25_arch_sage_none_N2000_s125,
+graphsage,geom_orient,paper_varexc,3,0,,,,,,,,0,3,0.851801,3,results\T25_downstream\decomp_arch,0.498434,3,results\T25_downstream\decomp_arch,0.307441,3,results\T25_downstream\decomp_arch,,t25_arch_sage_orient_N2000_s123;t25_arch_sage_orient_N2000_s124;t25_arch_sage_orient_N2000_s125,
+graphsage,cpsd_full,paper_varexc,0,0,,,,,,,,0,0,nan,0,,nan,0,,nan,0,,,,
+graphsage,cpsd_real,paper_varexc,0,0,,,,,,,,0,0,nan,0,,nan,0,,nan,0,,,,
+graphsage,cpsd_mag,paper_varexc,0,0,,,,,,,,0,0,nan,0,,nan,0,,nan,0,,,,
+graphsage,cpsd_full_orient,paper_varexc,3,0,,,,,,,,1,3,0.727059,3,results\T25_downstream\decomp_arch,0.340329,3,results\T25_downstream\decomp_arch,0.271109,3,results\T25_downstream\decomp_arch,,t25_arch_sage_cohorient_N2000_s123;t25_arch_sage_cohorient_N2000_s124;t25_arch_sage_cohorient_N2000_s125,
+graphsage,cpsd_real_orient,paper_varexc,0,0,,,,,,,,0,0,nan,0,,nan,0,,nan,0,,,,
+graphsage,cpsd_mag_orient,paper_varexc,0,0,,,,,,,,0,0,nan,0,,nan,0,,nan,0,,,,

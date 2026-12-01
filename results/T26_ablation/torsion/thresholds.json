@@ -1,0 +1,15 @@
+{
+ "plateau_P_all_no_edge_runs": 0.09501951707429007,
+ "plateau_by_model": {
+  "edgegat": 0.0993423995218779,
+  "graphsage": 0.0920562236324737
+ },
+ "n_no_edge_runs": 6,
+ "converged_C": 0.00950649383594282,
+ "n_converged_runs": 58,
+ "threshold_T": 0.052263005455116446,
+ "threshold_rule": "(P + C) / 2",
+ "plateau_from_epoch": 100,
+ "escape_window": 5,
+ "mac_threshold": 0.8
+}
