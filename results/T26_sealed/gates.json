@@ -1,0 +1,113 @@
+{
+  "set": "T26_sealed_in",
+  "root": "C:/MyFolder/Individual_Study_Syllabus/GNN_PBSHM/Linkspan_GNN/Linkspan_GNN_OMA_Diff_Exc_t26/data/T26_sealed_in",
+  "param_seed": 20261410,
+  "rec_base": 20261411,
+  "built_utc": "2026-12-01T12:22:50+00:00",
+  "generation_seconds": 532.7,
+  "pass1_seconds": 17.7,
+  "reference_counts": {
+    "population": 5500,
+    "fresh_test": 500,
+    "T5/fresh_test_paperexc": 500,
+    "T24_unseen_in": 500,
+    "T24_unseen_out": 500
+  },
+  "n_reference_keys": 7000,
+  "seed_gate": {
+    "pass": true,
+    "param_seed": 20261410,
+    "rec_base": 20261411,
+    "used_elsewhere": {},
+    "in_known_registry": [],
+    "note": "20261401/20261402 are the EC-18 permutation / bootstrap seeds; 20261340 the EC-29 layouts"
+  },
+  "gates": {
+    "n": 500,
+    "files": {
+      "pass": true,
+      "per_ng": {
+        "2": 125,
+        "3": 125,
+        "4": 125,
+        "5": 125
+      },
+      "manifest_match": true
+    },
+    "loading": {
+      "pass": true,
+      "node_feat_dim": 400,
+      "edge_feat_dim_cpsd_full_orient": 802,
+      "edge_feat_dim_cpsd_full": 800,
+      "labels_orig_equal_v2": true
+    },
+    "labels": {
+      "pass": true,
+      "label_field_failures": [],
+      "cell_test_failures": [],
+      "min_selected_mac": 0.8502758925617571,
+      "reference_files_as_designed": true,
+      "t2_above_b2": 500,
+      "n": 500,
+      "ng2_balcony": 55
+    },
+    "records": {
+      "pass": true,
+      "tol": 1e-05,
+      "n_resimulated": 12,
+      "max_abs_diff": {
+        "x_psd": 2.9534426015942472e-09,
+        "x_psd_row_scale": 7.680726841875089e-10,
+        "edge_attr_cpsd": 5.960464477539063e-08,
+        "edge_attr_cpsd_resonance": 5.960464477539063e-08,
+        "edge_attr_cpsd_full": 5.960464477539063e-08
+      },
+      "seconds": 51.3
+    },
+    "new_structures": {
+      "pass": true,
+      "n_unique_keys": 500,
+      "clashes": []
+    },
+    "ranges": {
+      "pass": true,
+      "violations": []
+    },
+    "pass": true
+  },
+  "candidates": {
+    "n_candidates": 672,
+    "n_accepted": 555,
+    "acceptance_by_ng_within_gen_main_draws": {
+      "2": {
+        "candidates": 185,
+        "accepted": 125,
+        "rate": 0.676
+      },
+      "3": {
+        "candidates": 149,
+        "accepted": 125,
+        "rate": 0.839
+      },
+      "4": {
+        "candidates": 142,
+        "accepted": 125,
+        "rate": 0.88
+      },
+      "5": {
+        "candidates": 134,
+        "accepted": 125,
+        "rate": 0.933
+      }
+    }
+  },
+  "pass": true,
+  "seal": {
+    "pass": true,
+    "n_files": 508,
+    "writable_after": []
+  },
+  "seconds": 96.3,
+  "checked_utc": "2026-12-01T12:32:13+00:00",
+  "note": "SEALED: no network was loaded and no prediction or score computed on this set; to be scored once after the recommended configuration is fixed."
+}

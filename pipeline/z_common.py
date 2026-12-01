@@ -83,7 +83,15 @@ T24_IN_REC_BASE = 20261301
 T24_OUT_PARAM_SEED = 20261302
 T24_OUT_REC_BASE = 20261303
 T24_PER_NG = 125
-T24_PREFIX = {"in": "t24in", "out": "t24out"}
+T24_PREFIX = {"in": "t24in", "out": "t24out", "t26": "t26in"}
+
+# ---------------------------------------------------------------- T26 (second sealed in-range set, 2026-12-01)
+# Same recipe as T24 `in` (z_gen_unseen.py --run t26): 125 per Ng 2-5, in-range, v2 labels, one own record each;
+# new generator and record seed bases.  20261401 / 20261402 are taken (d_ec18_* permutation / bootstrap seeds).
+T26_IN = DATA / "T26_sealed_in"
+T26_RESULTS = RESULTS / "T26_sealed"
+T26_PARAM_SEED = 20261410
+T26_REC_BASE = 20261411
 
 # ---------------------------------------------------------------- the cell test
 XF = np.array([0.05 * k for k in range(1, 21)])

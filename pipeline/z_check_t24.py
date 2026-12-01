@@ -38,7 +38,7 @@ def _params_flat(p: dict) -> dict:
             "balcony_length_mm": p["balcony"]["length_mm"] if p["balcony"]["enable"] else np.nan}
 
 
-def check_set(which: str, keys_other: dict) -> tuple[dict, list[dict]]:
+def check_set(which: str, keys_other: dict, n_expected: int = 500, per_ng_expected: int = 125) -> tuple[dict, list[dict]]:
     import label_sets as LS
     import h_common as H
     root = G.SETS[which]["root"]
@@ -50,7 +50,7 @@ def check_set(which: str, keys_other: dict) -> tuple[dict, list[dict]]:
     import csv
     man = {r["path"]: r for r in csv.DictReader((root / "MANIFEST.tsv").open(encoding="utf-8"), delimiter="\t")}
     man_ok = all(Z.sha256_file(p) == man[f"samples/{p.name}"]["sha256"] for p in paths)
-    out["files"] = {"pass": len(paths) == 500 and all(v == 125 for v in per_ng.values())
+    out["files"] = {"pass": len(paths) == n_expected and all(v == per_ng_expected for v in per_ng.values())
                     and all(p.exists() for p in paths) and man_ok, "per_ng": per_ng, "manifest_match": man_ok}
 
     # loading, as an evaluation would load them (no network)
@@ -135,7 +135,7 @@ def check_set(which: str, keys_other: dict) -> tuple[dict, list[dict]]:
                 continue
             lo, hi = rng[prm]
             inside = lo - 1e-9 <= v <= hi + 1e-9
-            if which == "in" or r["extrap"] is None or r["extrap"]["param"] != prm:
+            if which in G.IN_LIKE or r["extrap"] is None or r["extrap"]["param"] != prm:
                 if not inside:
                     viol.append(f"{r['sample']}:{prm}={v}")
             else:

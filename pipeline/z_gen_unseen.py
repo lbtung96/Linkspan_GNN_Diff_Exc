@@ -5,6 +5,9 @@
     python tools/run_stage.py pipeline/z_gen_unseen.py --run in  --workers 6
     python tools/run_stage.py pipeline/z_gen_unseen.py --run out --workers 6
     python tools/run_stage.py pipeline/z_gen_unseen.py --check                # loading + record checks, no scoring
+    python tools/run_stage.py pipeline/z_gen_unseen.py --run t26 --workers 4   # T26 sealed in-range set (2026-12-01)
+        (the `in` recipe with new seed bases 20261410 / 20261411; --root / --per-ng for a mock; gates in
+        pipeline/z_check_t26.py)
 
 SEALED.  Both sets are scored once, after the training/evaluation protocol is frozen.  This stage never loads a
 network; --check only verifies that the samples load (node 400-d, edge 800-d + orientation, labels) and that
@@ -69,7 +72,10 @@ NG_OFFSET = {2: 0, 3: 125, 4: 250, 5: 375}
 SETS = {
     "in": {"root": Z.T24_IN, "param_seed": Z.T24_IN_PARAM_SEED, "rec_base": Z.T24_IN_REC_BASE},
     "out": {"root": Z.T24_OUT, "param_seed": Z.T24_OUT_PARAM_SEED, "rec_base": Z.T24_OUT_REC_BASE},
+    # T26 (2026-12-01): a second sealed in-range set, the `in` recipe with new seed bases (--run t26)
+    "t26": {"root": Z.T26_IN, "param_seed": Z.T26_PARAM_SEED, "rec_base": Z.T26_REC_BASE},
 }
+IN_LIKE = ("in", "t26")          # in-range sets: same generator path, different seed bases
 OUT_PARAMS = ("L_mm", "dy_mm", "E", "kz_kN_per_m", "nsm_total_mass_tonne", "bottom_x_frac", "balcony_length_mm")
 BAND_FRAC = 0.25
 CHUNK = 48
@@ -239,7 +245,7 @@ def pass1(task: dict) -> dict:
     return out
 
 
-def draw_in(ng_streams: dict, ng: int, cand: int) -> dict:
+def draw_in(ng_streams: dict, ng: int, cand: int, which: str = "in") -> dict:
     """Next candidate of Ng's stream (gen.main's order).  ng_streams[ng] = (rng, n_drawn)."""
     rng, n = ng_streams[ng]
     assert n == cand
@@ -247,10 +253,11 @@ def draw_in(ng_streams: dict, ng: int, cand: int) -> dict:
     try:
         sampled = patched()["sample"](ng, rng)
     except Exception as exc:  # noqa: BLE001
-        return {"set": "in", "ng": ng, "slot": -1, "cand": cand, "pre_reject": f"sampling: {exc}"}
+        return {"set": which, "ng": ng, "slot": -1, "cand": cand, "pre_reject": f"sampling: {exc}"}
     if not patched()["validate"](sampled):
-        return {"set": "in", "ng": ng, "slot": -1, "cand": cand, "pre_reject": "validate"}
-    return {"set": "in", "ng": ng, "slot": -1, "cand": cand, "sampled_json": _gen().to_json(sampled), "extrap": None}
+        return {"set": which, "ng": ng, "slot": -1, "cand": cand, "pre_reject": "validate"}
+    return {"set": which, "ng": ng, "slot": -1, "cand": cand, "sampled_json": _gen().to_json(sampled),
+            "extrap": None}
 
 
 def draw_out(slot_streams: dict, ng: int, slot: int, cand: int) -> dict:
@@ -282,8 +289,8 @@ def run_pass1(which: str, workers: int, per_ng: int, log: list, max_cand: int = 
     """Candidates until `per_ng` accepted per Ng (in) / every slot filled (out).  Returns {(ng, slot): row}."""
     t0 = time.time()
     chosen: dict = {}
-    if which == "in":
-        ss = np.random.SeedSequence(Z.T24_IN_PARAM_SEED).spawn(len(NG_VALUES))
+    if which in IN_LIKE:
+        ss = np.random.SeedSequence(SETS[which]["param_seed"]).spawn(len(NG_VALUES))
         streams = {ng: (np.random.default_rng(s), 0) for ng, s in zip(NG_VALUES, ss)}
         results: dict = {ng: [] for ng in NG_VALUES}          # in draw order
         nxt = {ng: 0 for ng in NG_VALUES}
@@ -297,7 +304,7 @@ def run_pass1(which: str, workers: int, per_ng: int, log: list, max_cand: int = 
             tasks, pre = [], []
             for ng in pending:
                 for _ in range(CHUNK):
-                    c = draw_in(streams, ng, nxt[ng])
+                    c = draw_in(streams, ng, nxt[ng], which)
                     nxt[ng] += 1
                     if nxt[ng] > max_cand:
                         raise RuntimeError(f"Ng {ng}: more than {max_cand} candidates")
@@ -314,7 +321,7 @@ def run_pass1(which: str, workers: int, per_ng: int, log: list, max_cand: int = 
             for ng in NG_VALUES:
                 results[ng].sort(key=lambda r: r["cand"])
             log.extend(res)
-            print(f"[pass1 in] " + "  ".join(f"Ng{ng} {min(n_acc(ng), per_ng)}/{per_ng} of {nxt[ng]}"
+            print(f"[pass1 {which}] " + "  ".join(f"Ng{ng} {min(n_acc(ng), per_ng)}/{per_ng} of {nxt[ng]}"
                                                for ng in NG_VALUES) + f"  ({time.time() - t0:.0f} s)", flush=True)
         for ng in NG_VALUES:
             acc = [r for r in results[ng] if r.get("accepted")][:per_ng]
@@ -509,6 +516,26 @@ def run_set(which: str, workers: int, per_ng: int = Z.T24_PER_NG) -> int:
 def write_readme(which: str) -> None:
     spec = SETS[which]
     root = spec["root"]
+    if which == "t26":
+        lines = ["# T26 sealed in-range test set (SEALED)", "",
+                 "**Sealed.** 500 new in-range structures (125 per Ng 2-5), generated 2026-12-01 because T24_unseen_in "
+                 "was scored more than once. No network has been loaded or scored on this set; it is scored once, "
+                 "after the recommended model and edge input are fixed. Do not use it for model selection, tuning or "
+                 "any intermediate check.", "",
+                 "Written by `pipeline/z_gen_unseen.py --run t26` (the T24 `in` recipe, new seed bases); gates by "
+                 "`pipeline/z_check_t26.py`, `results/T26_sealed/`.", "",
+                 f"- structures: parameter seed {spec['param_seed']}, `SeedSequence({spec['param_seed']}).spawn(4)`, "
+                 "one stream per Ng, gen.main's draw order",
+                 f"- records: one per structure, `SeedSequence([{spec['rec_base']}, idx])`, white uncorrelated support "
+                 "excitation, 60 s, all 15 FE modes, 1.5-20 Hz bandpass (the path of data/T13 and T24)",
+                 "- labels: Ng = 2 balcony decks matched against `ref_modes_Ng2_Balcony_v2.npz` (T23); the others "
+                 "against the production templates; every selected MAC >= 0.85. Labels are v2-native: label_set "
+                 "'orig' and 'v2' read the same values.",
+                 "- files: `samples/t26in_<idx>_Ng<ng>_phase1_gnn.npz` (Ng 2 -> 0-124, 3 -> 125-249, 4 -> 250-374, "
+                 "5 -> 375-499), `test.txt`, `summary.csv`, `candidates.csv`, `chosen.json`, "
+                 "`generation_config.json`, `MANIFEST.tsv` (SHA-256 of every file). Read-only."]
+        (root / "README.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return
     lines = [f"# T24 unseen test set: {which}-range (SEALED)", "",
              "**Sealed.** These 500 structures are scored once, after the training and evaluation protocol is frozen "
              "(epochs, seeds, checkpoint rule, label set). No network has been scored on them. Do not use them for "
@@ -593,15 +620,22 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--pilot", choices=["in", "out", "ng6"])
-    g.add_argument("--run", choices=["in", "out"])
+    g.add_argument("--run", choices=["in", "out", "t26"])
     g.add_argument("--check", action="store_true")
     ap.add_argument("--n", type=int, default=4)
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--root", default=None, help="--run t26 only: output folder (default data/T26_sealed_in); "
+                    "a mock goes to data/T26_sealed_in_mock")
+    ap.add_argument("--per-ng", type=int, default=Z.T24_PER_NG, help="--run t26 only: structures per Ng (mock: 2)")
     a = ap.parse_args()
     if not Z.TEMPLATE_V2.exists():
         raise SystemExit("ref_modes_Ng2_Balcony_v2.npz missing: pipeline/z_relabel.py --template")
     if a.pilot:
         return pilot(a.pilot, a.n, a.workers)
+    if a.run == "t26":
+        if a.root:
+            SETS["t26"]["root"] = Path(a.root).resolve()
+        return run_set("t26", a.workers, a.per_ng)
     if a.run:
         return run_set(a.run, a.workers)
     import z_check_t24

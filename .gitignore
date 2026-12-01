@@ -41,3 +41,6 @@ results/T22_excitation_study/fdd_rows.csv.gz
 # EC-29 random-layout per-structure table (kept on this machine; checksum in the folder's LOCAL_TABLES.tsv) and its resumable parts
 results/T25_downstream/sparse_ec29/**/random/per_sample_random.csv.gz
 results/T25_downstream/sparse_ec29/**/random/_parts/
+results/T26_ablation/_mock/
+results/T26_ablation/**/preds/
+results/T26_ablation/**/per_sample.csv.gz
