@@ -63,6 +63,20 @@ Start with [README.md](README.md) and [pipeline/README.md](pipeline/README.md).
    `tools/reproduce.py` for the tasks it touches (or say why not); say which numbers moved and by how much;
    update PROVENANCE.md if what reproduces changed; commit with the numbers in the message.
 
+10. **This folder is the one home of the pipeline.** Every run, log, data set and result ends up here, on
+    `main`. A git worktree beside it (e.g. `..\Linkspan_GNN_OMA_Diff_Exc_<task>`) or a clone on another computer
+    (the desktop, `manifest/E_remote_desktop_2026-12-01.md`) is temporary. When its task ends, do four things:
+    - merge its branch into `main`;
+    - move its gitignored outputs (`runs/`, `logs/`, per-structure tables, `preds/`) into this folder, with no
+      overwrites, checking `LOCAL_TABLES.tsv` checksums;
+    - commit or hand over any uncommitted edits;
+    - remove it (`git worktree remove`, then delete the branch).
+
+    Worktrees here link `runs/`, `data/` and the other gitignored input folders to this folder with junctions.
+    Remove every junction with `rmdir` (it removes the link only) before deleting a worktree: a recursive delete
+    through a junction deletes its target. Never write the desktop's address or login into a tracked file; use
+    placeholders.
+
 ---
 
 ## What the pipeline is (since 2026-11-24; protocol decided 2026-11-26, T23 to T25)
