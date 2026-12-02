@@ -5,9 +5,9 @@
   "graphsage": 0.0920562236324737
  },
  "n_no_edge_runs": 6,
- "converged_C": 0.00950649383594282,
- "n_converged_runs": 58,
- "threshold_T": 0.052263005455116446,
+ "converged_C": 0.009954118914902211,
+ "n_converged_runs": 101,
+ "threshold_T": 0.05248681799459614,
  "threshold_rule": "(P + C) / 2",
  "plateau_from_epoch": 100,
  "escape_window": 5,

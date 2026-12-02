@@ -27,13 +27,15 @@ public) after a co-author review found two defects:
 | Records | one own record per training structure (60 s, white uncorrelated support excitation), `SeedSequence([base, idx])` |
 | Network, loss | EdgeGATConv, edges coherency + orientation (802-d), sign-invariant shape loss + 0.25 × frequency MSE, 2 CPU threads |
 | Main network | N = 2000 (1700 train / 300 validation, `data/splits_v2` draw 0), 5000 epochs, seeds 123–125; checkpoint = best total validation loss |
-| Test sets | **T24** sealed unseen synthetic sets (500 in range, 500 outside range), scored once on 2026-11-28 (`results/T24_unseen_test/`); `paper_varexc` for continuity only |
+| Test sets | **T24** unseen synthetic sets (500 in range, 500 outside range), sealed and scored once on 2026-11-28 (`results/T24_unseen_test/`), an ordinary test set since 2026-12-01; **T26** sealed in-range set (500, `results/T26_sealed/`), unopened until the recommended configuration is fixed; `paper_varexc` for continuity |
 | Downstream analyses | **T25** (`results/T25_downstream/`): population sweep N = 100 to 5000, edge-input ablation (EC-04), sparse measurement and the sensor-mask arms (EC-30), real-bridge zero-shot and gap decomposition, leave-one-bridge-out fine-tuning, robustness to excitation changes, admission-rule analysis (EC-18) |
+| Model and edge input | **T26** (`results/T26_ablation/`): EdgeGATConv and GraphSAGE x 8 edge inputs at N = 2000, an N test (400 / 1000 / 2000 x 5 seeds), seed vs split, and why some runs do not identify the torsion modes |
 
-Sealed in-range result (mean MAC over modes, frequency MAE): main network 0.971 / 0.151 Hz; outside the training
-ranges 0.953 / 0.236 Hz; on the nine real bridges zero-shot against SSI 0.521 (0.653 after fine-tuning). Torsion
-fails to train in many runs at N ≤ 800 (validation detects it). Details, caveats and the stage list:
-[results/T25_downstream/README.md](results/T25_downstream/README.md).
+T24 in-range result (mean MAC over modes, frequency MAE; scored sealed on 2026-11-28): main network 0.971 / 0.151 Hz;
+outside the training ranges 0.953 / 0.236 Hz; on the nine real bridges zero-shot against SSI 0.521 (0.653 after
+fine-tuning). Many runs at small N do not identify the torsion modes; validation shows it (T26). Details, caveats
+and the stage list: [results/T25_downstream/README.md](results/T25_downstream/README.md),
+[results/T26_ablation/README.md](results/T26_ablation/README.md).
 
 ## Layout
 

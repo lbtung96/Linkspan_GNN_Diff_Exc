@@ -255,6 +255,8 @@ no network was loaded on them before. Re-scoring them is reproducible (below) bu
 evaluation; a new claim that needs an unseen set needs a new one. The in-range set was scored a second time on
 2026-11-30, for the architecture comparison (`score/T24_unseen_in_arch`): 15 networks whose design (model, edge
 inputs, N, epochs, seeds, checkpoint rule) was fixed before they were scored. Nothing was chosen from those scores.
+On 2026-12-01 the user made T24 an ordinary test set (T26 has its own sealed set); it was scored a third time on
+2026-12-01/02 for T26's 71 new networks (`results/T26_ablation/score/T24_unseen_in_t26*`).
 
 **T25 downstream re-run, what reproduces (2026-11-26 to 28).** `pipeline/d_*.py`, `results/T25_downstream/`; 104
 networks in `runs/T25` (main N = 2000 x 5000 epochs, the N = 100 to 5000 sweep, EC-04 ablations, zero-amplitude
@@ -295,3 +297,37 @@ identical before and after, by the `signinv` path retrained bit-identical for 5 
   (`ls runs/T25`) and compare the checksums.
 - **Not carried by this repository.** The networks, `data/T25_*`, `data/splits_v2` and `data/labels_v2` are not in
   git (DATA.md).
+
+**T26 model x edge input and torsion identification, what reproduces (2026-12-01 to 02).** `pipeline/t26_*.py`,
+the T26 parts of `pipeline/d_*.py`, `results/T26_ablation/`, `results/T26_sealed/`. 71 new networks are in
+`runs/T26`:
+- 30 grid runs;
+- 33 N-test jobs, of which 21 are new (12 are T25 runs reused as the identical job);
+- 8 seed-vs-split runs.
+
+Library and stage edits are additive:
+- new edge modes `cpsd_real`, `cpsd_mag` and their `_orient` variants;
+- `Job.extra` keys `split_draw` / `training_seed` / `t26_kind` recorded in `config.json` and `run_summary.json`;
+- `d_score` / `d_decomp --results T26`;
+- `d_score.val_curve` reads a recorded split draw;
+- `d_train --collect` on `runs/T26`;
+- `check_resume` reads GraphSAGE's `phase1_dir` / `n_epoch`; it had refused to resume any partial GraphSAGE run.
+
+Pre-existing jobs are unchanged (`results/T26_ablation/train/t26_gates.json`).
+- **Bit for bit.** Scoring and real-bridge decomposition from the stored networks at 2 threads (`d_score`,
+  `d_decomp`, `t26_torsion`, `t26_figures`).
+- **Trained on two computers.**
+  - The N test and seed vs split trained on the laptop (i7-13700H) from `d7a678d`.
+  - The grid trained on the desktop NTNU01219 (i9-11900F) from `d7a678d`. Its `d_train.py` was replaced by
+    `9b33878`'s at 23:15 on 2026-12-01; that is a launch-check fix only, the training path is unchanged.
+  - Both use torch 2.3.0+cpu and dgl 2.2.1.
+  - Eleven grid runs were stopped and resumed from `checkpoints/resume.pt`, which holds every RNG state. On CPU
+    the continuation is bit-identical to an uninterrupted run (`s3_check_trainer.py`).
+  - The 30 grid run folders were copied back and every file matched on SHA-256 (390 files).
+  - Desktop runs are not retrain-verified here: a laptop retrain may differ in the last float bits. Their
+    `config.json` holds desktop paths, which `d_score.val_files` maps to `data/`.
+  - Train times of the two machines are not comparable. For about one hour the desktop ran 11 trainings at once.
+- **Sealed set.** `data/T26_sealed_in`: 500 in-range structures, seed bases 20261410 / 20261411, gates in
+  `results/T26_sealed/gates.json`. No network has been loaded on it.
+- **Local only.** `results/T26_ablation/**/per_sample.csv.gz` and `**/preds/`; checksums in
+  `results/T26_ablation/LOCAL_TABLES.tsv`.

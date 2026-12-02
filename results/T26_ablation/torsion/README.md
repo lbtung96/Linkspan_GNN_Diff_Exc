@@ -1,15 +1,15 @@
 # T26 - torsion identification across training runs
 
-Written by `pipeline/t26_torsion.py` (do not edit by hand).  Runs: every EdgeGATConv / GraphSAGE run under runs\T25 trained on v2 labels (mock / gate runs skipped).
+Written by `pipeline/t26_torsion.py` (do not edit by hand).  Runs: every EdgeGATConv / GraphSAGE run under runs\T25, runs\T26 trained on v2 labels (mock / gate runs skipped).
 
-**104 runs; torsion identified in 61, not identified in 43.**  Runs that do not identify torsion are a result: they are counted, shown and kept in every mean; nothing is excluded or replaced.
+**179 runs; torsion identified in 104, not identified in 75.**  Runs that do not identify torsion are a result: they are counted, shown and kept in every mean; nothing is excluded or replaced.
 
 ## Thresholds (measured on these runs)
 
 * MAC rule: validation T1 and T2 MAC >= 0.8 (fixed).
 * No-torsion plateau P = 0.0950 (median over 6 no-edge runs of their median validation shape loss from epoch 100; by model: edgegat 0.0993, graphsage 0.0921).
-* Converged level C = 0.0095 (median minimum validation shape loss of the 58 torsion-identified 1000-epoch runs).
-* Escape threshold T = 0.0523 ((P + C) / 2); escape epoch = first epoch whose 5-epoch trailing median validation shape loss is below T.
+* Converged level C = 0.0100 (median minimum validation shape loss of the 101 torsion-identified 1000-epoch runs).
+* Escape threshold T = 0.0525 ((P + C) / 2); escape epoch = first epoch whose 5-epoch trailing median validation shape loss is below T.
 
 ## Definitions
 
@@ -72,30 +72,45 @@ Written by `pipeline/t26_torsion.py` (do not edit by hand).  Runs: every EdgeGAT
 
 | model | edge input | N | epochs | loss | node | pool | identified k/n | not identified (seed/draw) |
 |---|---|---:|---:|---|---|---|---:|---|
+| edgegat | cpsd_full | 2000 | 1000 | signinv | psd | T25_pool5000 | 0/3 | s123/d0;s124/d1;s125/d2 |
 | edgegat | cpsd_full_orient | 100 | 1000 | signinv | psd | T25_pool5000 | 1/8 | s123/d0;s125/d2;s126/d3;s127/d4;s128/d5;s129/d6;s130/d7 |
 | edgegat | cpsd_full_orient | 100 | 1000 | signinv_amp | psd | T25_pool5000 | 0/1 | s125/d2 |
 | edgegat | cpsd_full_orient | 200 | 1000 | signinv | psd | T25_pool5000 | 1/8 | s124/d1;s125/d2;s126/d3;s127/d4;s128/d5;s129/d6;s130/d7 |
 | edgegat | cpsd_full_orient | 200 | 1000 | signinv_amp | psd | T25_pool5000 | 0/2 | s124/d1;s125/d2 |
 | edgegat | cpsd_full_orient | 400 | 1000 | signinv | psd | T25_pool5000 | 4/8 | s124/d1;s126/d3;s127/d4;s129/d6 |
 | edgegat | cpsd_full_orient | 400 | 1000 | signinv_amp | psd | T25_pool5000 | 0/1 | s124/d1 |
-| edgegat | cpsd_full_orient | 600 | 1000 | signinv | psd | T25_pool5000 | 5/8 | s123/d0;s126/d3;s130/d7 |
+| edgegat | cpsd_full_orient | 600 | 1000 | signinv | psd | T25_pool5000 | 10/16 | s123/d0;s123/d4;s126/d0;s126/d3;s127/d0;s130/d7 |
 | edgegat | cpsd_full_orient | 600 | 1000 | signinv_amp | psd | T25_pool5000 | 0/1 | s123/d0 |
 | edgegat | cpsd_full_orient | 800 | 1000 | signinv | psd | T25_pool5000 | 7/8 | s128/d5 |
 | edgegat | cpsd_full_orient | 1000 | 1000 | signinv | psd | T25_pool5000 | 8/8 | - |
-| edgegat | cpsd_full_orient | 2000 | 1000 | signinv | psd | T25_pool5000 | 3/3 | - |
+| edgegat | cpsd_full_orient | 2000 | 1000 | signinv | psd | T25_pool5000 | 5/5 | - |
 | edgegat | cpsd_full_orient | 2000 | 1000 | signinv | psd | T25_mask/pool0 | 3/3 | - |
 | edgegat | cpsd_full_orient | 2000 | 1000 | signinv | psd_mask | T25_mask/pool0 | 3/3 | - |
 | edgegat | cpsd_full_orient | 2000 | 5000 | signinv | psd | T13/trainval_N2000 | 3/3 | - |
-| edgegat | cpsd_full_orient | 5000 | 1000 | signinv | psd | T25_pool5000 | 3/3 | - |
+| edgegat | cpsd_full_orient | 5000 | 1000 | signinv | psd | T25_pool5000 | 5/5 | - |
+| edgegat | cpsd_mag | 2000 | 1000 | signinv | psd | T25_pool5000 | 0/3 | s123/d0;s124/d1;s125/d2 |
 | edgegat | cpsd_mag_orient | 600 | 1000 | signinv | psd | T25_pool5000 | 0/3 | s123/d0;s124/d1;s125/d2 |
 | edgegat | cpsd_mag_orient | 600 | 1000 | signinv_amp | psd | T25_pool5000 | 0/3 | s123/d0;s124/d1;s125/d2 |
 | edgegat | cpsd_mag_orient | 1000 | 1000 | signinv | psd | T25_pool5000 | 0/3 | s123/d0;s124/d1;s125/d2 |
+| edgegat | cpsd_mag_orient | 2000 | 1000 | signinv | psd | T25_pool5000 | 0/3 | s123/d0;s124/d1;s125/d2 |
+| edgegat | cpsd_real | 2000 | 1000 | signinv | psd | T25_pool5000 | 0/3 | s123/d0;s124/d1;s125/d2 |
 | edgegat | cpsd_real_orient | 600 | 1000 | signinv | psd | T25_pool5000 | 3/3 | - |
 | edgegat | cpsd_real_orient | 1000 | 1000 | signinv | psd | T25_pool5000 | 3/3 | - |
+| edgegat | cpsd_real_orient | 2000 | 1000 | signinv | psd | T25_pool5000 | 3/3 | - |
+| edgegat | geom_orient | 400 | 1000 | signinv | psd | T25_pool5000 | 5/5 | - |
 | edgegat | geom_orient | 600 | 1000 | signinv | psd | T25_pool5000 | 3/3 | - |
-| edgegat | geom_orient | 1000 | 1000 | signinv | psd | T25_pool5000 | 3/3 | - |
-| edgegat | geom_orient | 2000 | 1000 | signinv | psd | T25_pool5000 | 3/3 | - |
+| edgegat | geom_orient | 1000 | 1000 | signinv | psd | T25_pool5000 | 5/5 | - |
+| edgegat | geom_orient | 2000 | 1000 | signinv | psd | T25_pool5000 | 5/5 | - |
 | edgegat | zero | 2000 | 1000 | signinv | psd | T25_pool5000 | 0/3 | s123/d0;s124/d1;s125/d2 |
-| graphsage | cpsd_full_orient | 2000 | 1000 | signinv | psd | T25_pool5000 | 2/3 | s123/d0 |
-| graphsage | geom_orient | 2000 | 1000 | signinv | psd | T25_pool5000 | 3/3 | - |
+| graphsage | cpsd_full | 2000 | 1000 | signinv | psd | T25_pool5000 | 0/3 | s123/d0;s124/d1;s125/d2 |
+| graphsage | cpsd_full_orient | 400 | 1000 | signinv | psd | T25_pool5000 | 2/5 | s123/d0;s124/d1;s126/d3 |
+| graphsage | cpsd_full_orient | 1000 | 1000 | signinv | psd | T25_pool5000 | 3/5 | s124/d1;s125/d2 |
+| graphsage | cpsd_full_orient | 2000 | 1000 | signinv | psd | T25_pool5000 | 4/5 | s123/d0 |
+| graphsage | cpsd_mag | 2000 | 1000 | signinv | psd | T25_pool5000 | 0/3 | s123/d0;s124/d1;s125/d2 |
+| graphsage | cpsd_mag_orient | 2000 | 1000 | signinv | psd | T25_pool5000 | 3/3 | - |
+| graphsage | cpsd_real | 2000 | 1000 | signinv | psd | T25_pool5000 | 0/3 | s123/d0;s124/d1;s125/d2 |
+| graphsage | cpsd_real_orient | 2000 | 1000 | signinv | psd | T25_pool5000 | 2/3 | s124/d1 |
+| graphsage | geom_orient | 400 | 1000 | signinv | psd | T25_pool5000 | 3/5 | s123/d0;s124/d1 |
+| graphsage | geom_orient | 1000 | 1000 | signinv | psd | T25_pool5000 | 5/5 | - |
+| graphsage | geom_orient | 2000 | 1000 | signinv | psd | T25_pool5000 | 5/5 | - |
 | graphsage | zero | 2000 | 1000 | signinv | psd | T25_pool5000 | 0/3 | s123/d0;s124/d1;s125/d2 |

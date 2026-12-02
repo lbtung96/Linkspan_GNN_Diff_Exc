@@ -30,7 +30,7 @@ Start with [README.md](README.md) and [pipeline/README.md](pipeline/README.md).
 3. **Never write into a hard-linked data set.** The population (`data/population/`), the own-record sets
    (`data/T11`, `T13`, `T17`, `data/T5/fresh_test*`), `data/field_inputs_v2/` and `data/legacy_preP/`
    are hard links to the archive's files, marked read-only. `data/T25_pool5000/` (2000 files hard-linked to T13, 3000
-   own), `data/T25_mask/` and the sealed `data/T24_unseen_in/`, `data/T24_unseen_out/` are read-only too. A stage that rewrote one in place would change the
+   own), `data/T25_mask/`, the sealed `data/T26_sealed_in/` and `data/T24_unseen_in/`, `data/T24_unseen_out/` are read-only too. A stage that rewrote one in place would change the
    archive too; that is why they are read-only. New data goes to new folders. Re-simulation checks compare in
    memory (`tools/verify_records.py`). **`data/T20` was removed on 2026-11-25** (21.8 GB, from both repositories;
    training on deck/walker excitation brought no benefit). The T20 networks, code, results and the hash rows
@@ -74,27 +74,33 @@ Start with [README.md](README.md) and [pipeline/README.md](pipeline/README.md).
 | Network | EdgeGATConv, edges `cpsd_full_orient` = 800-d complex coherency + 2-d orientation (802-d) |
 | Loss | sign-invariant shape loss + 0.25 × frequency MSE (`Job(shape_loss="signinv")`) |
 | Main network | T25: N = 2000 (1700 train / 300 validation, `data/splits_v2` draw 0), 5000 epochs, seeds 123–125, checkpoint = best total validation loss (`best_model`, chosen on validation). T17 (1000 epochs, four records) is superseded |
-| Test sets | T24 sealed unseen sets (`data/T24_unseen_in` / `_out`, 500 each), **scored once on 2026-11-28**; `paper_varexc` is continuity only (it chose designs up to T22) |
+| Test sets | **T26 sealed in-range set** (`data/T26_sealed_in`, 500, built 2026-12-01): no network is loaded on it until the user fixes the recommended configuration; then it is scored once. T24 (`data/T24_unseen_in` / `_out`, 500 each; scored once on 2026-11-28, again 2026-11-30) is an **ordinary test set since 2026-12-01**. Choices are made on validation + `paper_varexc` |
 | Downstream | T25: sweep N = 100–5000, EC-04 edge inputs, sparse measurement, two sensor-mask arms (`mask`, `maskflag`; N = 2000, 1000 epochs), real bridges, fine-tuning, robustness, EC-18 |
 | Field inputs | `data/field_inputs_v2` only (Phase P: loggers x40131 / x40133 in SSI order) |
 
 **Decided:** the above, and that the checkpoint rule is best total validation loss. **Still open:** the population was
 admitted with the original Ng = 2 balcony template (the relabel is label-only; the v2 template would admit 70 of the
 444 rejected decks, EC-18), and the sealed sets' Ng = 2 balcony decks were filtered by v2 (T24 README). Do not call
-anything a new unseen result without a new unseen set. Results: `results/T25_downstream/README.md`.
+anything a new unseen result without a new unseen set. Results: `results/T25_downstream/README.md`; model x edge
+input and torsion identification (T26): `results/T26_ablation/README.md`.
 
 ## Things that are easy to get wrong
 
-- **Torsion fails to train in many runs at N <= 800** (T1 or T2 MAC < 0.8; 8/8 runs at N = 100, 1/8 at N = 800, 0 from
-  N = 1000). Validation detects it (failed runs 0.62–0.76 on their own validation sets): look at per-mode MAC
-  before quoting a mean.
-- **`d_score` and `d_decomp` rewrite their output folder:** always pass every network (`ls runs/T25`).
+- **Torsion is not identified in many runs at small N** (validation T1 or T2 MAC < 0.8; EdgeGATConv 802-d: 7/8 runs at
+  N = 100, 1/8 at N = 800, none from N = 1000; GraphSAGE coherency + orientation still 1/5 at N = 2000). It is a
+  result, not a fault (user, 2026-12-01): count it, show it, keep it in every mean, never exclude or replace a seed.
+  Whether a run escapes the no-torsion plateau depends on the seed-split pair (T26). Look at per-mode MAC before
+  quoting a mean; `pipeline/t26_torsion.py` tabulates it for every run.
+- **`d_score` and `d_decomp` rewrite their output folder:** always pass every network of that folder (`ls runs/T25`;
+  T26 networks go to `results/T26_ablation` with `--results T26` and their own `--tag`).
 - **Per-structure tables are local-only** (gitignored, never pushed): T25 `per_sample.csv.gz` (152 MB), T21/T22
   `*per_sample*` and T22 `fdd_rows.csv.gz` (25 MB). Checksums in each folder's `LOCAL_TABLES.tsv`; T25's regenerate
   by re-running `d_score` / `d_sparse` / `d_robust`. New per-structure tables follow the same rule.
 - **Never edit `pipeline/d_common.py`, `d_train.py` or a library module while `d_train --launch` is running:** each new
   training subprocess imports the files on disk.
-- **The T24 sets are sealed.** Do not use them for any choice (epochs, seeds, checkpoint, design); they were scored once.
+- **The T26 set is sealed.** Load no network on `data/T26_sealed_in` until the user fixes the recommended configuration;
+  then score it once. T24 is an ordinary test set since 2026-12-01, but no choice (epochs, seeds, checkpoint, design)
+  is made on it.
 
 - **The sign-invariant loss and the best-validation rule.** The checkpoint is chosen on the total validation
   loss; the frequency head overfits, so one orientation run picked epoch 92. A shape-only rule is an open

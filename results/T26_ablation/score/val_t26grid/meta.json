@@ -1,0 +1,59 @@
+{
+  "test_set": "val",
+  "nets": [
+    "t26_grid_gat_coh_N2000_s123",
+    "t26_grid_gat_coh_N2000_s124",
+    "t26_grid_gat_coh_N2000_s125",
+    "t26_grid_gat_real_N2000_s123",
+    "t26_grid_gat_real_N2000_s124",
+    "t26_grid_gat_real_N2000_s125",
+    "t26_grid_gat_mag_N2000_s123",
+    "t26_grid_gat_mag_N2000_s124",
+    "t26_grid_gat_mag_N2000_s125",
+    "t26_grid_gat_realorient_N2000_s123",
+    "t26_grid_gat_realorient_N2000_s124",
+    "t26_grid_gat_realorient_N2000_s125",
+    "t26_grid_gat_magorient_N2000_s123",
+    "t26_grid_gat_magorient_N2000_s124",
+    "t26_grid_gat_magorient_N2000_s125",
+    "t26_grid_sage_coh_N2000_s123",
+    "t26_grid_sage_coh_N2000_s124",
+    "t26_grid_sage_coh_N2000_s125",
+    "t26_grid_sage_real_N2000_s123",
+    "t26_grid_sage_real_N2000_s124",
+    "t26_grid_sage_real_N2000_s125",
+    "t26_grid_sage_mag_N2000_s123",
+    "t26_grid_sage_mag_N2000_s124",
+    "t26_grid_sage_mag_N2000_s125",
+    "t26_grid_sage_realorient_N2000_s123",
+    "t26_grid_sage_realorient_N2000_s124",
+    "t26_grid_sage_realorient_N2000_s125",
+    "t26_grid_sage_magorient_N2000_s123",
+    "t26_grid_sage_magorient_N2000_s124",
+    "t26_grid_sage_magorient_N2000_s125"
+  ],
+  "ckpts": [
+    "best_model",
+    "best_shape_model",
+    "last_model"
+  ],
+  "label_set": "v2",
+  "n_structures": 769,
+  "n_dropped_no_label": 0,
+  "dropped_no_label": {},
+  "node_modes": [
+    "psd"
+  ],
+  "torch_threads": 2,
+  "bootstrap": {
+    "unit": "test structure",
+    "stratum": "Ng",
+    "replicates": 2000,
+    "seed": 20261226,
+    "interval": "percentile 95 %"
+  },
+  "seed_spread": "SD ddof 1 over the training seeds of each group (seed_table.csv), separate from the bootstrap",
+  "notes": [],
+  "mock": false,
+  "wall_s": 89.9
+}

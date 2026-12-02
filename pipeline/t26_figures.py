@@ -366,7 +366,7 @@ def fig_torsion_share(rows, out_dir: Path) -> None:
     for r in rr:
         series.setdefault((r["model"], r["edge"]), {}).setdefault(int(r["N"]), []).append(_b(r["torsion_identified"]))
     with F.default_style(), plt.style.context("default"):
-        fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.2), gridspec_kw={"width_ratios": [1.35, 1.0]})
+        fig, axes = plt.subplots(1, 2, figsize=(11.0, 5.2), gridspec_kw={"width_ratios": [1.35, 1.0]})
         ax = axes[0]
         keys = sorted(series, key=lambda k: (k[0], [e for e, _ in EDGE_COLS].index(k[1]) if k[1] in EDGE_LABEL else 99))
         multi = [k for k in keys if len(series[k]) > 1]
@@ -388,7 +388,7 @@ def fig_torsion_share(rows, out_dir: Path) -> None:
         ax.set_xlabel("training population N", fontsize=9); ax.set_ylabel("share of runs with torsion identified", fontsize=9)
         ax.set_title("(a) torsion identified vs N (labels: identified k / n runs)", fontsize=9, loc="left")
         F.style_axes(ax); ax.tick_params(labelsize=8)
-        ax.legend(fontsize=7, frameon=False, loc="center right")
+        ax.legend(fontsize=7, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.27), ncol=2)   # below: no data covered
         # (b) every model x input at N = 2000
         ax = axes[1]
         cells = [(mo, ed) for mo, _ in MODELS for ed, _ in EDGE_COLS]
@@ -406,9 +406,9 @@ def fig_torsion_share(rows, out_dir: Path) -> None:
         ax.set_xlabel("share of runs with torsion identified", fontsize=9)
         ax.set_title("(b) N = 2000, every model x edge input", fontsize=9, loc="left")
         F.style_axes(ax); ax.tick_params(labelsize=7.5)
-        fig.text(0.5, -0.02, "Torsion identified = validation T1 and T2 MAC >= 0.8 (best_model).  1000 epochs, one excitation "
+        fig.text(0.5, 0.005, "Torsion identified = validation T1 and T2 MAC >= 0.8 (best_model).  1000 epochs, one excitation "
                  "record per structure, sign-invariant loss.", ha="center", fontsize=7.5, color=F.AXIS_COLOR)
-        fig.tight_layout()
+        fig.tight_layout(rect=(0, 0.04, 1, 1))          # the legend under (a) is inside the layout; the note sits below it
         F.save(fig, out_dir, "fig_torsion_share")
 
 
@@ -514,8 +514,9 @@ def main() -> int:
     ap.add_argument("--out", type=Path, default=FIG)
     ap.add_argument("--torsion", action="store_true", help="also redraw the torsion figures from results/T26_ablation/torsion")
     a = ap.parse_args()
-    dd = a.decomp_dirs or sorted(p for root in (REPO / "results" / "T25_downstream", REPO / "results" / "T26_ablation")
-                                 if root.is_dir() for p in root.glob("decomp*") if p.is_dir())
+    dd = [p if p.is_absolute() else REPO / p for p in a.decomp_dirs] if a.decomp_dirs else \
+        sorted(p for root in (REPO / "results" / "T25_downstream", REPO / "results" / "T26_ablation")
+               if root.is_dir() for p in root.glob("decomp*") if p.is_dir())
     for s in a.sets:
         summ = fig_grid(s, a.score_roots, a.run_roots, set(a.seeds), a.out)
         fig_grid_summary(s, summ, dd, a.out)
