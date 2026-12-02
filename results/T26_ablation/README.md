@@ -154,11 +154,14 @@ The `_t26n` and `_t26arch` scorings are the same commands, with the 41 `runs/T26
 the 15 `t25_arch_*` runs. Per-structure tables (`*/per_sample.csv.gz`) are local only; checksums are in
 `LOCAL_TABLES.tsv`.
 
-## Open
+## Decisions and open points
 
-- Which columns go into the paper, and the framing: GraphSAGE + orientation equals EdgeGATConv on synthetic data
-  but not on real bridges.
-- Whether coherency stays in the paper. Its gain over orientation is small on (a) and (b), absent on (c), and it
-  costs torsion identification at N ≤ 600.
-- Whether N ≤ 200, where most runs reach only partial torsion MAC, is reported as a separate regime.
-- `data/T26_sealed_in` is scored once, after the recommended configuration is fixed.
+The user decided on 2026-12-02:
+- the paper's model x edge-input figure shows 2 models x 3 inputs (none, coherency, orientation);
+- the paper leads with GraphSAGE + orientation, and uses EdgeGATConv for the real bridges;
+- coherency stays, as a hypothesis tested (phase information) that orientation's left/right cue answers;
+- N ≤ 200 is not a separate regime;
+- the sealed T26 set stays unscored until the framing is settled.
+
+The paper's open points (framing, which coherency column, the main network, the sealed scoring) are kept in
+[`docs/PAPER_DECISIONS.md`](../../docs/PAPER_DECISIONS.md).

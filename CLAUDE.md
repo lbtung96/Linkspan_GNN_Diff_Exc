@@ -96,7 +96,9 @@ Start with [README.md](README.md) and [pipeline/README.md](pipeline/README.md).
 admitted with the original Ng = 2 balcony template (the relabel is label-only; the v2 template would admit 70 of the
 444 rejected decks, EC-18), and the sealed sets' Ng = 2 balcony decks were filtered by v2 (T24 README). Do not call
 anything a new unseen result without a new unseen set. Results: `results/T25_downstream/README.md`; model x edge
-input and torsion identification (T26): `results/T26_ablation/README.md`.
+input and torsion identification (T26): `results/T26_ablation/README.md`. **The user's decisions for the new paper,
+and every point still open (framing, main network, the sealed T26 scoring): `docs/PAPER_DECISIONS.md`. Read it
+before any paper or framing work, and add a dated line when the user decides something.**
 
 ## Things that are easy to get wrong
 
