@@ -321,7 +321,7 @@ Pre-existing jobs are unchanged (`results/T26_ablation/train/t26_gates.json`).
 - **Trained on two computers.**
   - The N test and seed vs split trained on the laptop (i7-13700H) from `d7a678d`.
   - The grid trained on the desktop NTNU01219 (i9-11900F) from `d7a678d`. Its `d_train.py` was replaced by
-    `9b33878`'s at 23:15 on 2026-12-01; that is a launch-check fix only, the training path is unchanged.
+    `6f89219`'s at 23:15 on 2026-12-01 (that commit was `9b33878` before the 2026-12-02 history rewrite, which changed only the trip record); that is a launch-check fix only, the training path is unchanged.
   - Both use torch 2.3.0+cpu and dgl 2.2.1.
   - Eleven grid runs were stopped and resumed from `checkpoints/resume.pt`, which holds every RNG state. On CPU
     the continuation is bit-identical to an uninterrupted run (`s3_check_trainer.py`).
