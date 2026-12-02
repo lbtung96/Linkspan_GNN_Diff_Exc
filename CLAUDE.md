@@ -114,6 +114,14 @@ before any paper or framing work, and add a dated line when the user decides som
   by re-running `d_score` / `d_sparse` / `d_robust`. New per-structure tables follow the same rule.
 - **Never edit `pipeline/d_common.py`, `d_train.py` or a library module while `d_train --launch` is running:** each new
   training subprocess imports the files on disk.
+- **Two FE solvers; only the population one is used here.** The FE twins and the "FE target" frequencies and shapes
+  in this repository come from the population-generation solver (`grid_modal_Kinematic_MPC.py`: generic default E,
+  rho, support springs and sections; only geometry and added mass are set per bridge). They are not calibrated to the
+  field (Hellesylt B1 is 5.42 Hz there). The user has a separate, FEMU-updated "Polished python FE solver" outside this
+  repository (Hellesylt B1 3.478 Hz). Decision 2026-11-25: SSI results are not compared with the FEMU-updated model
+  within the GNN identification framework. Real-bridge scores stay "vs SSI" and "vs FE target from the population
+  solver"; never bring the polished solver's frequencies or shapes into a GNN comparison. When quoting an FE-vs-SSI
+  gap (e.g. the 2.24 Hz mean over 9 bridges x 4 modes), say it is the generic population solver's.
 - **The T26 set is sealed.** Load no network on `data/T26_sealed_in` until the user fixes the recommended configuration;
   then score it once. T24 is an ordinary test set since 2026-12-01, but no choice (epochs, seeds, checkpoint, design)
   is made on it.

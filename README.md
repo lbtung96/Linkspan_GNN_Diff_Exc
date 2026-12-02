@@ -14,7 +14,7 @@ public) after a co-author review found two defects:
    record** (`SeedSequence([base, structure index])`), training structures four of them, drawn one per epoch.
    A sign-invariant shape loss and coherency + orientation edges (802-d) restore synthetic accuracy: 0.948 ±
    0.004 on unseen records (T17), level with a no-sensor class template (0.946). T17 was the candidate; the
-   current main network is T25's (below): 0.971 ± 0.001 on sealed unseen structures.
+   current main network is T25's (below): 0.971 ± 0.001 on the T24 unseen structures (sealed when scored on 2026-11-28; an ordinary test set since T26).
 2. **Two field sensors interchanged in the network's inputs.** Loggers x40131 / x40133 (sensors 7 and 9) were
    swapped in the GNN field inputs at all nine bridges; the SSI labels were always correct. Only the corrected
    inputs are used here.
@@ -31,7 +31,7 @@ public) after a co-author review found two defects:
 | Downstream analyses | **T25** (`results/T25_downstream/`): population sweep N = 100 to 5000, edge-input ablation (EC-04), sparse measurement and the sensor-mask arms (EC-30), real-bridge zero-shot and gap decomposition, leave-one-bridge-out fine-tuning, robustness to excitation changes, admission-rule analysis (EC-18) |
 | Model and edge input | **T26** (`results/T26_ablation/`): EdgeGATConv and GraphSAGE x 8 edge inputs at N = 2000, an N test (400 / 1000 / 2000 x 5 seeds), seed vs split, and why some runs do not identify the torsion modes |
 
-T24 in-range result (mean MAC over modes, frequency MAE; scored sealed on 2026-11-28): main network 0.971 / 0.151 Hz;
+T24 in-range result (mean MAC over modes, frequency MAE; T24 was sealed and scored on 2026-11-28, and is an ordinary test set since T26): main network 0.971 / 0.151 Hz;
 outside the training ranges 0.953 / 0.236 Hz; on the nine real bridges zero-shot against SSI 0.521 (0.653 after
 fine-tuning). Many runs at small N do not identify the torsion modes; validation shows it (T26). Details, caveats
 and the stage list: [results/T25_downstream/README.md](results/T25_downstream/README.md),
@@ -75,10 +75,11 @@ T20 data removed 2026-11-25 (21.8 GB; training on deck/walker excitation brought
   analysis stages re-run, every number equal or within 1e-5 (the FE re-solve); the six T17 networks retrained
   bit-identical; every stored excitation record re-simulated (the T20 data was removed afterwards, 2026-11-25). Evidence: [PROVENANCE.md](PROVENANCE.md) and
   `results/reproduction/`.
-- **T23–T25 (2026-11-26 to 28):** relabel, sealed test sets and the downstream re-run are done; the protocol above
-  was fixed on validation evidence before the sealed sets were scored once. What reproduces and how: PROVENANCE.md
+- **T23–T25 (2026-11-26 to 28):** relabel, the T24 sealed test sets and the downstream re-run are done; the protocol above
+  was fixed on validation evidence before the T24 sets were scored once. The current sealed set is T26's (`data/T26_sealed_in`,
+  built 2026-12-01), not yet scored. What reproduces and how: PROVENANCE.md
   §5. The per-structure tables (`per_sample.csv.gz`, 152 MB) are kept locally, not in git; checksums in
   `results/T25_downstream/LOCAL_TABLES.tsv`.
 - Still open (RESTRUCTURE_MANIFEST.md §5 has the history): the population was admitted with the original Ng = 2
-  balcony template (the relabel is label-only; the v2 template would admit 70 more decks, EC-18); the sealed
+  balcony template (the relabel is label-only; the v2 template would admit 70 more decks, EC-18); the T24 and T26
   sets' Ng = 2 balcony decks were filtered by that v2 template.
