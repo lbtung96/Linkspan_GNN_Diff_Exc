@@ -36,7 +36,7 @@ Frequency MAE falls monotonically (0.41 Hz at N100 to 0.12 Hz at N5000). Validat
 Equal seed count (added 2026-12-01): seeds 123–127 at every N, seeds 126–127 at N = 2000 and 5000 trained on another
 computer (`manifest/E_remote_desktop_2026-12-01.md`). Tables `score/T24_unseen_in_s123_127`, `score/val_s123_127`;
 figures `figures/fig_sweep_s123_127`, `figures/fig_sweep_validation_s123_127` (the untagged sweep tables and figures
-above are unchanged).
+above are unchanged). `Paper_Results/fig_sweep` is the 5-seed (seeds 123-127) version; the 8-seed `figures/fig_sweep` is the all-seeds record.
 
 **EC-04 edge inputs** (N = 1000, 3 seeds; N = 600 in the same tables): real part + orientation 0.961, orientation
 only 0.949, full complex + orientation (= sweep N1000) 0.960, **magnitude + orientation 0.461 (T1, T2 ≈ 0 in

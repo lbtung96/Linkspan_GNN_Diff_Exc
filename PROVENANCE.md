@@ -290,7 +290,9 @@ identical before and after, by the `signinv` path retrained bit-identical for 5 
   not retrain-verified: a laptop retrain may differ in the last float bits. Their `config.json` holds desktop paths
   (`d_score.val_files` maps them to this repository's `data/`), and `d_train --launch` would refuse to resume them
   here. Scoring them is exact. Record: `manifest/E_remote_desktop_2026-12-01.md`; scores
-  `score/T24_unseen_in_s123_127`, `score/val_s123_127`, figures `fig_sweep_s123_127`.
+  `score/T24_unseen_in_s123_127`, `score/val_s123_127`, figures `fig_sweep_s123_127`. `Paper_Results/fig_sweep` (and `fig_sweep_validation`) is this
+  5-seed version (`d_figures.py --score-tag _s123_127 --plain-stems --fig-dir Paper_Results`); the 8-seed version is
+  `results/T25_downstream/figures/fig_sweep`.
 - **Local only.** The per-structure tables `*/per_sample.csv.gz` (152 MB; score, sparse, robust) were removed from
   the commits and are gitignored; they stay on the working machine. `results/T25_downstream/LOCAL_TABLES.tsv`
   lists path, size and SHA-256. Regenerate by re-running `d_score`, `d_sparse` and `d_robust` over every network

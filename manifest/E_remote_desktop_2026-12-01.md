@@ -77,7 +77,7 @@ SHA-256 of `checkpoints/best_model.pt` (all 242,722 bytes):
 tagged folders so the untagged ones stay as they were:
 `score/T24_unseen_in_s123_127` (sealed in-range set, 500 structures, no structure dropped) and `score/val_s123_127`
 (each network on its own validation set). Figures `fig_sweep_s123_127` and `fig_sweep_validation_s123_127` in
-`results/T25_downstream/figures/` and `Paper_Results/` (`d_figures.py --score-tag _s123_127`; the untagged
+`results/T25_downstream/figures/`; since 2026-12-02 `Paper_Results/fig_sweep` and `fig_sweep_validation` are the same 5-seed figures (`d_figures.py --score-tag _s123_127 --plain-stems --fig-dir Paper_Results`; the 8-seed version stays in `results/T25_downstream/figures/fig_sweep`; the untagged
 `fig_sweep*` files were not touched, SHA-256 unchanged). The 36 older networks scored again reproduce the untagged
 rows exactly in every column except the forward-time column (`fwd_ms_median`), 108 run x checkpoint rows in each set.
 Per-structure tables (`per_sample.csv.gz`) and `preds/` stay local; checksums in `results/T25_downstream/LOCAL_TABLES.tsv`.

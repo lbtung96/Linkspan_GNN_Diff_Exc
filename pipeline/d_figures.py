@@ -6,7 +6,7 @@
     python tools/run_stage.py pipeline/d_figures.py --which arch archshapes --test-set T24_unseen_in      # architecture x edge input (opt-in)
     python tools/run_stage.py pipeline/d_figures.py --test-set T24_unseen_in --score-tag _s123_127       # sweep drawn with seeds 123-127 only
         (tables from d_score --group sweep-nets s123-s127 --tag _s123_127, test set and --split val; fig_sweep_s123_127,
-        fig_sweep_validation_s123_127; star from score/<test set>; the untagged figures are not touched)
+        fig_sweep_validation_s123_127, or fig_sweep / fig_sweep_validation with --plain-stems; star from score/<test set>; the untagged figures are not touched)
 
 PNG (300 dpi; the loss curves 600) and PDF into results/T25_downstream/figures/.  Style, panels and palette are the previous paper's
 (pipeline/d_figstyle.py, ported from experiments/E2_training_distribution/figures).  A figure whose tables are missing is skipped.
@@ -736,8 +736,11 @@ def main() -> int:
     ap.add_argument("--score-tag", default="", help="sweep / sweepval: read the sweep's tables from score/<test set><tag> and "
                     "score/val<tag> (d_score --tag; e.g. _s123_127 = seeds 123-127 only) and save as fig_sweep<tag> / "
                     "fig_sweep_validation<tag>; the main network's star still comes from score/<test set>")
+    ap.add_argument("--plain-stems", action="store_true", help="with --score-tag: save the sweep figures as fig_sweep / "
+                    "fig_sweep_validation (no tag in the file name), e.g. into Paper_Results")
     ap.add_argument("--mock", action="store_true")
     a = ap.parse_args()
+    stem_tag = "" if a.plain_stems else a.score_tag
     D.set_mock(a.mock)
     if a.which is None:
         a.which = ["sweep", "sweepval"] if a.score_tag else ["loss", "perf", "sweep", "sweepval", "ec04", "sparse", "layouts",
@@ -776,10 +779,10 @@ def main() -> int:
     if "perf" in sel:
         fig_perf(score, perf_run, a.ckpt)
     if "sweep" in sel:
-        fig_sweep(R / "score" / f"{a.test_set}{a.score_tag}", sweep_groups, a.main_group, a.ckpt, stem=f"fig_sweep{a.score_tag}",
+        fig_sweep(R / "score" / f"{a.test_set}{a.score_tag}", sweep_groups, a.main_group, a.ckpt, stem=f"fig_sweep{stem_tag}",
                   val_dir=R / "score" / f"val{a.score_tag}", main_dir=score if a.score_tag else None)
     if "sweepval" in sel:
-        fig_sweep_val(R / "score" / f"val{a.score_tag}", sweep_groups, a.ckpt, stem=f"fig_sweep_validation{a.score_tag}")
+        fig_sweep_val(R / "score" / f"val{a.score_tag}", sweep_groups, a.ckpt, stem=f"fig_sweep_validation{stem_tag}")
     if "ec04" in sel:
         fig_ec04(score, ec04_arms, a.ckpt)
     if "sparse" in sel:
